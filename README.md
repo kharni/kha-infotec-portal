@@ -86,7 +86,7 @@ Your portal fetches these itself, keeps headlines for 10 minutes and prices for 
 
 ## Your stats
 
-**Stats** counts what you do in the portal: pages you read and the sites they're on, streams, videos, TV and torrents you watch, radio you listen to, your searches, and how long you watch and listen each day. It's kept in the portal on your computer only and never sent anywhere. **Clear history** wipes it.
+**Options → Your stats** counts what you do in the portal: pages you read and the sites they're on, streams, videos, TV and torrents you watch, radio you listen to, your searches, and how long you watch and listen each day. It's kept in the portal on your computer only and never sent anywhere. **Clear history** wipes it.
 
 ## Sounds and layout
 
