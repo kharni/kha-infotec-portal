@@ -618,14 +618,9 @@ body::before { content: ""; position: fixed; inset: -12%; z-index: -2; pointer-e
     conic-gradient(from 200deg at 50% 38%, rgba(var(--a-rgb),0), rgba(var(--a-rgb),.10), rgba(var(--l-rgb),.08), rgba(var(--a-rgb),0) 40%),
     linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 36%, var(--sky3) 70%, var(--sky4) 100%);
   animation: aeroSky 46s ease-in-out infinite alternate; }
-body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
-  background:
-    radial-gradient(circle at 30% 30%, rgba(255,255,255,.55) 0 1px, rgba(var(--a2-rgb),.20) 2px, transparent 7px) 0 0 / 230px 260px,
-    radial-gradient(circle at 35% 35%, rgba(255,255,255,.35) 0 1px, rgba(150,255,200,.14) 3px, transparent 12px) 90px 140px / 410px 380px,
-    radial-gradient(circle at 40% 35%, rgba(255,255,255,.25) 0 2px, rgba(var(--a2-rgb),.10) 6px, transparent 22px) 200px 40px / 620px 560px;
-  animation: aeroBubbles 70s linear infinite; }
+body::after { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,.25), rgba(0,0,0,.72) 75%, rgba(0,0,0,.88)); }
+#spaceBg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 @keyframes aeroSky { 0% { transform: translate3d(0,0,0) scale(1); filter: hue-rotate(0deg); } 100% { transform: translate3d(-3%,2%,0) scale(1.06); filter: hue-rotate(-14deg); } }
-@keyframes aeroBubbles { to { background-position: 0 -1040px, 90px -1380px, 200px -2200px; } }
 @media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none; } }
 
 .app { background: linear-gradient(180deg, rgba(var(--p1-rgb),.50), rgba(var(--p2-rgb),.58) 30%, rgba(var(--p3-rgb),.68)); border: 1px solid var(--edge); border-radius: 10px; overflow: hidden;
@@ -885,6 +880,42 @@ html .app { transition: opacity .9s ease; }
 })();
 </script>
 
+<canvas id="spaceBg" aria-hidden="true"></canvas>
+<script>
+(function () {  // the background: flying through a field of stars, tinted by the theme's accent
+  var cv = document.getElementById("spaceBg"), c = cv.getContext("2d"), W = 0, H = 0, S = [], N = 320, last = 0, raf = 0;
+  var on = true; try { on = localStorage.getItem("kha.spacebg") !== "off"; } catch (e) {}
+  var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size() { var d = Math.min(devicePixelRatio || 1, 1.5); W = cv.width = Math.round(innerWidth * d); H = cv.height = Math.round(innerHeight * d); }
+  function star(s, far) { s.x = (Math.random() * 2 - 1) * 1.2; s.y = (Math.random() * 2 - 1) * 1.2; s.z = far ? 1 : Math.random() * .98 + .02; s.pz = s.z; s.t = Math.random() < .22; return s; }
+  for (var i = 0; i < N; i++) S.push(star({}));
+  function draw(speed) {
+    var acc = (getComputedStyle(document.documentElement).getPropertyValue("--a2-rgb") || "160,230,255").trim(), f = Math.max(W, H) * .5, cx = W / 2, cy = H * .46;
+    c.clearRect(0, 0, W, H); c.lineCap = "round";
+    for (var i = 0; i < S.length; i++) {
+      var s = S[i]; s.pz = s.z; s.z -= speed;
+      if (s.z <= .02) { star(s, true); continue; }
+      var x = cx + s.x / s.z * f, y = cy + s.y / s.z * f, px = cx + s.x / s.pz * f, py = cy + s.y / s.pz * f;
+      if (x < -50 || x > W + 50 || y < -50 || y > H + 50) { star(s, true); continue; }
+      var b = Math.min(1, (1 - s.z) * 1.3);
+      c.strokeStyle = s.t ? "rgba(" + acc + "," + b + ")" : "rgba(235,245,255," + b + ")";
+      c.lineWidth = Math.max(.6, (1 - s.z) * 2.6);
+      c.beginPath(); c.moveTo(px, py); c.lineTo(x + .1, y + .1); c.stroke();
+    }
+  }
+  function frame(now) {
+    raf = 0; if (!on || document.hidden) return;
+    if (now - last > 30) { draw(Math.min(.02, (now - last) / 1000 * .22)); last = now; }
+    raf = requestAnimationFrame(frame);
+  }
+  function start() { if (!raf && on && !still) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  size(); addEventListener("resize", function () { size(); if (still || !on) draw(0); });
+  document.addEventListener("visibilitychange", start);
+  if (still) draw(0); else start();
+  cv.hidden = !on;
+  window.khaSpace = function (v) { on = v; try { localStorage.setItem("kha.spacebg", v ? "on" : "off"); } catch (e) {} cv.hidden = !on; if (on) { if (still) draw(0); else start(); } };
+})();
+</script>
 <div class="app">
   <div class="tbar"><svg class="ico" viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" fill="#0a246a" stroke="#fff"/><path d="M5 4v10M5 9l6-5M5 9l6 5" stroke="#4dff6a" stroke-width="2.4" fill="none"/></svg>
     <span class="t" id="ircTitle">KHA INFOTEC PORTAL</span></div>
@@ -894,7 +925,7 @@ html .app { transition: opacity .9s ease; }
   <div class="menu" id="mFile" hidden><button data-cmd="accounts">Sign in / accounts…</button><hr><button data-cmd="refresh" data-live>Refresh now</button><button data-cmd="/clear">Clear chat log</button><hr><button data-cmd="/reset">Reset everything</button></div>
   <div class="menu" id="mView" hidden><button data-cmd="tab:browse">Browser</button><button data-cmd="go:radio:">Radio</button><button data-cmd="go:tv:">TV</button><button data-cmd="go:networks:">Networks</button><button data-cmd="tab:chat">Chat</button><button data-cmd="tab:streams">Streams</button><button data-cmd="tab:map">World map</button><button data-cmd="tab:stats">Stats &amp; charts</button><button data-cmd="tab:locations">Locations</button><button data-cmd="tab:watch">Watch</button><button data-cmd="tab:hive">Hive</button><button data-cmd="tab:random">Random stream</button><button data-cmd="filters">Show/hide filters</button><hr><button data-cmd="expand">Expand all folders</button><button data-cmd="collapse">Collapse all folders</button></div>
   <div class="menu" id="mFilter" hidden><button data-cmd="adv">Advanced search…</button><hr><button data-cmd="/sure">Toggle: only sure locations</button><button data-cmd="/min 100">Only 100+ viewers</button><button data-cmd="/min 1000">Only 1,000+ viewers</button><button data-cmd="/min 0">Any viewers</button><hr><button data-cmd="/part">Leave channel</button><button data-cmd="/reset">Clear all filters</button></div>
-  <div class="menu" id="mOpt" hidden><button data-cmd="themes">Themes…</button><button data-cmd="keys">Setup (Kick &amp; Twitch keys)…</button><button data-cmd="pxacct">Portal chat account…</button><button data-cmd="splash" id="mSplash">Intro on start: On</button></div>
+  <div class="menu" id="mOpt" hidden><button data-cmd="themes">Themes…</button><button data-cmd="keys">Setup (Kick &amp; Twitch keys)…</button><button data-cmd="pxacct">Portal chat account…</button><button data-cmd="splash" id="mSplash">Intro on start: On</button><button data-cmd="spacebg" id="mSpace">Moving background: On</button></div>
   <div class="menu" id="mHelp" hidden><button data-cmd="/help">Chat commands</button><button data-cmd="/syntax">Search syntax</button><button data-cmd="diag">Connection check</button><button data-cmd="checkupd">Check for updates…</button><button data-cmd="about">About KHA INFOTEC PORTAL</button></div>
 
   <div class="toolbar" role="tablist">
@@ -1268,6 +1299,7 @@ document.addEventListener("click", (e) => {
     else if (c === "keys") { if (STATIC) say("n", "* Keys are set in the app on your computer."); else keysDialog(false); }
     else if (c === "checkupd") { if (STATIC) say("n", "* Update checks run in the app on your computer."); else (APP.check ? APP.check(true) : Promise.resolve()).then(() => updateDialog(true)); }
     else if (c === "pxacct") { showTab("chat"); pxAccount(); }
+    else if (c === "spacebg") { const v = localStorage.getItem("kha.spacebg") === "off"; window.khaSpace(v); splashLabel(); }
     else if (c === "splash") { const off = localStorage.getItem("kha.splash") !== "off"; window.khaSplashOff(off); splashLabel(); say("n", `* Intro animation ${off ? "switched off" : "switched on: you'll see it next time the portal starts"}.`); }
     else if (c === "about") { showTab("chat"); say("n", `*** KHA INFOTEC PORTAL ${APP.info ? "v" + esc(APP.info.version) + " " : ""}— live Kick streams by location. Data from Kick's official API; locations are estimates. Not affiliated with Kick.`); }
     return; }
@@ -3659,7 +3691,8 @@ function browserHome() {
   $("bTrailBtn").textContent = `Trail (${trail.length})`;
   ntDraw(); ntLoad();
 }
-function splashLabel() { const b = $("mSplash"); if (b) b.textContent = "Intro on start: " + (localStorage.getItem("kha.splash") === "off" ? "Off" : "On"); }
+function splashLabel() { const b = $("mSplash"); if (b) b.textContent = "Intro on start: " + (localStorage.getItem("kha.splash") === "off" ? "Off" : "On");
+  const m = $("mSpace"); if (m) m.textContent = "Moving background: " + (localStorage.getItem("kha.spacebg") === "off" ? "Off" : "On"); }
 splashLabel();
 /* ---------- new-tab news and prices ---------- */
 const NT_DEFAULT = "^GSPC,^IXIC,^DJI,^AXJO,NVDA,AAPL,TSLA,MSFT,GC=F,CL=F,AUDUSD=X,BTC,ETH,SOL";
