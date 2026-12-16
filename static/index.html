@@ -846,10 +846,13 @@ window.ksTheme = (() => {
 <body>
 <div id="khaSplash" aria-hidden="true"><img src="kha-logo.png" alt="" draggable="false"></div>
 <style>
-#khaSplash { position: fixed; inset: 0; z-index: 99999; background: #000; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity .7s ease; }
-#khaSplash img { width: min(60vw, 520px); height: auto; opacity: 0; transition: opacity .9s ease; }
-#khaSplash.in img { opacity: 1; }
+#khaSplash { position: fixed; inset: 0; z-index: 99999; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity .8s ease; }
+#khaSplash img { width: min(60vw, 520px); height: auto; opacity: 0; transform: scale(.97); transition: opacity .8s ease, transform 1.2s ease;
+  filter: drop-shadow(0 14px 22px rgba(0,0,0,.45)) drop-shadow(0 4px 8px rgba(0,0,0,.3)); }
+#khaSplash.in img { opacity: 1; transform: none; }
 #khaSplash.out { opacity: 0; pointer-events: none; }
+html.kha-intro .app { opacity: 0; }
+html .app { transition: opacity .9s ease; }
 </style>
 <script>
 (function () {
@@ -865,10 +868,12 @@ window.ksTheme = (() => {
   function finish(e) {
     if (done) return; done = true; t.forEach(clearTimeout); removeEventListener("keydown", finish, true);
     if (e) { if (audio) audio.pause(); if (nativeSnd && api() && api().stop_sound) api().stop_sound(); }  // skipping stops the sound too
-    el.classList.add("out"); setTimeout(function () { el.remove(); }, 750);
+    el.classList.add("out"); document.documentElement.classList.remove("kha-intro");  // the portal fades in as the logo fades out
+    setTimeout(function () { el.remove(); }, 850);
   }
   if (off) el.remove();
   else {
+    document.documentElement.classList.add("kha-intro");
     el.addEventListener("click", finish); addEventListener("keydown", finish, true);
     if (api()) sound();
     else { var waited = false; addEventListener("pywebviewready", function () { if (!waited) { waited = true; sound(); } });
