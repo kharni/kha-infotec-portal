@@ -750,14 +750,15 @@ body button.on:not(.tb):not(#bStar):not(.bt) { color: var(--gel-ink); text-shado
 @media (prefers-reduced-motion: reduce) { .nt-tape .rail { animation: none; flex-wrap: wrap; width: auto; } }
 .nt-head { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; } .nt-head h3 { margin: 0; flex: 1; }
 .nt-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin: 6px 0 16px; }
-.nt-col { border-radius: 10px; border: 1px solid rgba(var(--a2-rgb),.22); padding: 6px 10px 8px; background: var(--gloss), linear-gradient(180deg, rgba(var(--p1-rgb),.45), rgba(var(--p2-rgb),.55));
-  box-shadow: inset 0 1px rgba(255,255,255,.16), 0 2px 10px rgba(0,0,0,.35); }
-.nt-col h3 { margin: 4px 0 6px; }
-.nt-list { max-height: 520px; overflow: auto; }
-.nt-it { display: block; padding: 6px 2px; border-bottom: 1px solid rgba(var(--a2-rgb),.10); }
-.nt-it a.tt { color: #f2fbff; font-weight: 600; } .nt-it a.tt:hover { color: var(--accent); }
-.nt-it .meta { font-size: 11px; color: rgba(220,240,255,.6); margin-top: 2px; } .nt-it .meta a { color: rgba(var(--a2-rgb),.95); }
-.nt-src { display: inline-block; font-size: 10px; padding: 0 6px; margin-right: 6px; border-radius: 8px; color: var(--gel-ink); background: var(--gel); box-shadow: inset 0 1px rgba(255,255,255,.6); vertical-align: 1px; }
+.nt-col { border-radius: 10px; border: 1px solid rgba(var(--a2-rgb),.18); padding: 4px 0 6px; background: rgba(4,12,20,.88); box-shadow: 0 2px 12px rgba(0,0,0,.4); }
+.nt-col h3 { margin: 6px 14px 4px; font-size: 15px; }
+.nt-list { max-height: 560px; overflow: auto; padding: 0 14px; }
+.nt-it { display: block; padding: 10px 0 11px; border-bottom: 1px solid rgba(255,255,255,.07); }
+.nt-it:last-child { border-bottom: 0; }
+.nt-it a.tt { display: block; color: #f4f8fb; font-size: 14.5px; font-weight: 500; line-height: 1.45; text-shadow: none; }
+.nt-it a.tt:hover { color: var(--accent); text-decoration: none; }
+.nt-it .meta { font-size: 12px; color: #9fb3c2; margin-top: 4px; line-height: 1.4; } .nt-it .meta a { color: #9fdcef; }
+.nt-src { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .02em; margin-right: 8px; color: #cfe6f2; }
 .nt-edit { display: flex; gap: 6px; margin: 0 0 10px; } .nt-edit input { flex: 1; }
 .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .core { position: relative; width: 92px; height: 92px; margin: 18px auto 18px; border-radius: 50%;
@@ -3749,8 +3750,8 @@ async function ntLoad(force) {
 function ntItem(i) {
   const u = safeUrl(i.url); if (!u) return "";
   const d = safeUrl(i.discuss), pts = i.points != null ? `▲ ${fmt.format(i.points)}` : "";
-  return `<div class="nt-it"><span class="nt-src">${esc(i.source)}</span><a class="tt" data-go="${esc(u)}" href="${esc(u)}">${esc(i.title)}</a>
-    <div class="meta">${esc(hostOf(u))}${i.ts ? " · " + ntAge(i.ts) : ""}${pts ? " · " + pts : ""}${d && i.comments != null ? ` · <a data-go="${esc(d)}" href="${esc(d)}">${fmt.format(i.comments)} comments</a>` : ""}</div></div>`;
+  return `<div class="nt-it"><a class="tt" data-go="${esc(u)}" href="${esc(u)}">${esc(i.title)}</a>
+    <div class="meta"><span class="nt-src">${esc(i.source)}</span>${esc(hostOf(u))}${i.ts ? " · " + ntAge(i.ts) : ""}${pts ? " · " + pts : ""}${d && i.comments != null ? ` · <a data-go="${esc(d)}" href="${esc(d)}">${fmt.format(i.comments)} comments</a>` : ""}</div></div>`;
 }
 function ntDraw() {
   const el = $("ntDeck"); if (!el) return;
