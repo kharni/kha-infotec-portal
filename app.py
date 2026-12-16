@@ -29,6 +29,20 @@ def _serve():
         print(e, file=sys.stderr)
 
 
+class Api:
+    """Called from the portal page (window.pywebview.api). Only the portal's own window gets it."""
+
+    def open(self, url):
+        """Open a real web page in its own portal window, for sites that refuse to show inside the portal."""
+        import urllib.parse
+        import webview
+        u = urllib.parse.urlparse(str(url or ""))
+        if u.scheme not in ("http", "https") or not u.netloc:
+            return False
+        webview.create_window(f"{u.netloc} - KHA INFOTEC PORTAL", u.geturl(), width=1280, height=820, background_color="#021018")
+        return True
+
+
 def main():
     if not _up():  # not already running
         threading.Thread(target=_serve, daemon=True).start()
@@ -45,7 +59,11 @@ def main():
         webbrowser.open(URL)
         while True:  # keep the portal running until this program is closed
             time.sleep(3600)
-    webview.create_window("KHA INFOTEC PORTAL", URL, width=1440, height=900, min_size=(900, 600), background_color="#021018")
+    try:  # links in page windows stay in the portal instead of jumping to another browser
+        webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = False
+    except Exception:
+        pass
+    webview.create_window("KHA INFOTEC PORTAL", URL, width=1440, height=900, min_size=(900, 600), background_color="#021018", js_api=Api())
     webview.start(private_mode=False)
     os._exit(0)  # window closed: stop the portal too
 

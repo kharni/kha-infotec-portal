@@ -18,7 +18,7 @@ Open http://localhost:8787. Demo mode shows made-up streams, clearly labelled.
 
 ## Quick start on Windows
 
-Unzip, then double-click `start-kha-portal.bat`. The first time, it asks for your Kick client ID and secret and saves them in `keys.env` in that folder, on your computer only. Then it opens http://localhost:8787. To change keys later, edit or delete `keys.env`. Twitch and YouTube keys can go in the same file.
+Unzip, then double-click `start-kha-portal.bat`. The first time, it installs what the portal needs and puts a **KHA INFOTEC PORTAL** shortcut on your desktop. After that, start it from the shortcut like any other program. The portal opens in its own window, not in your web browser. The first time it starts, Options → Setup asks for your Kick and Twitch keys, which are saved in `keys.env` in that folder, on your computer only. If the window doesn't appear, run `python app.py` in that folder to see why.
 
 
 ## The browser (start screen)
@@ -102,7 +102,9 @@ Download the latest **KHA-INFOTEC-PORTAL-windows.zip** or **KHA-INFOTEC-PORTAL-m
 - Your keys, accounts, chat identity, friends and caches live in your user folder, not in the app, so updating never loses them: `%APPDATA%\KHA INFOTEC PORTAL` on Windows, `~/Library/Application Support/KHA INFOTEC PORTAL` on Mac.
 - **Updates:** the app checks the Releases page now and then. When there's a newer version, a dialog and a glowing **⬆ Update** button in the status bar say so, with the release notes and a Download button. Help → Check for updates asks straight away. `--no-update-check` switches it off.
 
-Running from the source folder still works as before (`start-kha-portal.bat`, or `python server.py`, or `python app.py` for the app window).
+Running from the source folder works too: `start-kha-portal.bat` or `python app.py` opens the portal window, and `python server.py` runs it for a web browser at http://localhost:8787.
+
+In the app, a page that refuses to show inside the portal (Live page stays blank) opens with **Open ↗** in a portal window of its own: a full web page, still inside KHA INFOTEC PORTAL, not your other browser.
 
 ## Publishing a new version (for the maintainer)
 
