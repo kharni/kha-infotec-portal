@@ -844,88 +844,27 @@ window.ksTheme = (() => {
 
 </head>
 <body>
-<div id="khaSplash" aria-hidden="true">
-  <canvas id="khaSpCv"></canvas>
-  <div class="sp-scan"></div>
-  <div class="sp-stage">
-    <div class="sp-ring"></div><div class="sp-ring r2"></div>
-    <div class="sp-logo"><img src="kha-logo.png" alt="" draggable="false"><img class="ca r" src="kha-logo.png" alt=""><img class="ca c" src="kha-logo.png" alt=""></div>
-  </div>
-  <div class="sp-flash"></div>
-  <div class="sp-skip">click or press any key</div>
-</div>
+<div id="khaSplash" aria-hidden="true"><img src="kha-logo.png" alt="" draggable="false"></div>
 <style>
-#khaSplash { position: fixed; inset: 0; z-index: 99999; background: radial-gradient(ellipse at 50% 46%, #07162a 0%, #02060d 55%, #000 100%); overflow: hidden; cursor: pointer; font-family: "Arial Black", Impact, "Segoe UI", sans-serif; }
-#khaSplash canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-#khaSplash .sp-scan { position: absolute; inset: 0; pointer-events: none; z-index: 5;
-  background: repeating-linear-gradient(180deg, rgba(0,0,0,.0) 0 2px, rgba(0,0,0,.35) 2px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.85) 100%); }
-#khaSplash .sp-stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 3; }
-#khaSplash.on .sp-stage { animation: spTurnOn .5s cubic-bezier(.2,.9,.3,1) both; }
-@keyframes spTurnOn { 0% { transform: scale(1, .004); filter: brightness(6); } 45% { transform: scale(1, .004); filter: brightness(6); } 100% { transform: none; filter: none; } }
-#khaSplash .sp-logo { position: relative; width: min(62vw, 560px); opacity: 0; }
-#khaSplash .sp-logo img { display: block; width: 100%; height: auto; filter: drop-shadow(0 0 18px rgba(var(--a-rgb, 98,243,255), .55)) drop-shadow(0 10px 30px rgba(0,0,0,.8)); }
-#khaSplash .sp-logo .ca { position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen; filter: none; }
-#khaSplash .sp-logo .ca.r { filter: sepia(1) saturate(9) hue-rotate(-50deg); } #khaSplash .sp-logo .ca.c { filter: sepia(1) saturate(9) hue-rotate(150deg); }
-#khaSplash .sp-logo.hit { animation: spSlam .5s cubic-bezier(.15,1.5,.4,1) both; }
-#khaSplash .sp-logo.hit .ca.r { animation: spSplitL .55s ease-out both; } #khaSplash .sp-logo.hit .ca.c { animation: spSplitR .55s ease-out both; }
-#khaSplash .sp-logo.glow img:first-child { animation: spGlow 2.4s ease-in-out infinite; }
-@keyframes spGlow { 50% { filter: drop-shadow(0 0 30px rgba(var(--a-rgb, 98,243,255), .8)) drop-shadow(0 10px 30px rgba(0,0,0,.8)) brightness(1.08); } }
-@keyframes spSlam { 0% { opacity: 0; transform: translateZ(0) scale(5.5) rotate(-8deg); filter: blur(14px) brightness(3); } 55% { opacity: 1; transform: scale(.88); filter: blur(0) brightness(2.2) drop-shadow(0 0 40px #fff); } 100% { opacity: 1; transform: none; } }
-@keyframes spSplitL { 0% { opacity: .9; transform: translate(-28px, 4px); } 100% { opacity: 0; transform: none; } }
-@keyframes spSplitR { 0% { opacity: .9; transform: translate(28px, -4px); } 100% { opacity: 0; transform: none; } }
-#khaSplash.shake .sp-stage { animation: spShake .32s linear; }
-@keyframes spShake { 0%,100% { transform: none; } 15% { transform: translate(-14px, 9px); } 30% { transform: translate(12px, -10px); } 45% { transform: translate(-8px, -6px); } 60% { transform: translate(7px, 6px); } 80% { transform: translate(-3px, 2px); } }
-#khaSplash .sp-flash { position: absolute; inset: 0; background: radial-gradient(circle, #fff 0, rgba(var(--a-rgb, 98,243,255), .7) 35%, transparent 70%); opacity: 0; pointer-events: none; z-index: 4; }
-#khaSplash .sp-flash.go { animation: spFlash .35s ease-out; }
-@keyframes spFlash { 0% { opacity: .95; } 100% { opacity: 0; } }
-#khaSplash .sp-ring { position: absolute; left: 0; right: 0; top: calc(50% - 4vh); height: 2px; opacity: 0;
-  background: linear-gradient(90deg, transparent, rgba(var(--a-rgb, 98,243,255), .6) 25%, #fff 50%, rgba(var(--a-rgb, 98,243,255), .6) 75%, transparent); box-shadow: 0 0 18px rgba(var(--a-rgb, 98,243,255), .9); }
-#khaSplash .sp-ring.go { animation: spRing .7s ease-out forwards; }
-@keyframes spRing { 0% { opacity: 1; transform: scaleX(.05); } 30% { opacity: .9; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1.2); } }
-#khaSplash .sp-skip { position: absolute; bottom: 18px; width: 100%; text-align: center; z-index: 6; font: 11px "Lucida Console", Consolas, monospace; letter-spacing: .3em; text-transform: uppercase; color: rgba(255,255,255,.28); }
-#khaSplash.out { animation: spOut .55s cubic-bezier(.7,0,.9,.4) forwards; pointer-events: none; }
-@keyframes spOut { 0% { transform: none; filter: none; opacity: 1; } 60% { transform: scale(1, .006); filter: brightness(5); opacity: 1; } 100% { transform: scale(0, .006); filter: brightness(8); opacity: 0; } }
-
-@media (prefers-reduced-motion: reduce) { #khaSplash .sp-logo.hit, #khaSplash.shake .sp-stage, #khaSplash.on .sp-stage { animation: none; } #khaSplash .sp-ring { display: none; } }
+#khaSplash { position: fixed; inset: 0; z-index: 99999; background: #000; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity .7s ease; }
+#khaSplash img { width: min(60vw, 520px); height: auto; opacity: 0; transition: opacity .9s ease; }
+#khaSplash.in img { opacity: 1; }
+#khaSplash.out { opacity: 0; pointer-events: none; }
 </style>
 <script>
 (function () {
-  var el = document.getElementById("khaSplash");
-  var off = false; try { off = localStorage.getItem("kha.splash") === "off"; } catch (e) {}
-  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var timers = [], raf = 0, done = false;
-  function T(ms, f) { timers.push(setTimeout(f, ms)); }
-  function glow() { // a slow, faint dust field: no grid, no warp lines
-    var cv = document.getElementById("khaSpCv"), c = cv.getContext("2d"), W, H, D = [], t0 = performance.now();
-    function size() { W = cv.width = innerWidth * (devicePixelRatio || 1); H = cv.height = innerHeight * (devicePixelRatio || 1); }
-    size(); addEventListener("resize", size);
-    for (var i = 0; i < 90; i++) D.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.4 + .3, v: Math.random() * .012 + .004, a: Math.random() * .5 + .1 });
-    (function frame(now) {
-      var k = (now - t0) / 1000; c.clearRect(0, 0, W, H);
-      for (var j = 0; j < D.length; j++) { var d = D[j], y = ((d.y - k * d.v) % 1 + 1) % 1; c.globalAlpha = d.a * Math.min(1, k); c.fillStyle = "#cfe9ff"; c.beginPath(); c.arc(d.x * W, y * H, d.r * (devicePixelRatio || 1), 0, 6.283); c.fill(); }
-      if (!done) raf = requestAnimationFrame(frame);
-    })(t0);
-  }
-  function hit(i) {
-    var sp = el.querySelector(".sp-logo"); sp.classList.add("hit");
-    var f = el.querySelector(".sp-flash"), r = el.querySelectorAll(".sp-ring")[i % 2];
-    f.classList.remove("go"); r.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); r.classList.add("go");
-    el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
-  }
+  var el = document.getElementById("khaSplash"), off = false, done = false, t = [];
+  try { off = localStorage.getItem("kha.splash") === "off"; } catch (e) {}
   function finish() {
-    if (done) return; done = true; timers.forEach(clearTimeout); cancelAnimationFrame(raf);
-    el.classList.add("out"); setTimeout(function () { el.remove(); }, 600);
-    removeEventListener("keydown", finish, true);
+    if (done) return; done = true; t.forEach(clearTimeout); removeEventListener("keydown", finish, true);
+    el.classList.add("out"); setTimeout(function () { el.remove(); }, 750);
   }
-  function play() {
-    el.classList.add("on");
-    if (reduce) { el.querySelector(".sp-logo").style.opacity = 1; T(1400, finish); return; }
-    glow();
-    T(600, function () { hit(0); }); T(1150, function () { el.querySelector(".sp-logo").classList.add("glow"); });
-    T(3300, finish);
+  if (off) el.remove();
+  else {
+    el.addEventListener("click", finish); addEventListener("keydown", finish, true);
+    t.push(setTimeout(function () { el.classList.add("in"); }, 150));
+    t.push(setTimeout(finish, 2600));
   }
-  if (off) { el.remove(); window.khaSplash = function () {}; }
-  else { el.addEventListener("click", finish); addEventListener("keydown", finish, true); play(); }
   window.khaSplashOff = function (v) { try { v ? localStorage.setItem("kha.splash", "off") : localStorage.removeItem("kha.splash"); } catch (e) {} };
 })();
 </script>
