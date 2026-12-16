@@ -1,0 +1,188 @@
+{
+ "note": "Starter folders researched from public articles (Dexerto, Sportskeeda, win.gg, Epidemic Sound, Awisee, Dec 2026). Channel names are best guesses at Kick slugs: KHA INFOTEC PORTAL marks the ones that are live, and Find anyone confirms the rest.",
+ "packs": [
+  {
+   "id": "ip2",
+   "name": "IP2 circle (IRL)",
+   "desc": "Ice Poseidon and streamers who run with him or the IP2 network. Turn it into a World and press Discover to find more.",
+   "items": [
+    [
+     "iceposeidon",
+     "Ice Poseidon, IP2 founder, IRL"
+    ],
+    [
+     "hamptonbrandon",
+     "Hampton Brandon, IP2 regular"
+    ],
+    [
+     "ebz",
+     "EbZ, IRL, Ice Poseidon jail stream"
+    ],
+    [
+     "burgerplanet",
+     "Burger Planet, IP2 regular"
+    ],
+    [
+     "chickenandy",
+     "Chicken Andy, IP2 network"
+    ],
+    [
+     "djpanz",
+     "DJ Panz, IP2 network"
+    ],
+    [
+     "sampepper",
+     "Sam Pepper, IRL, often with Ice"
+    ],
+    [
+     "suspendas",
+     "Suspendas, IRL"
+    ],
+    [
+     "imjoel3004",
+     "imjoel3004, IRL"
+    ],
+    [
+     "mexicanandy",
+     "Mexican Andy, IP2 original, banned from Kick in 2025, may be back"
+    ],
+    [
+     "asianandy",
+     "Asian Andy, IP2 original, was banned from Kick, may be back"
+    ],
+    [
+     "cuffem",
+     "Cuffem, IRL, was banned from Kick, may be back"
+    ]
+   ]
+  },
+  {
+   "id": "irl",
+   "name": "Kick IRL headliners",
+   "desc": "The biggest IRL and Just Chatting names on Kick, useful as seeds for Worlds.",
+   "items": [
+    [
+     "n3on",
+     "N3on, IRL"
+    ],
+    [
+     "sneako",
+     "Sneako, IRL and Just Chatting"
+    ],
+    [
+     "adinross",
+     "Adin Ross, Just Chatting and GTA"
+    ],
+    [
+     "jackdoherty",
+     "Jack Doherty, IRL"
+    ],
+    [
+     "iceposeidon",
+     "Ice Poseidon, IRL"
+    ],
+    [
+     "sampepper",
+     "Sam Pepper, IRL"
+    ],
+    [
+     "suspendas",
+     "Suspendas, IRL"
+    ],
+    [
+     "imjoel3004",
+     "imjoel3004, IRL"
+    ]
+   ]
+  },
+  {
+   "id": "slots",
+   "name": "Slots & casino",
+   "desc": "Big Kick gambling streamers.",
+   "items": [
+    [
+     "trainwreckstv",
+     "Trainwreckstv"
+    ],
+    [
+     "roshtein",
+     "Roshtein"
+    ],
+    [
+     "xposed",
+     "Xposed"
+    ],
+    [
+     "classybeef",
+     "ClassyBeef (group channel)"
+    ],
+    [
+     "ac7ionman",
+     "Ac7ionMan"
+    ],
+    [
+     "syztmz",
+     "Syztmz"
+    ],
+    [
+     "westcol",
+     "WestCOL, also boxing and games"
+    ],
+    [
+     "mellstroy987",
+     "Mellstroy"
+    ]
+   ]
+  },
+  {
+   "id": "latam",
+   "name": "LATAM Kick",
+   "desc": "The biggest Spanish-speaking Kick channels.",
+   "items": [
+    [
+     "westcol",
+     "WestCOL, Colombia"
+    ],
+    [
+     "spreen",
+     "Spreen, Argentina"
+    ],
+    [
+     "davooxeneize",
+     "Davoo Xeneize, Argentina, football"
+    ],
+    [
+     "lacobraaa",
+     "La Cobra, Argentina, football"
+    ],
+    [
+     "elzeein",
+     "ElZeein, Mexico"
+    ],
+    [
+     "mrstiventc",
+     "MrStiven TC, Colombia"
+    ]
+   ]
+  },
+  {
+   "id": "variety",
+   "name": "Variety & gaming",
+   "desc": "Popular Kick gaming channels.",
+   "items": [
+    [
+     "sxb",
+     "SXB, gaming and sports"
+    ],
+    [
+     "drb7h",
+     "Drb7h, GTA"
+    ],
+    [
+     "rraenee",
+     "Rraenee, games"
+    ]
+   ]
+  }
+ ]
+}

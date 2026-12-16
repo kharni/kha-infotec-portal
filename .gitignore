@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.zip
+# your own data: never commit these
+keys.env
+accounts.json
+seen.json
+phone.key
+radio-globe.json
+tv-cache.json
+torrent-cache/
+chat-*.json
+chat-*.txt
+chat-tor/
+*.tmp
+*.bak

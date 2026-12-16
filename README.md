@@ -1,0 +1,318 @@
+# KHA INFOTEC PORTAL
+
+Live streams, radio, TV, catalogs and the web in one place, with no ads.
+
+## Kick live streams by location
+
+A local dashboard that pulls live streams from Kick's official public API and
+groups them by region, country, language, category and tag, with filters,
+viewer totals and a clickable stream grid.
+
+## Try it now (no account needed)
+
+```
+python3 server.py --demo
+```
+
+Open http://localhost:8787. Demo mode shows made-up streams, clearly labelled.
+
+## Quick start on Windows
+
+Unzip, then double-click `start-kha-portal.bat`. The first time, it asks for your Kick client ID and secret and saves them in `keys.env` in that folder, on your computer only. Then it opens http://localhost:8787. To change keys later, edit or delete `keys.env`. Twitch and YouTube keys can go in the same file.
+
+
+## The browser (start screen)
+
+KHA INFOTEC PORTAL opens on its own browser. Open several pages in tabs (Ctrl+click a link for a background tab, Alt+N new tab, Alt+W close, Alt+← / Alt+→ back and forward, Ctrl+L or / to type an address). Type a streamer's name in the address bar and it suggests them with a LIVE badge. Press ☆ to put a page on the bookmarks bar; right-click a bookmark to remove it.
+
+**Reader** shows only the content of a page (text, pictures, videos and the people it links to), with no ads or scripts. **Live page** shows the real page, but sites like YouTube, Twitch, Kick, Google and Instagram refuse to be shown inside other apps (you'd see "refused to connect"), so for those KHA INFOTEC PORTAL uses Reader and ↗ opens the real page in your normal browser.
+
+**My Drive** (left) is everything you've saved, as folders. It's sorted for you into Videos, Streams & people, Radio, TV channels, Pictures and Pages. Drag any link, tab, station or live stream onto a folder to save it. **Live now** (right) lists who's live; click one and it keeps playing in the corner while you browse.
+
+## Radio and TV
+
+Open 📻 Radio or 📺 TV from My Drive, the new-tab page, or the View menu (or type `radio:` or `tv:` in the address bar).
+
+- **Radio** shows thousands of live stations on a globe. Drag to spin, scroll or pinch to zoom, and click a green dot to tune in. Search by name, city or genre. Stations come from the free, community-run Radio Browser directory (radio-browser.info).
+- **TV** lists free live TV channels from every country, from the open iptv-org list. Click a country on the globe, or search. Some channels only play in their home country or at certain times; KHA INFOTEC PORTAL tries each source and tells you if none work.
+
+Both keep playing while you browse. Press + to save a station or channel into a folder. TV streams are relayed through KHA INFOTEC PORTAL on your computer so they can play here; it only relays addresses it handed out itself, and never addresses on your own network. The video player uses hls.js (Apache 2.0 licence, in static/vendor). Station lists are cached in `radio-globe.json` and `tv-cache.json`.
+
+## Networks (Stremio-style add-ons)
+
+Press **Networks** in the toolbar (or type `networks:` in the address bar) to search open catalogs of movies, series and more. Networks speaks the open Stremio add-on protocol, so any add-on that works in Stremio can show its catalogs here.
+
+- It starts with two official add-ons: **Cinemeta** (movie and series catalogs) and **WatchHub** (where to stream something legally, such as Netflix, Prime Video and Google Play).
+- **Add-ons** lists yours and lets you remove them, add one by pasting its `manifest.json` link (`stremio://` links work too), or pick from the official and community lists under Discover. Add-ons that need setting up have a Configure button. Set them up on their own page, then paste the link they give you.
+- Open a title for its details, trailer, seasons and episodes, plus the sources your add-ons offer. Direct video links and YouTube play inside KHA INFOTEC PORTAL, and links to other services open in your browser.
+- **Torrents (optional):** switch them on under Networks → Add-ons → Torrents. They play in the portal's own built-in torrent engine (libtorrent), so there's nothing else to install: `start-kha-portal.bat` installs it the first time (`python -m pip install libtorrent` does the same by hand; Python 3.9 to 3.13). Only the file you watch is downloaded, the part you're watching first, into the `torrent-cache` folder, which is emptied after 20 minutes without watching and each time the portal starts. While a torrent plays it also shares pieces with other people from your internet address, as all BitTorrent does, so only play what you have the right to watch, or use a VPN. Formats browsers can't play (some .mkv and .avi files) show a link to open in VLC instead. You can still point it at Stremio Service under "Use another engine", and `python server.py --no-torrents` switches the engine off.
+
+## Portal chat (peer to peer)
+
+Talk in any #channel (#melbourne, #sydney, or one you make with `/join #name`) with other people running the portal. There's no chat server and no outside service: every portal is a node in the network.
+
+- **Your account is on your computer only.** Press the chat button under the chat log (or Options → Portal chat account) and pick a nickname and password. The portal makes your keys and keeps them in `chat-identity.json`, locked with your password. There is no password reset; if you forget it, delete that file and make a new account.
+- Every message is signed, so nobody can post as you. Names show with a short tag from the key (`name#3fa2`), so look-alikes stand out.
+
+### Privacy: your IP address
+
+- **Private mode (the default)** sends all chat through **Tor**. Your portal becomes a Tor onion service and reaches other portals through Tor too, so the people you chat with, and anyone watching the network, never see your IP address. In private mode the portal announces nothing on the BitTorrent DHT or your Wi-Fi and opens no router port.
+  - It needs Tor on the computer. Install **Tor Browser** (free, torproject.org): the portal finds it and runs its Tor engine in the background with its own settings, without opening the browser. (`tor` on the PATH, `tor\tor.exe` in this folder, or `TOR_PATH` also work.)
+  - Private portals can't be found by strangers out of nowhere, because that would mean publishing something somewhere. They start from addresses you add: friend codes, a portal address under Portal chat account → Connect, or lines in `chat-seeds.txt`. Every portal then passes on the private (.onion) addresses it knows, so the network grows from there.
+  - Your private portal address and onion key are in the `chat-tor` folder. The address is safe to share: it isn't your IP.
+- **Direct mode** (choose it in the account window) is faster and finds people by itself through the BitTorrent DHT and your Wi-Fi, but **everyone you connect to can see your IP address**. Switching modes takes a restart of the portal.
+- Web pages can't use your portal: it only answers requests addressed to this computer (`localhost`), refuses requests sent from other websites, and its chat endpoints only take JSON.
+- Torrents in Networks are separate from the chat and still use your real IP address (see Networks above).
+
+### Friends
+
+The **Friends** box under the Stream List holds people you add with their friend code (press **+ Add** to see and copy yours). Click a friend to talk privately; messages and links are **end-to-end encrypted** to your friend's key, so the portals that pass them along can't read them. Friends who are online have a green dot. If someone who isn't your friend writes to you, they show at the top of the box with an **Add** button. Right-click a friend to remove them. In the browser, **✉ Send** shares the page you're on with a friend.
+
+Commands: just type to talk, `/me waves`, `/join #channel`, `/peers`, `/connect address`, `/ignore name#tag`, `/link url` and `/close` in a private chat, `/logout`. `/search words` searches streams. `python server.py --no-p2p` switches the chat off; `--chat-port 7000` uses another port. Needs the `cryptography` package, which `start-kha-portal.bat` installs the first time.
+
+## Themes
+
+Options → Themes has a few looks (Aero Sky, Aurora, Coral Reef, Sunset, Deep Space, Liquid Chrome, Kick Green) and a custom theme made from four colours: accent, second accent, sky and panels. Changes show as you pick them.
+
+## Watch on your iPhone (same Wi-Fi)
+
+1. On the computer, double-click `start-kha-portal-phone.bat` instead of `start-kha-portal.bat`. (Or run `python server.py --phone`.)
+2. If Windows Firewall asks about Python, tick **Private networks** and click **Allow**. If you clicked Cancel before, open "Allow an app through Windows Firewall" and tick Private for python.exe.
+3. The black window prints a link like `http://192.168.1.23:8787/?key=...`. Type it into Safari on your iPhone. The phone and the computer must be on the same Wi-Fi, and the computer must stay on with the black window open.
+4. After the first visit the phone remembers the key, so you can add it to your Home Screen (Share → Add to Home Screen) and open `http://192.168.1.23:8787` from then on.
+
+The key stops other people on your Wi-Fi from using KHA INFOTEC PORTAL, so keep the link to yourself. Delete `phone.key` to make a new one. Sign in to Kick, Twitch or YouTube on the computer; the phone uses those accounts too. Phone access only works at home on your own network, not over mobile data.
+
+## Install the app (Windows or Mac)
+
+Download the latest **KHA-INFOTEC-PORTAL-windows.zip** or **KHA-INFOTEC-PORTAL-mac.zip** from the repository's **Releases** page, unzip it, and open **KHA INFOTEC PORTAL**. It opens in its own window. The first time, it asks for your platform keys (you can look around with sample data first).
+
+- **Windows:** unzip the folder anywhere (for example Documents) and run `KHA INFOTEC PORTAL.exe`. If SmartScreen says "Windows protected your PC", click **More info → Run anyway** (the app isn't code-signed).
+- **Mac:** unzip, drag **KHA INFOTEC PORTAL.app** to Applications, then right-click it → **Open** the first time (the app isn't notarised by Apple).
+- Your keys, accounts, chat identity, friends and caches live in your user folder, not in the app, so updating never loses them: `%APPDATA%\KHA INFOTEC PORTAL` on Windows, `~/Library/Application Support/KHA INFOTEC PORTAL` on Mac.
+- **Updates:** the app checks the Releases page now and then. When there's a newer version, a dialog and a glowing **⬆ Update** button in the status bar say so, with the release notes and a Download button. Help → Check for updates asks straight away. `--no-update-check` switches it off.
+
+Running from the source folder still works as before (`start-kha-portal.bat`, or `python server.py`, or `python app.py` for the app window).
+
+## Publishing a new version (for the maintainer)
+
+1. Commit your changes and push.
+2. Tag the version and push the tag: `git tag v1.1.0` then `git push origin v1.1.0`.
+3. GitHub Actions builds the Windows and Mac apps (about 10 minutes) and publishes them as a release with notes from the commits. Every installed copy then tells its user about the update.
+
+The update check reads the repository's latest release without signing in, so it only works while the repository is **public**. With a private repository the app says it can't check.
+
+## Use real Kick data
+
+1. On kick.com, open **Settings → Developer** (https://kick.com/settings/developer) and click **Create new** (or edit
+   your app). Set the redirect URL to exactly `http://localhost:8787/auth/kick/callback` and tick the
+   **Read user information** (`user:read`) scope. Reading public livestreams needs neither, but "Sign in with Kick"
+   needs both: without them Kick answers `{"message":"invalid authorization request"}`.
+2. Copy the app's **Client ID** and **Client Secret**.
+3. Run, in this folder:
+
+   macOS / Linux
+   ```
+   export KICK_CLIENT_ID=your_client_id
+   export KICK_CLIENT_SECRET=your_client_secret
+   python3 server.py
+   ```
+   Windows (PowerShell)
+   ```
+   $env:KICK_CLIENT_ID="your_client_id"
+   $env:KICK_CLIENT_SECRET="your_client_secret"
+   python server.py
+   ```
+4. Open http://localhost:8787.
+
+Your secret stays on your computer. It is only sent to Kick's token endpoint
+(`https://id.kick.com/oauth/token`) to get an app access token.
+
+Needs Python 3.9 or newer; no packages to install.
+
+
+**"Too Many Requests" (429):** Kick limits how fast apps may ask. KHA INFOTEC PORTAL spaces its requests out (0.35 s apart, slowing down by itself when Kick complains) and runs the big category and newest-stream passes every 5 minutes instead of every refresh. You can tune this in keys.env with `KICK_REQUEST_GAP=0.5` (seconds between requests) or `KICK_EXTRA_EVERY=600` (seconds between the big passes).
+
+## Add Twitch and YouTube (optional)
+
+Set any of these before starting the server, next to (or instead of) the Kick keys:
+
+- `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET`: from a free app at dev.twitch.tv/console. Lists top live streams across languages.
+- `YOUTUBE_API_KEY`: a YouTube Data API v3 key from console.cloud.google.com. Optional `YOUTUBE_REGIONS` (for example `AU,US,GB`).
+
+YouTube's free quota allows about 100 searches a day, so the live list refreshes every 20 minutes. Twitch and Kick refresh every minute.
+
+## HOT NOW and small streamers
+
+KHA INFOTEC PORTAL leans towards smaller streamers. The **size** filter next to Min starts at "Under 1,000" (pick "Any size" to see everyone), and the stream list sorts by **Rising**.
+
+- **Rising:** every minute the app notes each stream's viewers. The Rising column compares now with 10–30 minutes ago, so 12 → 40 viewers counts as much as 2,000 → 6,500. Streams well above their own usual numbers, or jumping in the last 5 minutes, get 🔥 and a little trend line.
+- **HOT NOW ticker:** the hottest of those scroll across the top. Hover to pause, click one for their profile and a live preview. New ones are announced in the chat log too.
+- **Chat speed:** in any chat you have open, a sudden burst of messages (2.5× the usual pace) also lands on the ticker.
+- **NEW:** streamers the app first saw in the last 3 days get a NEW badge, once it has a day of history. The first-seen dates are kept in `seen.json` on your computer.
+- Search `hot:yes` or `new:yes` anywhere.
+
+The trend needs about 10 minutes after starting the app, because it compares each stream with itself. Follower counts aren't used: the platforms only give those one channel at a time.
+
+## Worlds (related streams)
+
+The **Worlds** tab wires small streaming scenes together. Make a world for a scene you follow, add a few streamers you know, then press **Discover**. It looks for:
+
+- @mentions and "w/ name", "ft name" in members' live titles
+- other live streams whose titles mention a member
+- names and channel links in members' bios and social links
+
+Each match comes back as "possibly connected", with the reason. Press ✓ to add them or ✗ to hide them. The web view draws everyone as dots: green is live, grey is offline, orange is a possible member. Lines show who was seen together, and bigger dots have more viewers. Use **Watch live ones** to put the live members on screen, or search `in:<world name>` anywhere. Every streamer's Properties window has a **Related** tab showing their worlds and who's live from them.
+
+Worlds are saved in this browser. Discover only sees what's public: titles, bios and social links. It can't see raids or private group chats.
+
+## Channel tree
+
+At the top, **My stuff** lists your Worlds (with how many are live) and your Hive folders. Each network has two folders. **Categories** groups streams into Games, IRL & Chatting, Gambling, Music & Creative, Sports and Other, with a channel for each game or category inside. **Locations** has the region folders, with Australia pinned at the top, and a channel for each country inside. Click a channel to filter everything to it. View → Expand all / Collapse all works on every folder.
+
+## Australia
+
+Australia has its own folder at the top of each network, with channels for cities named in stream titles (#sydney, #melbourne, #brisbane, #perth and more) plus #australia for the rest. A stream counts as Australian when its title or tags show the flag, "Australia", "Aussie", "AUS", an Australian city, or an Australian time zone (AEST, AEDT, AWST, ACST). Search `city:sydney` works too.
+
+## Live status for starred people
+
+The big live list holds the top few thousand streams. Anyone in your Stream List, your Worlds, your follows or an open chat is also checked by name every minute, so small streamers outside the top lists still show as live.
+
+## Find anyone (live or offline)
+
+Click **Find anyone…** next to the search box, or the "Not live?" link under the stream list. It looks the name up on every platform you've switched on, even if they aren't streaming. Twitch matches partial names. Kick and YouTube only match the exact channel name or @handle. From a result you can open their profile and socials, star them to your Stream List (you'll see when they go live), or save their channel to a Hive folder.
+
+## More platforms: Trovo, Vaughn Live
+
+- **Trovo:** a full network, with its top live channels from Trovo's official API. Get a free Client ID at developer.trovo.live and add `TROVO_CLIENT_ID=` to keys.env. Trovo only lets approved websites show its player, so if the video stays blank, use "Open on Trovo".
+- **Vaughn Live:** its API can only check one named channel at a time and has no "who's live" list. Star Vaughn channels from Find anyone, add them under Sign in → "Add favourites by name", or list them in keys.env as `VAUGHN_CHANNELS=name1,name2`. KHA INFOTEC PORTAL then shows them when they're live. Vaughn has no player or chat other apps can show, so those open on vaughn.live.
+
+### TikTok LIVE
+
+TikTok has no public API for live streams and no list of who's live, so KHA INFOTEC PORTAL can't discover TikTok streamers on its own. It checks the TikTok usernames **you** add, one by one:
+
+- Stream List: *Sign in… → Add favourites by name*, pick **TikTok**, and paste names, `@names` or `tiktok.com/@name` links.
+- Worlds: pick **TikTok** next to the name box, or type `name@tt`.
+- Hive folders: any saved `tiktok.com/@name` or `tiktok.com/@name/live` link.
+
+Live names get the red LIVE badge with the viewer count, show up in the Streams list, and work with HOT NOW. TikTok doesn't let other sites show its live player or chat, so ▶ Watch gives you a button that opens the stream on TikTok.
+
+This uses the same web endpoint the TikTok site uses, so it's **unofficial** and best effort. KHA INFOTEC PORTAL sends at most one request a second, checks 8 new names per round (`TIKTOK_PER_CALL`), caches each answer for 2 minutes, and backs off if TikTok starts refusing. Turn it off with `--no-tiktok` (or `--official-only`).
+
+Not added: **Rumble**, **DLive** and **Facebook Gaming** have no public way for apps to list who's live. You can still paste their links into Hive folders and the Hive browser.
+
+## Sign in with Kick, Twitch or YouTube
+
+Click **Sign in** in the toolbar. Signing in happens on each platform's own site. The app keeps the sign-in in `accounts.json` in this folder, on your computer only. **Sign out** removes it.
+
+- **Twitch:** everyone you follow fills your Stream List, with who's live now. In your Twitch app at dev.twitch.tv/console, add `http://localhost:8787/auth/twitch/callback` as an OAuth Redirect URL.
+- **YouTube:** every channel you subscribe to fills your Stream List. You need an OAuth client ("Web application") from console.cloud.google.com with the YouTube Data API turned on. Add `http://localhost:8787/auth/youtube/callback` as an authorised redirect URI. Put `GOOGLE_CLIENT_ID=` and `GOOGLE_CLIENT_SECRET=` in keys.env. While the Google app is in "Testing", add your own Google account as a test user.
+- **Kick:** shows your Kick name and picture. Kick's public API doesn't let apps read who you follow yet, so paste your Kick favourites into the box in the Sign in window instead. In your Kick app settings, add `http://localhost:8787/auth/kick/callback` as a redirect URL.
+
+## Hive browser
+
+In the Hive tab, switch to **Browser**. Type an address, or anything to search the web (DuckDuckGo). Pages open in **Reader** view: the text, links, pictures and any videos on the page, without the site's ads or scripts. Videos from YouTube, Twitch and Kick play right there. **Live page** shows the real site, but many sites refuse to appear inside another app. Every page you open goes on your **Trail**, and you can save the whole trail as a folder. **★ Save page** puts the current page in any folder.
+
+The app fetches pages for Reader view itself. It refuses addresses on your own computer or home network.
+
+## Starter folders
+
+In the **Hive**, **Starter folders…** adds ready-made folders of Kick channels: the IP2 circle, Kick IRL headliners, Slots & casino, LATAM Kick and Variety. They were researched from public articles, so a few names may not match the exact Kick slug: the LIVE badges show who's on, and **Find anyone** confirms the rest. Edit `static/packs.json` to change them.
+
+Any folder with channel links has a **Make a World** button. It turns the folder into a World, and **Discover** there finds streamers connected to them (people they mention, raid or stream with), which is the best way to dig up smaller streamers in the same scene.
+
+## YouTube feeds
+
+In the **Hive** tab, open **▶ YouTube feeds** and paste the channels you follow: links like `youtube.com/@name`, just `@name`, or channel IDs (`UC…`), several at once. You get one grid of their newest videos and Shorts (15 per channel, newest first), and anyone who is live right now goes to the top with a red LIVE badge. Click a card to play it in Watch, or **+ Save** it to a Hive folder. It checks again every 10 minutes.
+
+No API key is needed. Uploads come from YouTube's public RSS feed for each channel. Turning an `@handle` into a channel ID and checking who's live reads the channel's public page, which is unofficial. With `--official-only`, paste channel IDs and you'll get uploads only.
+
+## Globe and Random
+
+The **World Map** tab is now a globe: drag to spin, scroll or +/− to zoom, the region buttons fly to that part of the world, and it turns slowly on its own when you leave it alone (**⟳ Spin** switches that off). Click a country, or a row in Top countries, to fly there and filter to it. **Flat map** brings back the old map. The globe uses `static/globe.json` (Natural Earth shapes via world-atlas) and d3-geo / topojson-client (ISC licence), built into the page.
+
+The **Random** tab shows one random live stream at a time. **Next ▶** (or →) picks another, **◀ Back** (or ←) goes to the last one. Pick from the streams matching your filters, small streams, tiny streams or everyone, and turn on auto-next to channel-surf.
+
+## Seeing every stream
+
+The Streams list loads more rows as you scroll, all the way down to 0-viewer streams (or press **Show all**). Kick's API returns at most 100 streams per request and has no paging, so KHA INFOTEC PORTAL asks in several ways: the biggest streams overall, per language and per busy category, and the 100 that **started most recently** overall, per language and per category, which is where most tiny streams turn up. Set `KICK_NEW_SWEEP=0` to skip that last pass. The **size** filter ("Under 1,000" and so on) hides bigger streams, so pick **Any size** to see the whole range.
+
+## Channel chat
+
+Kick chat is read through KHA INFOTEC PORTAL's own server (`/api/kickchat`), which passes the messages on to the page and reconnects by itself if Kick drops the connection. If that fails it falls back to connecting straight from the browser, and the chat panel shows Kick's close code if it still can't connect.
+
+In the Chat tab, click a streamer in the list on the right to open their live chat in the main window, IRC-style. Each one gets a tab, and Status goes back to the overview. Twitch chat is read through Twitch's public chat server. Kick chat uses the same feed kick.com's own page uses (unofficial; off with --official-only). YouTube chat shows Google's chat panel. The Watch tab's Chat panel shows the same live Kick chat. It's read-only here: use "Pop out chat" to talk.
+
+## The Hive (saved links)
+
+The Hive tab keeps folders of links to streams, videos, VODs, clips and channels from Kick, Twitch and YouTube. Nothing is downloaded: it only organises links.
+
+- In the hosted page, folders save to your Claude account. A folder can be private, members only or public. Members are viewers (can suggest links), contributors (add directly) or editors (also approve suggestions and manage members). Anyone can ask to join a public folder.
+- In the app on your computer, folders stay in your browser. Use Export to share a folder as a code, and Import to load one.
+- Permissions are enforced by the page itself, so only share folders with people you trust.
+
+## How it works
+
+- `server.py` gets an app access token (OAuth client credentials), then calls
+  `GET https://api.kick.com/public/v1/livestreams` for the global top 100 and
+  for the top 100 in each of ~34 languages, removes duplicates, and caches the
+  result for 60 seconds. The page refreshes itself every 60 seconds.
+- `locations.py` infers each stream's location, because Kick does not publish
+  a broadcaster's country:
+  1. **Flag or tag** (strongest): a flag emoji in the title, or a tag that
+     names a country (`Argentina`, `UK`, `Türkiye`…).
+  2. **Title mention**: a country name or `[XX]` code in the title.
+  3. **Language guess** (weakest): a country only when a language is mostly
+     spoken in one place (Turkish → Türkiye, Polish → Poland); otherwise a
+     region (Spanish → Latin America, Arabic → Middle East & North Africa).
+     English and French with no other signal stay "Unknown".
+  Each stream shows which signal was used, and the confidence filter lets you
+  keep only the stronger ones.
+- `static/index.html` is the dashboard page, styled as an early-2000s desktop:
+  windows you can minimise and maximise, a taskbar, a world map shaded by
+  viewers per country, charts, a location explorer and a stream list.
+  Clicking a streamer opens a properties window with General, Socials,
+  Stream and Location tabs.
+- The chat window works like an old IRC client: regions and countries are
+  #channels on the left, a running log in the middle (streams joining,
+  quitting and big viewer jumps on each refresh), and the live streamers as a
+  nick list on the right (@ = 1,000+ viewers, + = 100+). Type `/help` for
+  commands: `/join #mexico`, `/region europe`, `/part`, `/whois name`,
+  `/lang es`, `/cat just chatting`, `/min 500`, `/top 10`, `/list`, `/sure`,
+  `/search words`, `/clear`, `/reset`. Up and down arrows recall commands.
+- Watch tab: one big screen, two side by side, or a 2×2 wall. Press ▶ on any
+  stream (or click an online buddy). Live video uses Kick's official embed
+  player (player.kick.com); extra screens start muted. Beside the screens:
+  Info, Socials, Chat (Kick has no chat embed, so chat pops out in its own
+  window, plus private notes kept in your browser) and Also live
+  (same category or country).
+- Stream List: press ★ on a streamer to add them. The sidebar shows who's
+  online and offline, and the chat log tells you when a buddy goes live or
+  ends. Buddies, screens, notes and folder states are kept in your browser.
+- Channel folders open and close with the +/− boxes (View menu: expand or
+  collapse all).
+- Search box syntax (or use the Search button for an Advanced Search form):
+  words must all match; `"exact phrase"`; `-word` leaves out; `a|b` either;
+  `cat:slots`, `lang:es`, `country:br`, `region:europe`, `tag:irl`,
+  `title:…`, `name:…`, `viewers:>500` / `viewers:100-1000` / `v:>2k`,
+  `up:<1h` (time live), `sure:yes` (location from flag/tag/title),
+  `mature:no`. Searches can be saved (kept in your browser). Type `/syntax`
+  in chat for the full list.
+- Streamer socials: Kick's official API has no social links. When you open a
+  streamer, the server reads the same public JSON that powers their channel
+  page (`kick.com/api/v2/channels/<name>`), once per click, cached for
+  10 minutes, plus any links in their channel description. That endpoint is
+  not part of the official API and can be blocked or change. Start the server
+  with `--official-only` to turn it off; the Socials tab then shows only
+  links from the description and a link to their Kick About page.
+- `static/worldmap.json` is the country outlines (Natural Earth, public domain,
+  via the world-atlas package).
+
+## Limits
+
+- Kick's endpoint returns at most 100 streams per request, so very small
+  streams in big languages can be missing.
+- Location is an estimate. Edit `COUNTRIES` and `LANGUAGE_HINTS` in
+  `locations.py` to tune it.
+
+Not affiliated with Kick.
