@@ -74,6 +74,16 @@ Commands: just type to talk, `/me waves`, `/join #channel`, `/peers`, `/connect 
 
 Options → Themes has a few looks (Aero Sky, Aurora, Coral Reef, Sunset, Deep Space, Liquid Chrome, Kick Green) and a custom theme made from four colours: accent, second accent, sky and panels. Changes show as you pick them.
 
+## New tab: headlines and prices
+
+A new browser tab shows a scrolling price strip and two columns of headlines.
+
+- **Tech:** Hacker News front page (with points and a link to the comments), Lobsters, Ars Technica, The Register and TechCrunch.
+- **Markets news:** MarketWatch bulletins and real-time headlines, and Investing.com stock, forex and economy news.
+- **Prices:** indices, stocks, gold, oil and currencies from Yahoo Finance chart data, and crypto from CoinGecko. Press **✎ Prices** to choose your own list, using Yahoo symbols (NVDA, ^GSPC, ^AXJO, GC=F, AUDUSD=X) or BTC, ETH, SOL, XRP, DOGE, ADA, BNB.
+
+Your portal fetches these itself, keeps headlines for 10 minutes and prices for 2, and needs no keys. Clicking a headline opens it in a portal tab. `--no-news` switches this off.
+
 ## Watch on your iPhone (same Wi-Fi)
 
 1. On the computer, double-click `start-kha-portal-phone.bat` instead of `start-kha-portal.bat`. (Or run `python server.py --phone`.)

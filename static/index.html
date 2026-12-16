@@ -737,6 +737,26 @@ body button.on:not(.tb):not(#bStar):not(.bt) { color: var(--gel-ink); text-shado
 .rd .bigq input { border-radius: 22px; padding: 9px 18px; font-size: 16px; border-color: rgba(var(--a2-rgb),.5); background: linear-gradient(180deg, rgba(var(--p3-rgb),.8), rgba(var(--p2-rgb),.7));
   box-shadow: inset 0 2px 6px rgba(0,0,0,.7), 0 0 22px rgba(var(--a-rgb),.18); }
 .rd .bigq button { border-radius: 22px; padding: 0 20px; }
+.nt-tape { position: relative; overflow: hidden; margin: 0 0 14px; border-radius: 10px; border: 1px solid rgba(var(--a2-rgb),.35);
+  background: var(--gloss), linear-gradient(180deg, rgba(var(--p1-rgb),.55), rgba(var(--p3-rgb),.75)); box-shadow: inset 0 1px rgba(255,255,255,.25), 0 0 18px rgba(var(--a-rgb),.18); }
+.nt-tape .rail { display: flex; width: max-content; animation: ntRoll 60s linear infinite; }
+.nt-tape:hover .rail { animation-play-state: paused; }
+.nt-tape .q { display: inline-flex; gap: 6px; align-items: baseline; padding: 7px 16px; white-space: nowrap; border-right: 1px solid rgba(var(--a2-rgb),.15); font-variant-numeric: tabular-nums; }
+.nt-tape .q b { color: #fff; } .nt-tape .q .px { color: #dffaff; }
+.nt-tape .up { color: #7dffb0; text-shadow: 0 0 8px rgba(80,255,150,.45); } .nt-tape .dn { color: #ff8a8a; text-shadow: 0 0 8px rgba(255,80,80,.4); }
+@keyframes ntRoll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .nt-tape .rail { animation: none; flex-wrap: wrap; width: auto; } }
+.nt-head { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; } .nt-head h3 { margin: 0; flex: 1; }
+.nt-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin: 6px 0 16px; }
+.nt-col { border-radius: 10px; border: 1px solid rgba(var(--a2-rgb),.22); padding: 6px 10px 8px; background: var(--gloss), linear-gradient(180deg, rgba(var(--p1-rgb),.45), rgba(var(--p2-rgb),.55));
+  box-shadow: inset 0 1px rgba(255,255,255,.16), 0 2px 10px rgba(0,0,0,.35); }
+.nt-col h3 { margin: 4px 0 6px; }
+.nt-list { max-height: 520px; overflow: auto; }
+.nt-it { display: block; padding: 6px 2px; border-bottom: 1px solid rgba(var(--a2-rgb),.10); }
+.nt-it a.tt { color: #f2fbff; font-weight: 600; } .nt-it a.tt:hover { color: var(--accent); }
+.nt-it .meta { font-size: 11px; color: rgba(220,240,255,.6); margin-top: 2px; } .nt-it .meta a { color: rgba(var(--a2-rgb),.95); }
+.nt-src { display: inline-block; font-size: 10px; padding: 0 6px; margin-right: 6px; border-radius: 8px; color: var(--gel-ink); background: var(--gel); box-shadow: inset 0 1px rgba(255,255,255,.6); vertical-align: 1px; }
+.nt-edit { display: flex; gap: 6px; margin: 0 0 10px; } .nt-edit input { flex: 1; }
 .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .core { position: relative; width: 92px; height: 92px; margin: 18px auto 18px; border-radius: 50%;
   background: radial-gradient(circle at 36% 30%, #ffffff 0 5%, rgb(var(--a2-rgb)) 11%, var(--accent) 34%, rgb(var(--p1-rgb)) 62%, rgb(var(--p3-rgb)) 88%);
@@ -3562,19 +3582,64 @@ function browserHome() {
     ["Wikipedia: Internet culture", "https://en.wikipedia.org/wiki/Internet_culture", "Memes, forums, streaming history"], ["Wikipedia: Live streaming", "https://en.wikipedia.org/wiki/Live_streaming", "Where all this came from"],
     ["Know Your Meme", "https://knowyourmeme.com/", "Meme history and lore"], ["The Internet Archive", "https://archive.org/", "Old web pages, videos, software"]];
   const all = data ? data.streams : [], liveBud = all.filter(x => buddies.has(x.slug)).sort((a, b) => b.viewers - a.viewers);
-  const top = all.filter(x => !buddies.has(x.slug)).sort((a, b) => b.viewers - a.viewers).slice(0, Math.max(0, 12 - liveBud.length));
   const tile = (x) => `<div data-watch="${esc(x.slug)}" title="Watch ${esc(x.display || x.name)}"><b>${pb(platOf(x))} ${esc(x.display || x.name)}${liveDot(x.slug)}</b><span class="hint">${fmt.format(x.viewers)} watching · ${esc(x.category || "")}</span><span class="hint">${esc(x.title || "")}</span></div>`;
   $("bView").innerHTML = `<div class="rd"><div class="core" aria-hidden="true"></div><h1 class="t vh">New tab</h1>
     <form class="bigq" id="bHomeQ"><input id="bHomeIn" placeholder="Search the web, type an address, or a streamer's name" aria-label="Search or address" list="bSuggest"><button><b>Go</b></button></form>
     ${bms.length ? `<h3>Bookmarks</h3><div class="start">${bms.slice(0, 12).map(b => `<a data-go="${esc(b.url)}" href="${esc(b.url)}"><b>${esc(b.title)}</b>${liveDot(keyFromUrl(b.url))}<br><span class="hint">${esc(hostOf(b.url))}</span></a>`).join("")}</div>` : ""}
-    ${liveBud.length ? `<h3>Your buddies live now</h3><div class="livegrid">${liveBud.slice(0, 12).map(tile).join("")}</div>` : ""}
-    ${top.length ? `<h3>Biggest streams right now</h3><div class="livegrid">${top.map(tile).join("")}</div>` : ""}
+    <div id="ntDeck"></div>
+    ${liveBud.length ? `<h3>Stream List live now</h3><div class="livegrid">${liveBud.slice(0, 12).map(tile).join("")}</div>` : ""}
     <h3>Tune in</h3><div class="start"><a data-go="radio:" href="#"><b>📻 Radio</b><br><span class="hint">Thousands of live stations on a globe you can spin</span></a><a data-go="tv:" href="#"><b>📺 TV</b><br><span class="hint">Free live TV channels from every country</span></a><a data-go="networks:" href="#"><b>◈ Networks</b><br><span class="hint">Search open catalogs of movies, series and channels</span></a></div>
     <h3>Places to start</h3><div class="start">${starters.map(([t, u, h]) => `<a data-go="${esc(u)}" href="${esc(u)}"><b>${esc(t)}</b><br><span class="hint">${esc(h)}</span></a>`).join("")}</div>
     ${trail.length ? `<h3>Pick up where you left off</h3>${trail.slice(0, 8).map(t => `<div class="lk"><div><a data-go="${esc(t.url)}" href="${esc(t.url)}">${esc(t.title)}</a>${liveDot(keyFromUrl(t.url))}<div class="h">${esc(t.url)}</div></div><span></span></div>`).join("")}` : ""}
     <p class="hint">Tips: Ctrl+click a link to open it in a new tab. Alt+N new tab, Alt+W close tab, Alt+← / Alt+→ back and forward, Ctrl+L or / to type an address.</p></div>`;
   $("bTrailBtn").textContent = `Trail (${trail.length})`;
+  ntDraw(); ntLoad();
 }
+/* ---------- new-tab news and prices ---------- */
+const NT_DEFAULT = "^GSPC,^IXIC,^DJI,^AXJO,NVDA,AAPL,TSLA,MSFT,GC=F,CL=F,AUDUSD=X,BTC,ETH,SOL";
+const nt = { news: null, quotes: null, at: 0, off: false, edit: false, timer: 0 };
+const ntSyms = () => localStorage.getItem("kha.tickers") || NT_DEFAULT;
+function ntAge(ts) { if (!ts) return ""; const m = Math.max(0, Math.round((Date.now() / 1000 - ts) / 60)); return m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; }
+function ntPx(v) { return v >= 1000 ? v.toLocaleString(undefined, { maximumFractionDigits: 0 }) : v >= 10 ? v.toFixed(2) : v.toFixed(4); }
+async function ntLoad(force) {
+  if (nt.off || (!force && Date.now() - nt.at < 120000 && nt.news)) return;
+  nt.at = Date.now();
+  try {
+    const [n, q] = await Promise.all([fetch("/api/news"), fetch("/api/quotes?s=" + encodeURIComponent(ntSyms()))]);
+    if (n.status === 501 || n.status === 404) { nt.off = true; return ntDraw(); }
+    nt.news = n.ok ? await n.json() : nt.news; nt.quotes = q.ok ? await q.json() : nt.quotes;
+  } catch { }
+  ntDraw();
+  clearTimeout(nt.timer); nt.timer = setTimeout(() => { if ($("ntDeck")) ntLoad(true); }, 180000);
+}
+function ntItem(i) {
+  const u = safeUrl(i.url); if (!u) return "";
+  const d = safeUrl(i.discuss), pts = i.points != null ? `▲ ${fmt.format(i.points)}` : "";
+  return `<div class="nt-it"><span class="nt-src">${esc(i.source)}</span><a class="tt" data-go="${esc(u)}" href="${esc(u)}">${esc(i.title)}</a>
+    <div class="meta">${esc(hostOf(u))}${i.ts ? " · " + ntAge(i.ts) : ""}${pts ? " · " + pts : ""}${d && i.comments != null ? ` · <a data-go="${esc(d)}" href="${esc(d)}">${fmt.format(i.comments)} comments</a>` : ""}</div></div>`;
+}
+function ntDraw() {
+  const el = $("ntDeck"); if (!el) return;
+  if (nt.off) { el.innerHTML = ""; return; }
+  const qs = (nt.quotes && nt.quotes.quotes) || [];
+  const q1 = qs.map(q => { const up = q.change >= 0; return `<span class="q" title="${esc(q.sym)} · change ${q.basis === "24h" ? "over 24h" : "on the day"}"><b>${esc(q.name)}</b><span class="px">${ntPx(q.price)}</span><span class="${up ? "up" : "dn"}">${up ? "▲" : "▼"} ${Math.abs(q.change).toFixed(2)}%</span></span>`; }).join("");
+  const col = (k, label) => { const list = (nt.news && nt.news[k]) || []; return `<div class="nt-col"><h3>${label}</h3><div class="nt-list">${list.length ? list.slice(0, 40).map(ntItem).join("") : `<p class="hint">${nt.news ? "Nothing came back. Try ⟳ in a minute." : "Loading…"}</p>`}</div></div>`; };
+  el.innerHTML = `<div class="nt-head"><h3>Prices</h3><button class="mini" id="ntEdit" title="Choose which prices to show">✎ Prices</button><button class="mini" id="ntRe" title="Refresh headlines and prices">⟳</button></div>
+    ${nt.edit ? `<form class="nt-edit" id="ntEditF"><input id="ntSymsIn" value="${esc(ntSyms())}" aria-label="Price symbols, comma separated" placeholder="NVDA, ^GSPC, GC=F, AUDUSD=X, BTC"><button><b>Save</b></button><button type="button" class="mini" id="ntReset">Default</button></form><p class="hint" style="margin:-6px 0 10px">Yahoo Finance symbols: NVDA, ^GSPC (S&amp;P 500), ^AXJO (ASX 200), GC=F (gold), AUDUSD=X. Crypto: BTC, ETH, SOL, XRP, DOGE, ADA, BNB.</p>` : ""}
+    <div class="nt-tape" aria-label="Prices">${qs.length ? `<div class="rail">${q1}${q1}</div>` : `<div class="q hint">${nt.quotes ? "Prices didn't load." : "Loading prices…"}</div>`}</div>
+    <div class="nt-cols">${col("tech", "Tech")}${col("markets", "Markets news")}</div>`;
+}
+$("bView").addEventListener("click", (e) => {
+  const t = e.target.closest("#ntEdit, #ntRe, #ntReset"); if (!t) return;
+  if (t.id === "ntEdit") { nt.edit = !nt.edit; ntDraw(); }
+  else if (t.id === "ntRe") ntLoad(true);
+  else { localStorage.removeItem("kha.tickers"); nt.edit = false; nt.quotes = null; ntDraw(); ntLoad(true); }
+});
+$("bView").addEventListener("submit", (e) => {
+  if (e.target.id !== "ntEditF") return; e.preventDefault();
+  const v = $("ntSymsIn").value.split(/[\s,]+/).map(x => x.trim().toUpperCase()).filter(x => /^[\^A-Z0-9.\-=]{1,16}$/.test(x)).slice(0, 24).join(",");
+  if (v) localStorage.setItem("kha.tickers", v); nt.edit = false; nt.quotes = null; ntDraw(); ntLoad(true);
+});
 /* ---------- browser tabs, bookmarks, suggestions ---------- */
 function entryFor(t) {
   t = String(t || "").trim();

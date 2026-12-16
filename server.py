@@ -53,6 +53,10 @@ try:
     import p2pchat
 except Exception:
     p2pchat = None
+try:
+    import news
+except Exception:
+    news = None
 CHAT = None  # the peer-to-peer chat node, made in main()
 import reader
 from trends import Trends
@@ -1080,6 +1084,16 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                 return self._p2p("GET")
             if self.path.startswith("/api/app"):
                 return self._app("GET")
+            if self.path.startswith(("/api/news", "/api/quotes")):
+                if not news or os.environ.get("KHA_NO_NEWS"):
+                    return self._json({"error": "News is switched off (--no-news)"}, 501)
+                u = urllib.parse.urlparse(self.path)
+                if u.path == "/api/news":
+                    return self._json(news.headlines(), 200)
+                if u.path == "/api/quotes":
+                    s_ = (urllib.parse.parse_qs(u.query).get("s") or [""])[0]
+                    return self._json(news.quotes([x for x in s_.split(",") if x] or None), 200)
+                return self._json({"error": "not found"}, 404)
             if self.path.startswith("/api/stremio/") and media:
                 p_ = urllib.parse.urlparse(self.path)
                 return media.stremio_proxy(self, "GET", p_.path[len("/api/stremio/"):], p_.query)
@@ -1383,7 +1397,10 @@ def main(argv=None):
     ap.add_argument("--chat-port", type=int, default=int(os.environ.get("CHAT_PORT") or 6883), help="port for the portal chat (default 6883)")
     ap.add_argument("--no-torrents", action="store_true", help="switch off the built-in torrent engine in Networks")
     ap.add_argument("--no-update-check", action="store_true", help="don't check GitHub for new versions")
+    ap.add_argument("--no-news", action="store_true", help="don't fetch headlines and prices for the new-tab page")
     args = ap.parse_args(argv)
+    if args.no_news:
+        os.environ["KHA_NO_NEWS"] = "1"
     if args.no_update_check:
         os.environ["KHA_NO_UPDATE_CHECK"] = "1"
     if args.no_torrents:
