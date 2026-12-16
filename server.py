@@ -61,7 +61,7 @@ CHAT = None  # the peer-to-peer chat node, made in main()
 import reader
 from trends import Trends
 from auth import Accounts, PROVIDERS
-from providers import (TwitchClient, YouTubeClient, TrovoClient, PicartoClient, VaughnClient, TikTokClient,
+from providers import (TwitchClient, YouTubeClient, TrovoClient, VaughnClient, TikTokClient,
                        tiktok_record, twitch_record, twitch_search, youtube_find, _record)
 
 API_BASE = "https://api.kick.com/public/v1"
@@ -196,11 +196,11 @@ def enrich(raw):
 
 
 class LiveData:
-    def __init__(self, client, demo=False, twitch=None, youtube=None, trovo=None, picarto=None, vaughn=None):
+    def __init__(self, client, demo=False, twitch=None, youtube=None, trovo=None, vaughn=None):
         self.client = client
         self.demo = demo
         self.twitch, self.youtube = twitch, youtube
-        self.trovo, self.picarto, self.vaughn = trovo, picarto, vaughn
+        self.trovo, self.vaughn = trovo, vaughn
         self.tiktok = None
         self._cache = None
         self._cache_at = 0
@@ -233,7 +233,7 @@ class LiveData:
         if self.demo:
             return ["kick", "twitch", "youtube", "trovo", "vaughn", "tiktok"]
         return [p for p, c in (("kick", self.client), ("twitch", self.twitch), ("youtube", self.youtube),
-                               ("trovo", self.trovo), ("picarto", self.picarto), ("vaughn", self.vaughn), ("tiktok", self.tiktok)) if c]
+                               ("trovo", self.trovo), ("vaughn", self.vaughn), ("tiktok", self.tiktok)) if c]
 
     def _sweep(self):
         streams, errors = [], []
@@ -243,7 +243,7 @@ class LiveData:
             t, e = self.twitch.sweep(SWEEP_LANGUAGES); streams += t; errors += e
         if self.youtube:
             y, e = self.youtube.sweep(); streams += y; errors += e
-        for extra in (self.trovo, self.picarto, self.vaughn):
+        for extra in (self.trovo, self.vaughn):
             if extra:
                 x, e = extra.sweep(); streams += x; errors += e
         if not streams and errors:
@@ -393,7 +393,7 @@ def demo_streams():
             out.append(enrich(raw))
         else:
             name = f"demo-{plat[:2]}-{i}"
-            suf = {"twitch": "@tw", "youtube": "@yt", "trovo": "@tr", "picarto": "@pc", "vaughn": "@vl"}[plat]
+            suf = {"twitch": "@tw", "youtube": "@yt", "trovo": "@tr", "vaughn": "@vl"}[plat]
             out.append(_record(plat, name, name + suf, None, raw["stream_title"],
                                raw["viewer_count"], raw["started_at"], raw["language"], raw["category"]["name"],
                                raw["custom_tags"], raw["has_mature_content"], None, None, {"display": name}))
@@ -473,10 +473,10 @@ class Profiles:
     per click and cached for 10 minutes.
     """
 
-    def __init__(self, client, demo=False, official_only=False, twitch=None, youtube=None, trovo=None, picarto=None, vaughn=None):
+    def __init__(self, client, demo=False, official_only=False, twitch=None, youtube=None, trovo=None, vaughn=None):
         self.client, self.demo, self.official_only = client, demo, official_only
         self.twitch, self.youtube = twitch, youtube
-        self.trovo, self.picarto, self.vaughn = trovo, picarto, vaughn
+        self.trovo, self.vaughn = trovo, vaughn
         self.tiktok = None
         self._cache = {}
 
@@ -563,7 +563,6 @@ class Profiles:
 
     def _other(self, name, suf):
         label, client, about = {"@tr": ("Trovo", self.trovo, f"https://trovo.live/s/{name}"),
-                                "@pc": ("Picarto", self.picarto, f"https://picarto.tv/{name}"),
                                 "@vl": ("Vaughn Live", self.vaughn, f"https://vaughn.live/{name}"),
                                 "@tt": ("TikTok", self.tiktok, f"https://www.tiktok.com/@{name}")}[suf]
         r = client.find(name) if client else None
@@ -693,7 +692,7 @@ def status(live, keys):
                 for st in live.twitch.get("/streams", {"user_login": names[i:i + 100], "first": 100}).get("data", []):
                     r = twitch_record(st)
                     found[r["key"].lower()] = r
-        for suf, cl in (("@tr", live.trovo), ("@pc", live.picarto)):
+        for suf, cl in (("@tr", live.trovo),):
             for k in by.get(suf, []) if cl else []:
                 f = cl.find(k[:-3])
                 if f and f.get("live"):
@@ -746,7 +745,7 @@ def lookup(live, q):
     if live.youtube:
         jobs.append(("YouTube", lambda: [r for r in [youtube_find(live.youtube, q.replace(" ", ""))] if r]))
     one = q.strip().lstrip("@").replace(" ", "")
-    for label, cl in (("Trovo", live.trovo), ("Picarto", live.picarto), ("Vaughn Live", live.vaughn), ("TikTok", live.tiktok)):
+    for label, cl in (("Trovo", live.trovo), ("Vaughn Live", live.vaughn), ("TikTok", live.tiktok)):
         if cl:
             jobs.append((label, (lambda c=cl: [r for r in [c.find(one)] if r])))
     with ThreadPoolExecutor(max_workers=6) as ex:
@@ -1412,7 +1411,7 @@ def main(argv=None):
     if p2pchat and not args.no_p2p:
         CHAT = p2pchat.Node(DATA_DIR, args.chat_port)
 
-    client = twitch = youtube = trovo = picarto = vaughn = tiktok = None
+    client = twitch = youtube = trovo = vaughn = tiktok = None
     if not args.demo:
         env = os.environ.get
         if env("KICK_CLIENT_ID") and env("KICK_CLIENT_SECRET"):
@@ -1436,11 +1435,11 @@ def main(argv=None):
                                                       ("Vaughn Live (starred channels)", vaughn),
                                                       ("TikTok LIVE (names you add, unofficial)", tiktok)) if c))
 
-    live = LiveData(client, demo=args.demo, twitch=twitch, youtube=youtube, trovo=trovo, picarto=picarto, vaughn=vaughn)
+    live = LiveData(client, demo=args.demo, twitch=twitch, youtube=youtube, trovo=trovo, vaughn=vaughn)
     live.tiktok = tiktok
     accounts = None if args.demo else Accounts(args.port)
     profiles = Profiles(client, demo=args.demo, official_only=args.official_only, twitch=twitch, youtube=youtube,
-                        trovo=trovo, picarto=picarto, vaughn=vaughn)
+                        trovo=trovo, vaughn=vaughn)
     profiles.tiktok = tiktok
     phone_key = None
     if args.phone:

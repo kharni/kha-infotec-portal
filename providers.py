@@ -288,43 +288,6 @@ def trovo_record(c):
                    {"display": c.get("nick_name") or name})
 
 
-# ------------------------------------------------------------------ Picarto
-class PicartoClient:
-    """Picarto's public v1 API lists everyone online, no key needed."""
-    API = "https://api.picarto.tv/api/v1"
-
-    def sweep(self):
-        try:
-            d = _get_json(self.API + "/online?adult=true&gaming=true")
-        except Exception as e:
-            return [], [f"picarto: {e}"]
-        out = []
-        for c in d if isinstance(d, list) else []:
-            name = c.get("name")
-            if not name:
-                continue
-            cat = c.get("category")
-            if isinstance(cat, list):
-                cat = cat[0] if cat else None
-            thumbs = c.get("thumbnails") or {}
-            out.append(_record("picarto", name, name + "@pc", f"https://picarto.tv/{name}", c.get("title"),
-                               c.get("viewers"), None, None, cat or "Creative", c.get("tags") or [], c.get("adult"),
-                               thumbs.get("web") or thumbs.get("web_large"), c.get("avatar"), {"display": name}))
-        return out, []
-
-    def find(self, name):
-        try:
-            c = _get_json(self.API + "/channel/name/" + urllib.parse.quote(name))
-        except Exception:
-            return None
-        if not c or not c.get("name"):
-            return None
-        return {"platform": "picarto", "key": c["name"] + "@pc", "name": c["name"], "display": c["name"],
-                "url": f"https://picarto.tv/{c['name']}", "avatar": c.get("avatar"), "live": bool(c.get("online")),
-                "title": c.get("title") or "", "category": (c.get("category") if isinstance(c.get("category"), str) else ""),
-                "followers": c.get("followers")}
-
-
 # ------------------------------------------------------------------ Vaughn Live
 class VaughnClient:
     """Vaughn Live's API only answers for a named channel, so KHA INFOTEC PORTAL checks the

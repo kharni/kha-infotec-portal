@@ -84,6 +84,14 @@ A new browser tab shows a scrolling price strip and two columns of headlines.
 
 Your portal fetches these itself, keeps headlines for 10 minutes and prices for 2, and needs no keys. Clicking a headline opens it in a portal tab. `--no-news` switches this off.
 
+## Your stats
+
+**Stats** counts what you do in the portal: pages you read and the sites they're on, streams, videos, TV and torrents you watch, radio you listen to, your searches, and how long you watch and listen each day. It's kept in the portal on your computer only and never sent anywhere. **Clear history** wipes it.
+
+## Sounds and layout
+
+The intro plays the startup sound; private messages, and channel lines that mention your name, play the message sound. **Options** switches the intro, the message sound and the moving space background on or off. **▴ Hide top panel** (top right, or Ctrl+Shift+T) hides the big toolbar for more room.
+
 ## Watch on your iPhone (same Wi-Fi)
 
 1. On the computer, double-click `start-kha-portal-phone.bat` instead of `start-kha-portal.bat`. (Or run `python server.py --phone`.)

@@ -35,21 +35,28 @@ class Api:
     _snd = None
 
     def startup_sound(self):
-        """Play the startup sound natively, so the web view's autoplay rules can't silence it."""
+        return self.play("startup")
+
+    def play(self, name):
+        """Play one of the portal's own sounds natively, so the web view's autoplay rules can't silence it."""
+        if name not in ("startup", "message"):
+            return False
         try:
             from paths import APP_DIR
-            base = os.path.join(APP_DIR, "static", "startup")
+            base = os.path.join(APP_DIR, "static", name)
             if sys.platform == "win32":
                 import winsound
                 winsound.PlaySound(base + ".wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
             elif sys.platform == "darwin":
                 import subprocess
-                Api._snd = subprocess.Popen(["afplay", base + ".mp3"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                proc = subprocess.Popen(["afplay", base + ".mp3"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                if name == "startup":
+                    Api._snd = proc
             else:
                 return False
             return True
         except Exception as e:
-            print(f"startup sound: {e}", file=sys.stderr)
+            print(f"{name} sound: {e}", file=sys.stderr)
             return False
 
     def stop_sound(self):

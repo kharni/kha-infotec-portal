@@ -30,6 +30,8 @@ body { background: var(--desk); color: var(--ink); font: 12.5px/1.35 Tahoma, Ver
 .tbtn { width: 22px; height: 20px; padding: 0; min-height: 0; font: bold 12px/1 Tahoma, sans-serif; display: grid; place-items: center; }
 
 .menubar { display: flex; gap: 0; padding: 1px 2px; flex: none; border-bottom: 1px solid var(--lo); box-shadow: 0 1px var(--hi); }
+body.notop .toolbar, body.notop #banner, body.notop #ticker { display: none !important; }
+#topToggle { opacity: .75; } #topToggle:hover { opacity: 1; }
 .menubar > button { background: none; border: 1px solid transparent; box-shadow: none; padding: 2px 8px; min-height: 22px; }
 .menubar > button:hover, .menubar > button.open { border-color: var(--hi) var(--lo) var(--lo) var(--hi); }
 .menubar > button.open { border-color: var(--lo) var(--hi) var(--hi) var(--lo); }
@@ -50,7 +52,7 @@ body { background: var(--desk); color: var(--ink); font: 12.5px/1.35 Tahoma, Ver
 
 .filterbar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 4px; flex: none; border-bottom: 1px solid var(--lo); box-shadow: 0 1px var(--hi); }
 .pb { display: inline-block; min-width: 13px; height: 13px; text-align: center; font: bold 9px/13px Tahoma, sans-serif; margin-right: 4px; vertical-align: 1px; color: #000; border: 1px solid #000; }
-.pb-kick { background: #53fc18; } .pb-twitch { background: #a970ff; } .pb-youtube { background: #ff4b4b; color: #fff; } .pb-trovo { background: #1fd1a5; } .pb-picarto { background: #3fa9f5; } .pb-vaughn { background: #f7a700; } .pb-tiktok { background: #fe2c55; color: #fff; } .pb-web { background: #888; }
+.pb-kick { background: #53fc18; } .pb-twitch { background: #a970ff; } .pb-youtube { background: #ff4b4b; color: #fff; } .pb-trovo { background: #1fd1a5; } .pb-vaughn { background: #f7a700; } .pb-tiktok { background: #fe2c55; color: #fff; } .pb-web { background: #888; }
 .qcount { font-size: 12px; color: #333; white-space: nowrap; min-width: 64px; }
 .qcount.bad { color: #c00000; }
 .filterbar label { display: inline-flex; gap: 4px; align-items: center; }
@@ -348,7 +350,7 @@ body.tab-browse .main { grid-template-columns: minmax(0, 1fr); }
   .bmarks .hint { display: none; } .bmarks:empty { display: none; }
   #bSave b { font-weight: normal; }
 }
-body.tab-browse #filterbar, body.tab-browse #fShow { display: none !important; }
+body.tab-browse #filterbar, body.tab-browse #fShow, body.tab-stats #filterbar, body.tab-stats #fShow { display: none !important; }
 .btrail { width: 260px; overflow: auto; flex: none; }
 .btrail[hidden] { display: none; }
 .btrail .ti2 { padding: 5px 8px; border-bottom: 1px solid rgba(var(--a2-rgb),.16); cursor: pointer; }
@@ -921,11 +923,12 @@ html .app { transition: opacity .9s ease; }
     <span class="t" id="ircTitle">KHA INFOTEC PORTAL</span></div>
   <div class="menubar">
     <button data-menu="mFile">File</button><button data-menu="mView">View</button><button data-menu="mFilter">Filters</button><button data-menu="mOpt">Options</button><button data-menu="mHelp">Help</button>
+    <span style="flex:1"></span><button id="topToggle" title="Hide or show the top panel (Ctrl+Shift+T)">▴ Hide top panel</button>
   </div>
   <div class="menu" id="mFile" hidden><button data-cmd="accounts">Sign in / accounts…</button><hr><button data-cmd="refresh" data-live>Refresh now</button><button data-cmd="/clear">Clear chat log</button><hr><button data-cmd="/reset">Reset everything</button></div>
-  <div class="menu" id="mView" hidden><button data-cmd="tab:browse">Browser</button><button data-cmd="go:radio:">Radio</button><button data-cmd="go:tv:">TV</button><button data-cmd="go:networks:">Networks</button><button data-cmd="tab:chat">Chat</button><button data-cmd="tab:streams">Streams</button><button data-cmd="tab:map">World map</button><button data-cmd="tab:stats">Stats &amp; charts</button><button data-cmd="tab:locations">Locations</button><button data-cmd="tab:watch">Watch</button><button data-cmd="tab:hive">Hive</button><button data-cmd="tab:random">Random stream</button><button data-cmd="filters">Show/hide filters</button><hr><button data-cmd="expand">Expand all folders</button><button data-cmd="collapse">Collapse all folders</button></div>
+  <div class="menu" id="mView" hidden><button data-cmd="tab:browse">Browser</button><button data-cmd="go:radio:">Radio</button><button data-cmd="go:tv:">TV</button><button data-cmd="go:networks:">Networks</button><button data-cmd="tab:chat">Chat</button><button data-cmd="tab:streams">Streams</button><button data-cmd="tab:map">World map</button><button data-cmd="tab:stats">Your stats</button><button data-cmd="tab:locations">Locations</button><button data-cmd="tab:watch">Watch</button><button data-cmd="tab:hive">Hive</button><button data-cmd="tab:random">Random stream</button><button data-cmd="filters">Show/hide filters</button><button data-cmd="toptoggle">Show/hide top panel</button><hr><button data-cmd="expand">Expand all folders</button><button data-cmd="collapse">Collapse all folders</button></div>
   <div class="menu" id="mFilter" hidden><button data-cmd="adv">Advanced search…</button><hr><button data-cmd="/sure">Toggle: only sure locations</button><button data-cmd="/min 100">Only 100+ viewers</button><button data-cmd="/min 1000">Only 1,000+ viewers</button><button data-cmd="/min 0">Any viewers</button><hr><button data-cmd="/part">Leave channel</button><button data-cmd="/reset">Clear all filters</button></div>
-  <div class="menu" id="mOpt" hidden><button data-cmd="themes">Themes…</button><button data-cmd="keys">Setup (Kick &amp; Twitch keys)…</button><button data-cmd="pxacct">Portal chat account…</button><button data-cmd="splash" id="mSplash">Intro on start: On</button><button data-cmd="spacebg" id="mSpace">Moving background: On</button></div>
+  <div class="menu" id="mOpt" hidden><button data-cmd="themes">Themes…</button><button data-cmd="keys">Setup (Kick &amp; Twitch keys)…</button><button data-cmd="pxacct">Portal chat account…</button><button data-cmd="splash" id="mSplash">Intro on start: On</button><button data-cmd="spacebg" id="mSpace">Moving background: On</button><button data-cmd="tone" id="mTone">Message sound: On</button></div>
   <div class="menu" id="mHelp" hidden><button data-cmd="/help">Chat commands</button><button data-cmd="/syntax">Search syntax</button><button data-cmd="diag">Connection check</button><button data-cmd="checkupd">Check for updates…</button><button data-cmd="about">About KHA INFOTEC PORTAL</button></div>
 
   <div class="toolbar" role="tablist">
@@ -1067,12 +1070,12 @@ html .app { transition: opacity .9s ease; }
         <div class="hint" id="mapStatus"></div>
       </section>
       <section class="pane-tab" id="pane-stats" hidden>
-        <div class="lcds" id="kpis"></div>
-        <div class="row"><b id="barTitle">Charts</b><div class="spacer"></div>
-          <div class="tabs" id="groupTabs"><button data-g="platform">Platform</button><button data-g="region">Region</button><button data-g="country" class="on">Country</button><button data-g="language">Language</button><button data-g="category">Category</button><button data-g="tag">Tag</button></div>
-          <select id="metric" aria-label="Measure"><option value="viewers">Viewers</option><option value="streams">Streams</option></select></div>
-        <div class="sunken scroll" style="flex:1"><div class="bars" id="bars"></div></div>
-        <p class="hint">Click a bar to filter. Top 15 shown; the rest are added up as “Other”.</p>
+        <div class="lcds" id="myKpis"></div>
+        <div class="row"><b id="myTitle">Your browsing</b><div class="spacer"></div>
+          <div class="tabs" id="myTabs"><button data-my="sites" class="on">Sites</button><button data-my="watched">Watched</button><button data-my="days">Last 14 days</button><button data-my="searches">Searches</button></div>
+          <button id="myClear" title="Forget everything counted here">Clear history</button></div>
+        <div class="sunken scroll" style="flex:1"><div class="bars" id="myBars"></div></div>
+        <p class="hint">Counted on this computer only, from what you do in the portal. Nothing is sent anywhere.</p>
       </section>
       <section class="pane-tab" id="pane-watch" hidden>
         <div class="row">
@@ -1220,19 +1223,18 @@ const CONF = { high: 3, medium: 2, low: 1, unknown: 0 };
 const CONF_LABEL = { high: "Flag emoji or country tag", medium: "Country named in title", low: "Guessed from stream language", unknown: "No location signal" };
 const STATIC = typeof window.SNAPSHOT !== "undefined";
 const PLAT = { kick: { label: "Kick", short: "K", net: "kick.network" }, twitch: { label: "Twitch", short: "T", net: "twitch.network" }, youtube: { label: "YouTube", short: "Y", net: "youtube.network" },
-  trovo: { label: "Trovo", short: "R", net: "trovo.network" }, picarto: { label: "Picarto", short: "P", net: "picarto.network" }, vaughn: { label: "Vaughn Live", short: "V", net: "vaughn.network" },
+  trovo: { label: "Trovo", short: "R", net: "trovo.network" }, vaughn: { label: "Vaughn Live", short: "V", net: "vaughn.network" },
   tiktok: { label: "TikTok", short: "♪", net: "tiktok.network" } };
-const SUF = { "@tw": "twitch", "@yt": "youtube", "@tr": "trovo", "@pc": "picarto", "@vl": "vaughn", "@tt": "tiktok" };
+const SUF = { "@tw": "twitch", "@yt": "youtube", "@tr": "trovo", "@vl": "vaughn", "@tt": "tiktok" };
 const platOfKey = (k) => SUF[String(k).slice(-3)] || "kick";
 const bareName = (k) => SUF[String(k).slice(-3)] ? String(k).slice(0, -3) : String(k);
 const platOf = (x) => (x && x.platform) || "kick";
-const OTHER_URL = { trovo: (n) => `https://trovo.live/s/${encodeURIComponent(n)}`, picarto: (n) => `https://picarto.tv/${encodeURIComponent(n)}`, vaughn: (n) => `https://vaughn.live/${encodeURIComponent(n)}`, tiktok: (n) => `https://www.tiktok.com/@${encodeURIComponent(n)}/live` };
+const OTHER_URL = { trovo: (n) => `https://trovo.live/s/${encodeURIComponent(n)}`, vaughn: (n) => `https://vaughn.live/${encodeURIComponent(n)}`, tiktok: (n) => `https://www.tiktok.com/@${encodeURIComponent(n)}/live` };
 function embedFor(x, muted) {
   const p = platOf(x), n = encodeURIComponent(x.name || bareName(x.slug)), H = encodeURIComponent(HOST);
   if (p === "twitch") return `https://player.twitch.tv/?channel=${n}&parent=${H}&muted=${!!muted}`;
   if (p === "youtube") return x.video_id ? `https://www.youtube.com/embed/${encodeURIComponent(x.video_id)}?autoplay=1&mute=${muted ? 1 : 0}` : "";
   if (p === "trovo") return `https://player.trovo.live/embed/player?streamername=${n}&autoplay=1&muted=${muted ? 1 : 0}`;
-  if (p === "picarto") return `https://picarto.tv/streampopout/${n}/public`;
   if (p === "vaughn" || p === "tiktok") return "";
   return `https://player.kick.com/${n}?autoplay=true&muted=${!!muted}`;
 }
@@ -1241,7 +1243,6 @@ function chatEmbedFor(x) {
   if (p === "twitch") return `https://www.twitch.tv/embed/${n}/chat?parent=${H}&darkpopout`;
   if (p === "youtube") return x.video_id && YT_CHAT_OK ? `https://www.youtube.com/live_chat?v=${encodeURIComponent(x.video_id)}&embed_domain=${H}` : null;
   if (p === "trovo") return `https://player.trovo.live/chat/${n}`;
-  if (p === "picarto") return `https://picarto.tv/chatpopout/${n}/public`;
   return null;
 }
 const urlOf = (x) => x.url || (OTHER_URL[platOf(x)] ? OTHER_URL[platOf(x)](x.name || bareName(x.slug)) : platOf(x) === "twitch" ? `https://www.twitch.tv/${encodeURIComponent(x.name)}` : platOf(x) === "youtube" ? (x.video_id ? `https://www.youtube.com/watch?v=${encodeURIComponent(x.video_id)}` : `https://www.youtube.com/@${encodeURIComponent(x.name)}`) : `https://kick.com/${encodeURIComponent(x.name || x.slug)}`);
@@ -1251,6 +1252,65 @@ const HOST = location.hostname || "localhost";
 const YT_CHAT_OK = /^(localhost|127\.0\.0\.1)$/.test(HOST);  // YouTube refuses its chat on other addresses
 const ICO = {"net": "<svg viewBox=\"0 0 16 16\" shape-rendering=\"crispEdges\"><path d=\"M1 1h14v10H1z\" fill=\"#000\"/><path d=\"M2 2h12v8H2z\" fill=\"#008080\"/><path d=\"M6 11h4v2h3v2H3v-2h3z\" fill=\"#808080\"/></svg>", "folder": "<svg viewBox=\"0 0 16 16\" shape-rendering=\"crispEdges\"><path d=\"M1 3h5l1 1h8v10H1z\" fill=\"#000\"/><path d=\"M2 4h4l1 1h7v8H2z\" fill=\"#ffd84a\"/><path d=\"M2 6h12v1H2z\" fill=\"#fff6c0\"/></svg>", "chan": "<svg viewBox=\"0 0 16 16\" shape-rendering=\"crispEdges\"><path d=\"M2 1h9l3 3v11H2z\" fill=\"#000\"/><path d=\"M3 2h7v3h3v9H3z\" fill=\"#fff\"/><path d=\"M6 5h1v8H6zM9 5h1v8H9zM4 7h8v1H4zM4 10h8v1H4z\" fill=\"#000080\"/></svg>", "folderOpen": "<svg viewBox=\"0 0 16 16\" shape-rendering=\"crispEdges\"><path d=\"M1 3h5l1 1h7v3h1l-2 7H1z\" fill=\"#000\"/><path d=\"M2 4h4l1 1h6v2H4l-2 6z\" fill=\"#ffd84a\"/><path d=\"M4 8h10l-2 5H2z\" fill=\"#f0c020\"/></svg>", "bud": "<svg viewBox=\"0 0 16 16\" shape-rendering=\"crispEdges\"><path d=\"M5 1h6v1h1v5h-1v1h-1v1h3v1h1v5H2v-5h1V9h3V8H5V7H4V2h1z\" fill=\"#000\"/><path d=\"M5 2h6v5h-1v1H6V7H5zM3 10h10v4H3z\" fill=\"#53fc18\"/></svg>", "budOff": "<svg viewBox=\"0 0 16 16\" shape-rendering=\"crispEdges\"><path d=\"M5 1h6v1h1v5h-1v1h-1v1h3v1h1v5H2v-5h1V9h3V8H5V7H4V2h1z\" fill=\"#000\"/><path d=\"M5 2h6v5h-1v1H6V7H5zM3 10h10v4H3z\" fill=\"#6a6a6a\"/></svg>"};
 let data = null, WORLD = null, group = "country", metric = "viewers", mapMetric = "viewers", sortKey = "_rise", sortDir = -1, shown = 150, timer = null, current = null, profile = null, dlgTab = "general";
+/* ---------- your own stats: what you do in the portal, kept on this computer ---------- */
+const act = (() => { const a = lsGet("kha.activity", null) || {}; return { ev: a.ev || [], secs: a.secs || {}, days: a.days || {} }; })();
+const ACT_KIND = { page: "Pages", search: "Searches", stream: "Streams", video: "Videos", tv: "TV", radio: "Radio", torrent: "Torrents" };
+const dayKey = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+let actSaveT = 0;
+function actSave() { clearTimeout(actSaveT); actSaveT = setTimeout(() => lsSet("kha.activity", act), 800); }
+function actLog(k, name, url) {
+  const last = act.ev[act.ev.length - 1];
+  if (last && last.k === k && last.u === (url || "") && last.n === name && Date.now() - last.t < 5000) return;  // the same thing twice in a row
+  act.ev.push({ t: Date.now(), k, n: String(name || "").slice(0, 140), u: String(url || "").slice(0, 400) });
+  if (act.ev.length > 3000) act.ev.splice(0, act.ev.length - 3000);
+  const d = act.days[dayKey()] = act.days[dayKey()] || {}; d[k] = (d[k] || 0) + 1;
+  actSave(); if (tab === "stats") renderMyStats();
+}
+function actTitle(url, title) { for (let i = act.ev.length - 1; i >= Math.max(0, act.ev.length - 5); i--) if (act.ev[i].u === url && act.ev[i].k === "page") { act.ev[i].n = String(title).slice(0, 140); actSave(); return; } }
+setInterval(() => {   // watch and listen time, in 15-second steps while something actually plays
+  if (document.hidden) return;
+  const add = (k) => { act.secs[k] = (act.secs[k] || 0) + 15; const d = act.days[dayKey()] = act.days[dayKey()] || {}; d.secs = (d.secs || 0) + 15; };
+  const streams = screens.filter(k => !k.startsWith("m:") && ent(k)).length && (tab === "watch" || document.body.classList.contains("pip"));
+  if (streams) add("stream");
+  const it = md.item, el = it && (it.type === "radio" ? $("mdAudio") : $("mdVideo"));
+  if (it && el && !el.paused) add(it.type === "radio" ? "radio" : /^tor:/.test(it.id || "") ? "torrent" : /^net:/.test(it.id || "") ? "video" : "tv");
+  if (streams || (it && el && !el.paused)) { actSave(); if (tab === "stats") renderMyStats(); }
+}, 15000);
+const fmtDur = (s) => { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? `${h}h ${m}m` : `${m}m`; };
+let myTab = "sites";
+function renderMyStats() {
+  if (!$("myKpis")) return;
+  const ev = act.ev, n = (k) => ev.filter(e => e.k === k).length, today = act.days[dayKey()] || {};
+  const watchedN = ["stream", "video", "tv", "torrent"].reduce((a, k) => a + n(k), 0), watchSecs = ["stream", "video", "tv", "torrent"].reduce((a, k) => a + (act.secs[k] || 0), 0);
+  const sites = new Set(ev.filter(e => e.k === "page").map(e => hostOf(e.u)).filter(Boolean)).size, days = Object.keys(act.days).length;
+  const tiles = [
+    ["PAGES READ", fmt.format(n("page")), `${fmt.format(sites)} site${sites === 1 ? "" : "s"} · today ${fmt.format(today.page || 0)}`],
+    ["WATCHED", fmt.format(watchedN), `${fmt.format(n("stream"))} streams · ${fmt.format(n("video") + n("torrent"))} videos · ${fmt.format(n("tv"))} TV`],
+    ["WATCH TIME", fmtDur(watchSecs), `today ${fmtDur(today.secs || 0)} (with radio)`],
+    ["RADIO", fmtDur(act.secs.radio), `${fmt.format(new Set(ev.filter(e => e.k === "radio").map(e => e.n)).size)} stations`],
+    ["SEARCHES", fmt.format(n("search")), `${fmt.format(days)} day${days === 1 ? "" : "s"} counted`],
+  ];
+  $("myKpis").innerHTML = tiles.map(([l, v, sub]) => `<div class="lcd"><div class="l">${esc(l)}</div><div class="v">${esc(v)}</div><div class="s">${esc(sub)}</div></div>`).join("");
+  let rows = [], unit = "";
+  const top = (arr, key, lab, urlOf_) => { const m = new Map(); arr.forEach(e => { const k = key(e); if (!k) return; const g = m.get(k) || { label: lab(e), v: 0, go: urlOf_ ? urlOf_(e) : "" }; g.v++; m.set(k, g); }); return [...m.values()].sort((a, b) => b.v - a.v).slice(0, 20); };
+  if (myTab === "sites") { rows = top(ev.filter(e => e.k === "page"), e => hostOf(e.u), e => hostOf(e.u), e => "https://" + hostOf(e.u) + "/"); unit = "visits"; }
+  else if (myTab === "searches") { rows = top(ev.filter(e => e.k === "search"), e => e.n.toLowerCase(), e => e.n, e => e.n); unit = "times"; }
+  else if (myTab === "watched") {
+    rows = ["stream", "video", "torrent", "tv", "radio"].map(k => ({ label: `${ACT_KIND[k]} (time)`, v: Math.round((act.secs[k] || 0) / 60), fmtV: fmtDur(act.secs[k]) }))
+      .concat(top(ev.filter(e => ["stream", "video", "torrent", "tv", "radio"].includes(e.k)), e => e.k + "|" + e.n, e => `${ACT_KIND[e.k].replace(/s$/, "")}: ${e.n}`, e => e.u).slice(0, 15));
+    unit = "";
+  } else {
+    rows = Array.from({ length: 14 }, (_, i) => { const t = Date.now() - (13 - i) * 864e5, d = act.days[dayKey(t)] || {};
+      const v = (d.page || 0) + (d.search || 0) + ["stream", "video", "tv", "torrent", "radio"].reduce((a, k) => a + (d[k] || 0), 0);
+      return { label: new Date(t).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }), v, fmtV: `${v} · ${fmtDur(d.secs)}` }; });
+    unit = "things opened";
+  }
+  $("myTitle").textContent = { sites: "Sites you read most", watched: "What you watch and listen to", days: "Your last 14 days", searches: "What you search for" }[myTab];
+  const max = Math.max(1, ...rows.map(r => r.v));
+  $("myBars").innerHTML = rows.some(r => r.v) ? rows.map(r => `<div class="bar"${r.go ? ` data-mygo="${esc(r.go)}"` : ""} data-tip="${esc(r.label + "\n" + (r.fmtV || fmt.format(r.v) + " " + unit))}">
+      <div class="lab">${esc(r.label)}</div><div class="sunken track">${r.v ? `<div class="fill" style="width:${(100 * r.v / max).toFixed(2)}%"></div>` : ""}</div><div class="val">${esc(r.fmtV || fmt.format(r.v))}</div></div>`).join("")
+    : `<div class="empty">Nothing counted yet. Read pages, watch, listen and search in the portal, and it adds up here.</div>`;
+}
 
 const flag = (iso) => iso ? String.fromCodePoint(...[...iso].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) : "🌐";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1263,7 +1323,7 @@ let pipClosed = false, pipSize = 400, pipPos = null, pipDragged = false;
 const TABS = ["browse", "chat", "streams", "map", "stats", "locations", "watch", "hive", "worlds", "random"];
 let tab = "browse";
 function showTab(t) {
-  if (!TABS.includes(t)) return; tab = t; document.body.classList.toggle("tab-browse", t === "browse");
+  if (!TABS.includes(t)) return; tab = t; document.body.classList.toggle("tab-browse", t === "browse"); document.body.classList.toggle("tab-stats", t === "stats");
   document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
   const pip = t !== "watch" && pipWanted();
   document.querySelectorAll(".pane-tab").forEach(p => p.hidden = p.id !== "pane-" + t && !(pip && p.id === "pane-watch"));
@@ -1272,6 +1332,7 @@ function showTab(t) {
   if (t === "watch") pipClosed = false;
   if (t === "watch" && data) renderWatch();
   if (t === "hive") renderHive();
+  if (t === "stats") renderMyStats();
   if (t === "browse" && window.__bt) showBrowser();
   if (window.__bt) tbMediaState();
   if (t === "map" && WORLD) requestAnimationFrame(() => { if (mapState.mode === "globe") setMapMode("globe"); else if (mapState.region && mapState.region !== "world") mapZoomTo(mapState.region); else mapApply(); });
@@ -1281,7 +1342,7 @@ function showTab(t) {
 }
 document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
 function closeMenus() { document.querySelectorAll(".menu").forEach(m => m.hidden = true); document.querySelectorAll(".menubar > button").forEach(b => b.classList.remove("open")); }
-document.querySelectorAll(".menubar > button").forEach(b => b.addEventListener("click", (e) => {
+document.querySelectorAll(".menubar > button[data-menu]").forEach(b => b.addEventListener("click", (e) => {
   e.stopPropagation(); const m = $(b.dataset.menu), was = !m.hidden; closeMenus();
   if (!was) { m.hidden = false; b.classList.add("open"); const r = b.getBoundingClientRect(); m.style.left = r.left + "px"; m.style.top = r.bottom + "px"; }
 }));
@@ -1299,6 +1360,8 @@ document.addEventListener("click", (e) => {
     else if (c === "keys") { if (STATIC) say("n", "* Keys are set in the app on your computer."); else keysDialog(false); }
     else if (c === "checkupd") { if (STATIC) say("n", "* Update checks run in the app on your computer."); else (APP.check ? APP.check(true) : Promise.resolve()).then(() => updateDialog(true)); }
     else if (c === "pxacct") { showTab("chat"); pxAccount(); }
+    else if (c === "tone") { localStorage.setItem("kha.tone", localStorage.getItem("kha.tone") === "off" ? "on" : "off"); splashLabel(); if (localStorage.getItem("kha.tone") !== "off") messageTone(); }
+    else if (c === "toptoggle") setTop(!document.body.classList.contains("notop"));
     else if (c === "spacebg") { const v = localStorage.getItem("kha.spacebg") === "off"; window.khaSpace(v); splashLabel(); }
     else if (c === "splash") { const off = localStorage.getItem("kha.splash") !== "off"; window.khaSplashOff(off); splashLabel(); say("n", `* Intro animation ${off ? "switched off" : "switched on: you'll see it next time the portal starts"}.`); }
     else if (c === "about") { showTab("chat"); say("n", `*** KHA INFOTEC PORTAL ${APP.info ? "v" + esc(APP.info.version) + " " : ""}— live Kick streams by location. Data from Kick's official API; locations are estimates. Not affiliated with Kick.`); }
@@ -1435,27 +1498,12 @@ function filtered(skipCountry) {
 function render() {
   if (!data) return;
   const s = filtered();
-  renderKpis(s); renderMap(filtered(true)); renderBars(s); renderTable(s); renderStreams(s); renderIrc(s);
+  renderMap(filtered(true)); renderTable(s); renderStreams(s); renderIrc(s);
   $("sbCount").textContent = `${fmt.format(s.length)} streams · ${fmt.format(s.reduce((a, x) => a + x.viewers, 0))} viewers`;
   $("sbChan").textContent = currentChan();
   $("tcStreams").textContent = fmt.format(s.length);
   updateQCount(); renderWorlds(); renderTicker(); paintLive();
   if (tab === "watch") renderWatch(); else $("tcWatch").textContent = screens.filter(live).length ? `${screens.filter(live).length} on` : "";
-}
-
-function renderKpis(s) {
-  const viewers = s.reduce((a, x) => a + x.viewers, 0);
-  const countries = new Set(s.filter(x => x.country).map(x => x.country)).size;
-  const located = s.filter(x => CONF[x.confidence] >= 2).length;
-  const top = s.reduce((a, x) => (!a || x.viewers > a.viewers ? x : a), null);
-  const tiles = [
-    ["LIVE STREAMS", fmt.format(s.length), data.streams.length !== s.length ? `of ${fmt.format(data.streams.length)} loaded` : (data.demo ? "sample streams" : "loaded from Kick")],
-    ["TOTAL VIEWERS", fmt.format(viewers), s.length ? `${fmt.format(Math.round(viewers / s.length))} avg per stream` : "–"],
-    ["COUNTRIES", fmt.format(countries), (n => `${n} region${n === 1 ? "" : "s"}`)(new Set(s.map(x => x.region)).size)],
-    ["SURE OF LOCATION", s.length ? Math.round(100 * located / s.length) + "%" : "–", "from flag, tag or title"],
-    ["BIGGEST STREAM", top ? fmt.format(top.viewers) : "–", top ? top.slug : ""],
-  ];
-  $("kpis").innerHTML = tiles.map(([l, v, sub]) => `<div class="lcd"><div class="l">${esc(l)}</div><div class="v">${esc(v)}</div><div class="s">${esc(sub)}</div></div>`).join("");
 }
 
 /* ---------- world map ---------- */
@@ -1873,29 +1921,6 @@ function groupKey(x) {
   }
 }
 function currentFilterFor(g) { return { platform: $("fPlat").value, region: $("fRegion").value, country: $("fCountry").value, language: $("fLang").value, category: $("fCat").value, tag: (($("q").value.trim().match(/^tag:"?([^"]*)"?$/i) || [])[1] || "").toLowerCase() }[g]; }
-function renderBars(s) {
-  $("barTitle").textContent = `Charts — ${metric} by ${group}`;
-  const m = new Map();
-  s.forEach(x => groupKey(x).forEach(([k, label]) => { const g = m.get(k) || { k, label, viewers: 0, streams: 0 }; g.viewers += x.viewers; g.streams++; m.set(k, g); }));
-  let rows = [...m.values()].sort((a, b) => b[metric] - a[metric]);
-  if (rows.length > 15) { const rest = rows.slice(15); rows = rows.slice(0, 15);
-    rows.push({ k: null, label: `Other (${rest.length})`, viewers: rest.reduce((a, r) => a + r.viewers, 0), streams: rest.reduce((a, r) => a + r.streams, 0) }); }
-  const max = Math.max(1, ...rows.map(r => r[metric]));
-  const active = currentFilterFor(group);
-  $("bars").innerHTML = rows.length ? rows.map(r => `
-    <div class="bar${r.k != null && r.k === active ? " active" : ""}" data-k="${esc(r.k ?? "")}" data-tip="${esc(`${r.label}\n${fmt.format(r.viewers)} viewers · ${fmt.format(r.streams)} streams`)}">
-      <div class="lab">${esc(r.label)}</div>
-      <div class="sunken track"><div class="fill" style="width:${(100 * r[metric] / max).toFixed(2)}%"></div></div>
-      <div class="val">${fmt.format(r[metric])}</div></div>`).join("") : `<div class="empty">No streams match these filters.</div>`;
-}
-$("bars").onclick = (e) => {
-  const r = e.target.closest(".bar"); if (!r || !r.dataset.k) return;
-  const k = r.dataset.k, map = { platform: "fPlat", region: "fRegion", country: "fCountry", language: "fLang", category: "fCat" };
-  if (group === "tag") $("q").value = currentFilterFor("tag") === k ? "" : `tag:"${k}"`;
-  else if (group === "country" && k === "?") return;
-  else { const el = $(map[group]); el.value = el.value === k ? "" : k; }
-  shown = 150; render();
-};
 
 /* ---------- location table ---------- */
 function renderTable(s) {
@@ -2202,7 +2227,7 @@ function renderChatTabs() {
 $("chatTabs").onclick = (e) => { const x = e.target.closest("[data-cx]"); if (x) { closeChan(x.dataset.cx); return; } const b = e.target.closest("[data-ct]"); if (!b) return; showChan(chans.find(c => c.key === b.dataset.ct) || null); };
 function chanTopic() {
   const c = activeChan; if (!c) return; const x = live(c.key) || c.x, p = platOf(x);
-  const pop = p === "kick" ? `https://kick.com/popout/${encodeURIComponent(x.name || x.slug)}/chat` : p === "picarto" ? `https://picarto.tv/chatpopout/${encodeURIComponent(x.name)}/public` : p === "twitch" ? `https://www.twitch.tv/popout/${encodeURIComponent(x.name)}/chat` : urlOf(x);
+  const pop = p === "kick" ? `https://kick.com/popout/${encodeURIComponent(x.name || x.slug)}/chat` : p === "twitch" ? `https://www.twitch.tv/popout/${encodeURIComponent(x.name)}/chat` : urlOf(x);
   $("ircTopic").innerHTML = `<b>${esc(x.display || x.name || x.slug)}</b> · ${fmt.format(x.viewers)} watching · ${esc(x.category)} · “${esc(x.title)}” · <a href="#" data-watch="${esc(x.slug)}">▶ Watch</a> · <a href="#" data-props="${esc(x.slug)}">Profile</a>${data.demo ? "" : ` · <a href="${esc(pop)}" target="_blank" rel="noopener">Pop out chat ↗</a>`}`;
 }
 $("ircTopic").addEventListener("click", (e) => { if (hubClick(e)) return; const p = e.target.closest("[data-props]"); if (p) { e.preventDefault(); openStreamer(p.dataset.props); } });
@@ -2422,7 +2447,16 @@ function pxLine(e, here) {
   const tag = here ? "" : `<span class="pxc">[${esc(e.ch)}]</span> `;
   say(`pm${e.mine ? " mine" : ""}${here ? "" : " away"}`, e.kind === "me" ? `${tag}* ${who} ${esc(e.text)}` : `${tag}&lt;${who}&gt; ${esc(e.text)}`, e.ts);
 }
+let toneT = 0;
+function messageTone() {   // the message sound: private messages, and channel lines that mention your name
+  if (localStorage.getItem("kha.tone") === "off" || Date.now() - toneT < 1500) return; toneT = Date.now();
+  const a = window.pywebview && window.pywebview.api;
+  if (a && a.play) { a.play("message"); return; }
+  try { const s = new Audio("message.mp3"); s.volume = 0.8; s.play().catch(() => {}); } catch {}
+}
 function pxEvent(e) {
+  if (e.type === "dm" && !e.mine && !e.old) messageTone();
+  if (e.type === "msg" && !e.mine && !e.old && px.st && px.st.nick && new RegExp(`(^|\\W)@?${px.st.nick.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\W|$)`, "i").test(e.text || "")) messageTone();
   if (e.type === "dm") {
     if (px.dm === e.pub) frLine(e);
     else if (!e.mine) { say("j b", `*** 🔒 Private message from <b>${esc(e.nick)}#${esc(e.tag)}</b>${e.friend ? "" : " (not a friend yet: add them in Friends to reply)"}: ${esc(e.text.slice(0, 80))}${e.url ? " [link]" : ""}`); setStatus(`🔒 Message from ${e.nick}`); }
@@ -2682,7 +2716,7 @@ function demoTick() {
   if (Math.abs(delta) < 3) return;
   x.viewers = Math.max(1, before + delta);
   if (Math.abs(delta) / before > .15) say("n", `* ${nk(x.slug)} ${delta > 0 ? "▲" : "▼"} ${fmt.format(before)} → ${fmt.format(x.viewers)} viewers <span class="ts">(demo)</span>`);
-  const s = filtered(); renderIrc(s); renderKpis(s);
+  const s = filtered(); renderIrc(s);
 }
 $("ircTree").onclick = (e) => {
   const tw = e.target.closest("[data-tw]");
@@ -2737,7 +2771,7 @@ async function getProfile(slug) {
 const normKey = (k) => { k = String(k || "").toLowerCase(); return SUF[k.slice(-3)] ? k : k.replace(/_/g, "-"); };
 const live = (slug) => { if (!data) return null; const n = normKey(slug); return data.streams.find(s => s.slug === slug) || data.streams.find(s => normKey(s.slug) === n) || null; };
 // Live badge: lists print a placeholder for a channel key, paintLive() fills every one from the latest data.
-const LSUF = { kick: "", twitch: "@tw", trovo: "@tr", picarto: "@pc", vaughn: "@vl", tiktok: "@tt" };
+const LSUF = { kick: "", twitch: "@tw", trovo: "@tr", vaughn: "@vl", tiktok: "@tt" };
 function keyFromUrl(url) {
   const p = parseLink(url); if (!p) return null;
   if (p.platform === "youtube") return p.kind === "channel" && /^@/.test(p.label) ? p.label.slice(1).toLowerCase() + "@yt" : null;
@@ -2828,6 +2862,7 @@ function watch(slug, slot) {
     focusScreen = screens.indexOf(slug);
   }
   screens = screens.slice(0, 4); lsSet("kickscope.screens", screens);
+  { const x = live(slug); actLog("stream", x ? (x.display || x.name || slug) : slug, x ? urlOf(x) : ""); }
   $("dlg").hidden = true; showTab("watch"); renderWatch();
   say("j", `* Now watching ${nk(slug)} on screen ${focusScreen + 1}`);
 }
@@ -3018,6 +3053,7 @@ function ent(e) {
 function watchLink(url, title) {
   const p = parseLink(url); if (!p) { say("e", "* That doesn't look like a link"); return; }
   if (title) { vmeta[p.url] = title; lsSet("kickscope.vmeta", vmeta); }
+  actLog("video", title || vmeta[p.url] || p.label, p.url);
   const key = "u:" + p.url, i = screens.indexOf(key);
   if (i >= 0) focusScreen = i;
   else { if (screens.length < layout) screens.push(key); else screens[focusScreen] = key; focusScreen = screens.indexOf(key); }
@@ -3601,6 +3637,7 @@ async function loadEntry(entry) {
   if (entry.url && mediaMeta[entry.url]) { playMedia(mediaMeta[entry.url]); br.page = { media: 1 }; bChrome(entry); renderBTabs(); awOpen(mediaMeta[entry.url].type, ""); return; }
   if (entry.drive) { br.page = { drive: 1 }; br.url = ""; br.title = driveTitle(entry.drive); bChrome(entry); renderBTabs(); setStatus("Your Drive"); renderDriveView(entry.drive); return; }
   const pl = bChrome(entry); renderBTabs();
+  if (entry.q) actLog("search", entry.q); else if (entry.url) actLog(pl && pl.embed ? "video" : "page", vmeta[entry.url] || hostOf(entry.url), entry.url);
   if (STATIC) {
     view.innerHTML = `<div class="rd"><h1 class="t">The browser runs in the app on your computer</h1><p>This hosted page isn't allowed to load other websites. In KHA INFOTEC PORTAL on your computer, this panel opens any page in Reader view, plays videos from YouTube, Twitch and Kick, and saves anything to your folders.</p>${entry.url ? `<p><a href="${esc(safeUrl(entry.url) || "#")}" target="_blank" rel="noopener">Open ${esc(entry.url)} in a new tab ↗</a></p>` : ""}</div>`;
     if (entry.url) addTrail(entry.url, vmeta[entry.url] || entry.url);
@@ -3620,7 +3657,7 @@ async function loadEntry(entry) {
   if (my !== br.busy) return;
   br.page = d; if (d.title && entry.url) br.title = d.title; renderBTabs(); bStarState();
   if (d.url && entry.url) { br.url = d.url; $("bAddr").value = d.url; $("bOpen").href = safeUrl(d.url) || "#"; }
-  if (!d.error && entry.url) addTrail(br.url, d.title);
+  if (!d.error && entry.url) { addTrail(br.url, d.title); if (d.title) actTitle(entry.url, d.title); }
   setStatus(d.error ? "" : entry.q ? `Web results for “${entry.q}”` : (d.site || "") + ((noFrame || d.frameable === false) && br.mode === "live" ? " · this site refuses to be shown inside other apps, so here's the Reader view. Use ↗ to open the real page." : ""));
   if (entry.url && mode === "live" && d.frameable !== false) return;
   const html = d.error ? errorHtml(d, entry) : readerHtml(d, entry);
@@ -3691,9 +3728,19 @@ function browserHome() {
   $("bTrailBtn").textContent = `Trail (${trail.length})`;
   ntDraw(); ntLoad();
 }
+function setTop(hide) { document.body.classList.toggle("notop", hide); lsSet("kha.notop", hide); $("topToggle").textContent = hide ? "▾ Show top panel" : "▴ Hide top panel"; }
+setTop(!!lsGet("kha.notop", false));
+$("topToggle").onclick = () => setTop(!document.body.classList.contains("notop"));
+addEventListener("keydown", (e) => { if (e.ctrlKey && e.shiftKey && (e.key === "T" || e.key === "t")) { e.preventDefault(); setTop(!document.body.classList.contains("notop")); } });
 function splashLabel() { const b = $("mSplash"); if (b) b.textContent = "Intro on start: " + (localStorage.getItem("kha.splash") === "off" ? "Off" : "On");
+  const t = $("mTone"); if (t) t.textContent = "Message sound: " + (localStorage.getItem("kha.tone") === "off" ? "Off" : "On");
   const m = $("mSpace"); if (m) m.textContent = "Moving background: " + (localStorage.getItem("kha.spacebg") === "off" ? "Off" : "On"); }
 splashLabel();
+$("myTabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; myTab = b.dataset.my; [...$("myTabs").children].forEach(x => x.classList.toggle("on", x === b)); renderMyStats(); };
+$("myBars").onclick = (e) => { const r = e.target.closest("[data-mygo]"); if (!r) return; const g = r.dataset.mygo;
+  if (/^https?:/i.test(g) && myTab !== "searches") { if (parseLink(g) && parseLink(g).embed) watchLink(g); else { showTab("browse"); browseTo(g); } } else { showTab("browse"); browseTo(g); } };
+$("myClear").onclick = () => { if ($("myClear").dataset.sure !== "1") { $("myClear").dataset.sure = "1"; $("myClear").textContent = "Press again to clear"; setTimeout(() => { $("myClear").dataset.sure = ""; $("myClear").textContent = "Clear history"; }, 3000); return; }
+  act.ev = []; act.secs = {}; act.days = {}; lsSet("kha.activity", act); $("myClear").dataset.sure = ""; $("myClear").textContent = "Clear history"; renderMyStats(); };
 /* ---------- new-tab news and prices ---------- */
 const NT_DEFAULT = "^GSPC,^IXIC,^DJI,^AXJO,NVDA,AAPL,TSLA,MSFT,GC=F,CL=F,AUDUSD=X,BTC,ETH,SOL";
 const nt = { news: null, quotes: null, at: 0, off: false, edit: false, timer: 0 };
@@ -4100,6 +4147,7 @@ function stopMedia() {
 }
 async function playMedia(it) {
   if (!it) return; stopMedia(); md.item = it; md.tries = 0;
+  actLog(it.type === "radio" ? "radio" : /^tor:/.test(it.id || "") ? "torrent" : /^net:/.test(it.id || "") ? "video" : "tv", it.name, it.url || "");
   if (it.url) { mediaMeta[it.url] = { type: it.type, id: it.id, name: it.name, cc: it.cc, place: it.place, tag: it.tag, url: it.url, logo: it.logo, play: it.play, lat: it.lat, lon: it.lon, streams: it.streams, cats: it.cats };
     const keys = Object.keys(mediaMeta); if (keys.length > 400) keys.slice(0, keys.length - 400).forEach(k => delete mediaMeta[k]); lsSet("kickscope.media", mediaMeta); vmeta[it.url] = it.name; }
   const dock = $("mdock"); dock.hidden = false; dock.classList.toggle("radio", it.type === "radio");
@@ -4639,11 +4687,9 @@ $("fSize").addEventListener("change", () => lsSet("kickscope.size", $("fSize").v
 ["q", "fPlat", "fRegion", "fCountry", "fLang", "fCat", "fConf", "fMin", "fMature", "fSize"].forEach(id =>
   $(id).addEventListener(id === "q" || id === "fMin" ? "input" : "change", () => { shown = 150; render(); }));
 $("clear").onclick = () => { ["q", "fPlat", "fRegion", "fCountry", "fLang", "fCat"].forEach(id => $(id).value = ""); $("fConf").value = "0"; $("fMin").value = 0; $("fMature").checked = false; render(); };
-$("metric").onchange = (e) => { metric = e.target.value; render(); };
 $("moreBtn").onclick = () => { shown = 1e9; renderStreams(filtered()); };
 const tabGroup = (id, attr, set) => { $(id).onclick = (e) => { const b = e.target.closest("button"); if (!b) return; set(b.dataset[attr]);
   [...$(id).children].forEach(x => x.classList.toggle("on", x === b)); render(); }; };
-tabGroup("groupTabs", "g", v => { group = v; });
 tabGroup("mapTabs", "mm", v => { mapMetric = v; });
 if (!STATIC) {
   $("refresh").onclick = () => load(true);
