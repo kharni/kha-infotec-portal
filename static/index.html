@@ -853,17 +853,28 @@ window.ksTheme = (() => {
 </style>
 <script>
 (function () {
-  var el = document.getElementById("khaSplash"), off = false, done = false, t = [];
+  var el = document.getElementById("khaSplash"), off = false, done = false, t = [], audio = null, nativeSnd = false;
   try { off = localStorage.getItem("kha.splash") === "off"; } catch (e) {}
-  function finish() {
+  var LEN = 7400;  // the startup sound's length: the logo stays up while it plays
+  function api() { return window.pywebview && window.pywebview.api; }
+  function sound() {  // in the app, Python plays it (no autoplay limits); in a web browser, the page tries
+    var a = api();
+    if (a && a.startup_sound) { nativeSnd = true; a.startup_sound(); return; }
+    try { audio = new Audio("startup.mp3"); audio.volume = 0.9; audio.play().catch(function () {}); } catch (e) {}
+  }
+  function finish(e) {
     if (done) return; done = true; t.forEach(clearTimeout); removeEventListener("keydown", finish, true);
+    if (e) { if (audio) audio.pause(); if (nativeSnd && api() && api().stop_sound) api().stop_sound(); }  // skipping stops the sound too
     el.classList.add("out"); setTimeout(function () { el.remove(); }, 750);
   }
   if (off) el.remove();
   else {
     el.addEventListener("click", finish); addEventListener("keydown", finish, true);
+    if (api()) sound();
+    else { var waited = false; addEventListener("pywebviewready", function () { if (!waited) { waited = true; sound(); } });
+      t.push(setTimeout(function () { if (!waited) { waited = true; sound(); } }, 400)); }
     t.push(setTimeout(function () { el.classList.add("in"); }, 150));
-    t.push(setTimeout(finish, 2600));
+    t.push(setTimeout(function () { finish(); }, LEN - 700));
   }
   window.khaSplashOff = function (v) { try { v ? localStorage.setItem("kha.splash", "off") : localStorage.removeItem("kha.splash"); } catch (e) {} };
 })();

@@ -32,6 +32,37 @@ def _serve():
 class Api:
     """Called from the portal page (window.pywebview.api). Only the portal's own window gets it."""
 
+    _snd = None
+
+    def startup_sound(self):
+        """Play the startup sound natively, so the web view's autoplay rules can't silence it."""
+        try:
+            from paths import APP_DIR
+            base = os.path.join(APP_DIR, "static", "startup")
+            if sys.platform == "win32":
+                import winsound
+                winsound.PlaySound(base + ".wav", winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+            elif sys.platform == "darwin":
+                import subprocess
+                Api._snd = subprocess.Popen(["afplay", base + ".mp3"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            else:
+                return False
+            return True
+        except Exception as e:
+            print(f"startup sound: {e}", file=sys.stderr)
+            return False
+
+    def stop_sound(self):
+        try:
+            if sys.platform == "win32":
+                import winsound
+                winsound.PlaySound(None, 0)
+            elif Api._snd and Api._snd.poll() is None:
+                Api._snd.terminate()
+        except Exception:
+            pass
+        return True
+
     def open(self, url):
         """Open a real web page in its own portal window, for sites that refuse to show inside the portal."""
         import urllib.parse
