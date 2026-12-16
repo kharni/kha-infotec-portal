@@ -96,9 +96,9 @@ Running from the source folder still works as before (`start-kha-portal.bat`, or
 
 ## Publishing a new version (for the maintainer)
 
-1. Commit your changes and push.
-2. Tag the version and push the tag: `git tag v1.1.0` then `git push origin v1.1.0`.
-3. GitHub Actions builds the Windows and Mac apps (about 10 minutes) and publishes them as a release with notes from the commits. Every installed copy then tells its user about the update.
+1. Make your changes.
+2. Raise the version in `version.py` (for example `__version__ = "1.1.0"`), commit, and push to `main`. (Pushing a tag such as `v1.1.0` works too.)
+3. GitHub Actions builds the Windows and Mac apps (about 10 to 15 minutes) and publishes them as release v1.1.0, with notes from the commits. Every installed copy then tells its user about the update. A version that's already released isn't built twice.
 
 The update check reads the repository's latest release without signing in, so it only works while the repository is **public**. With a private repository the app says it can't check.
 
