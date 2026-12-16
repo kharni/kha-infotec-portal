@@ -928,7 +928,7 @@ html .app { transition: opacity .9s ease; }
   <div class="menu" id="mFile" hidden><button data-cmd="accounts">Sign in / accounts…</button><hr><button data-cmd="refresh" data-live>Refresh now</button><button data-cmd="/clear">Clear chat log</button><hr><button data-cmd="/reset">Reset everything</button></div>
   <div class="menu" id="mView" hidden><button data-cmd="tab:browse">Browser</button><button data-cmd="go:radio:">Radio</button><button data-cmd="go:tv:">TV</button><button data-cmd="go:networks:">Networks</button><button data-cmd="tab:chat">Chat</button><button data-cmd="tab:streams">Streams</button><button data-cmd="tab:map">World map</button><button data-cmd="tab:stats">Your stats</button><button data-cmd="tab:locations">Locations</button><button data-cmd="tab:watch">Watch</button><button data-cmd="tab:hive">Hive</button><button data-cmd="tab:random">Random stream</button><button data-cmd="filters">Show/hide filters</button><button data-cmd="toptoggle">Show/hide top panel</button><hr><button data-cmd="expand">Expand all folders</button><button data-cmd="collapse">Collapse all folders</button></div>
   <div class="menu" id="mFilter" hidden><button data-cmd="adv">Advanced search…</button><hr><button data-cmd="/sure">Toggle: only sure locations</button><button data-cmd="/min 100">Only 100+ viewers</button><button data-cmd="/min 1000">Only 1,000+ viewers</button><button data-cmd="/min 0">Any viewers</button><hr><button data-cmd="/part">Leave channel</button><button data-cmd="/reset">Clear all filters</button></div>
-  <div class="menu" id="mOpt" hidden><button data-cmd="themes">Themes…</button><button data-cmd="keys">Setup (Kick &amp; Twitch keys)…</button><button data-cmd="pxacct">Portal chat account…</button><button data-cmd="splash" id="mSplash">Intro on start: On</button><button data-cmd="spacebg" id="mSpace">Moving background: On</button><button data-cmd="tone" id="mTone">Message sound: On</button></div>
+  <div class="menu" id="mOpt" hidden><button data-cmd="themes">Themes…</button><button data-cmd="keys">Setup (Kick &amp; Twitch keys)…</button><button data-cmd="pxacct">Portal chat account…</button><button data-cmd="splash" id="mSplash">Intro on start: On</button><button data-cmd="spacebg" id="mSpace">Moving background: On</button><button data-cmd="tone" id="mTone">Message sounds: On</button></div>
   <div class="menu" id="mHelp" hidden><button data-cmd="/help">Chat commands</button><button data-cmd="/syntax">Search syntax</button><button data-cmd="diag">Connection check</button><button data-cmd="checkupd">Check for updates…</button><button data-cmd="about">About KHA INFOTEC PORTAL</button></div>
 
   <div class="toolbar" role="tablist">
@@ -2448,13 +2448,16 @@ function pxLine(e, here) {
   say(`pm${e.mine ? " mine" : ""}${here ? "" : " away"}`, e.kind === "me" ? `${tag}* ${who} ${esc(e.text)}` : `${tag}&lt;${who}&gt; ${esc(e.text)}`, e.ts);
 }
 let toneT = 0;
-function messageTone() {   // the message sound: private messages, and channel lines that mention your name
+function messageTone(name = "message") {   // the message sound (private messages, mentions) and the friend sound (someone added you)
   if (localStorage.getItem("kha.tone") === "off" || Date.now() - toneT < 1500) return; toneT = Date.now();
   const a = window.pywebview && window.pywebview.api;
-  if (a && a.play) { a.play("message"); return; }
-  try { const s = new Audio("message.mp3"); s.volume = 0.8; s.play().catch(() => {}); } catch {}
+  if (a && a.play) { a.play(name); return; }
+  try { const s = new Audio(name + ".mp3"); s.volume = 0.8; s.play().catch(() => {}); } catch {}
 }
 function pxEvent(e) {
+  if (e.type === "friend_add") { messageTone("friendadd");
+    say("j b", e.friend ? `*** 🤝 <b>${esc(e.nick)}#${esc(e.tag)}</b> added you back. You're friends now.` : `*** 🤝 <b>${esc(e.nick)}#${esc(e.tag)}</b> added you as a friend. Add them back in Friends to talk privately.`);
+    setStatus(`🤝 ${e.nick} added you`); pxStatus().then(renderFriends); return; }
   if (e.type === "dm" && !e.mine && !e.old) messageTone();
   if (e.type === "msg" && !e.mine && !e.old && px.st && px.st.nick && new RegExp(`(^|\\W)@?${px.st.nick.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\W|$)`, "i").test(e.text || "")) messageTone();
   if (e.type === "dm") {
@@ -3733,7 +3736,7 @@ setTop(!!lsGet("kha.notop", false));
 $("topToggle").onclick = () => setTop(!document.body.classList.contains("notop"));
 addEventListener("keydown", (e) => { if (e.ctrlKey && e.shiftKey && (e.key === "T" || e.key === "t")) { e.preventDefault(); setTop(!document.body.classList.contains("notop")); } });
 function splashLabel() { const b = $("mSplash"); if (b) b.textContent = "Intro on start: " + (localStorage.getItem("kha.splash") === "off" ? "Off" : "On");
-  const t = $("mTone"); if (t) t.textContent = "Message sound: " + (localStorage.getItem("kha.tone") === "off" ? "Off" : "On");
+  const t = $("mTone"); if (t) t.textContent = "Message sounds: " + (localStorage.getItem("kha.tone") === "off" ? "Off" : "On");
   const m = $("mSpace"); if (m) m.textContent = "Moving background: " + (localStorage.getItem("kha.spacebg") === "off" ? "Off" : "On"); }
 splashLabel();
 $("myTabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; myTab = b.dataset.my; [...$("myTabs").children].forEach(x => x.classList.toggle("on", x === b)); renderMyStats(); };

@@ -181,6 +181,7 @@ class Node:
         self.friends = self._load_json("chat-friends.json", {})   # pub -> {nick, xpub, addr}
         self.dms = collections.defaultdict(list)                 # other pub -> [{...}]
         self.requests = {}                                         # pub -> {nick, xpub} of people who wrote but aren't friends
+        self._adds = set()                                         # friend-add notices already shown
         self._load_history()
 
     # ---------- account ----------
@@ -363,6 +364,11 @@ class Node:
             self._save_json("chat-friends.json", self.friends)
         if self.friends[pub]["addr"]:
             self.peer(self.friends[pub]["addr"])
+        if self.key:  # tell them, privately, that you added them (their portal plays the friend sound)
+            try:
+                self._send_dm(pub, {"add": 1})
+            except Exception:
+                pass
         return pub
 
     def remove_friend(self, pub):
@@ -382,7 +388,11 @@ class Node:
             url = ""
         if not text and not url:
             return
-        inner = canon({"text": text, "url": url[:2000], "to": pub, "from_x": self.xpub})
+        self._send_dm(pub, {"text": text, "url": url[:2000]})
+
+    def _send_dm(self, pub, fields):
+        f = self.friends[pub]
+        inner = canon({**fields, "to": pub, "from_x": self.xpub})
         keys = [self._seal(f["xpub"], inner), self._seal(self.xpub, inner)]
         body = {"v": PROTO, "t": "dm", "ch": DM, "nick": self.nick, "pub": self.pub, "ts": now_ms(), "keys": keys}
         self._accept({"t": "dm", "m": body, "sig": self._sign(body)}, None)
@@ -422,6 +432,11 @@ class Node:
             if not sent and other not in self.friends:
                 if re.fullmatch(r"[0-9a-f]{64}", d.get("from_x") or ""):
                     self.requests[other] = {"nick": m["nick"], "xpub": d["from_x"]}
+            if d.get("add"):  # a friend-add notice, not a message
+                if not sent and notify and m["ts"] not in self._adds:
+                    self._adds.add(m["ts"])
+                    self._event({"type": "friend_add", "pub": other, "nick": m["nick"], "tag": m["pub"][:4], "ts": m["ts"], "friend": other in self.friends})
+                return True
             item = {"pub": other, "nick": m["nick"], "tag": m["pub"][:4], "ts": m["ts"], "text": str(d.get("text", ""))[:MAX_TEXT * 4],
                     "url": d.get("url") if isinstance(d.get("url"), str) and re.match(r"^https?://", d.get("url") or "") else "", "mine": sent}
             lst = self.dms[other]

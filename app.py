@@ -39,7 +39,7 @@ class Api:
 
     def play(self, name):
         """Play one of the portal's own sounds natively, so the web view's autoplay rules can't silence it."""
-        if name not in ("startup", "message"):
+        if name not in ("startup", "message", "friendadd"):
             return False
         try:
             from paths import APP_DIR

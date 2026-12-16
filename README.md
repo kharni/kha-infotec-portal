@@ -90,7 +90,7 @@ Your portal fetches these itself, keeps headlines for 10 minutes and prices for 
 
 ## Sounds and layout
 
-The intro plays the startup sound; private messages, and channel lines that mention your name, play the message sound. **Options** switches the intro, the message sound and the moving space background on or off. **▴ Hide top panel** (top right, or Ctrl+Shift+T) hides the big toolbar for more room.
+The intro plays the startup sound; private messages, and channel lines that mention your name, play the message sound, and someone adding you as a friend plays the friend sound. **Options** switches the intro, the message sounds and the moving space background on or off. **▴ Hide top panel** (top right, or Ctrl+Shift+T) hides the big toolbar for more room.
 
 ## Watch on your iPhone (same Wi-Fi)
 
