@@ -3604,6 +3604,7 @@ function ntPx(v) { return v >= 1000 ? v.toLocaleString(undefined, { maximumFract
 async function ntLoad(force) {
   if (nt.off || (!force && Date.now() - nt.at < 120000 && nt.news)) return;
   nt.at = Date.now();
+  if (STATIC) { const S = window.SNAPSHOT; if (S.news) { nt.news = S.news; nt.quotes = S.quotes || { quotes: [] }; } else nt.off = true; return ntDraw(); }
   try {
     const [n, q] = await Promise.all([fetch("/api/news"), fetch("/api/quotes?s=" + encodeURIComponent(ntSyms()))]);
     if (n.status === 501 || n.status === 404) { nt.off = true; return ntDraw(); }
