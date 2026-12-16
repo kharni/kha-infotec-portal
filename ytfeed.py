@@ -1,7 +1,7 @@
 """YouTube channel feeds without an API key.
 
 Every YouTube channel has a public Atom feed of its 15 newest videos at
-https://www.youtube.com/feeds/videos.xml?channel_id=UC...  KHA INFOTEC PORTAL reads that
+https://www.youtube.com/feeds/videos.xml?channel_id=UC...  KHA INFOTECH PORTAL reads that
 for uploads. To turn a link or @handle into a channel ID, and to see whether a
 channel is live right now, it reads the channel's public page (unofficial:
 switched off by --official-only, in which case only UC... IDs and uploads work).

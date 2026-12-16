@@ -1,4 +1,4 @@
-"""Twitch and YouTube sources for KHA INFOTEC PORTAL.
+"""Twitch and YouTube sources for KHA INFOTECH PORTAL.
 
 Each is optional and switched on by its own credentials:
 
@@ -290,7 +290,7 @@ def trovo_record(c):
 
 # ------------------------------------------------------------------ Vaughn Live
 class VaughnClient:
-    """Vaughn Live's API only answers for a named channel, so KHA INFOTEC PORTAL checks the
+    """Vaughn Live's API only answers for a named channel, so KHA INFOTECH PORTAL checks the
     channels you star, look up, or list in VAUGHN_CHANNELS."""
     API = "https://api.vaughnsoft.net/v1/stream/vl/"
 
@@ -342,7 +342,7 @@ def vaughn_record(name, d):
 
 # ------------------------------------------------------------------ TikTok
 # TikTok has no public API for live streams and no list of who's live, so
-# KHA INFOTEC PORTAL checks the TikTok usernames you add (Buddy List, Hive links,
+# KHA INFOTECH PORTAL checks the TikTok usernames you add (Buddy List, Hive links,
 # Worlds), one at a time, through the same web endpoint the TikTok site
 # itself uses. It is unofficial: --official-only or --no-tiktok switch it off.
 

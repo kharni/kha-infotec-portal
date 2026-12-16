@@ -18,7 +18,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
-UA = "Mozilla/5.0 (KHA-Infotec-Portal news reader)"
+UA = "Mozilla/5.0 (KHA-Infotech-Portal news reader)"
 TECH = [
     ("Hacker News", "hn", "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30"),
     ("Lobsters", "lobsters", "https://lobste.rs/hottest.json"),

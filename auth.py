@@ -1,7 +1,7 @@
 """Sign in with Kick, Twitch or YouTube (Google) from the local app.
 
 Each sign-in is a normal OAuth "authorization code" flow. You approve
-KHA INFOTEC PORTAL on the platform's own site, it sends you back to
+KHA INFOTECH PORTAL on the platform's own site, it sends you back to
 http://localhost:<port>/auth/<platform>/callback, and the app keeps the
 tokens in accounts.json next to this file, on your computer only.
 

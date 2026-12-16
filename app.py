@@ -1,4 +1,4 @@
-"""KHA INFOTEC PORTAL as a desktop app: starts the portal and shows it in its own window.
+"""KHA INFOTECH PORTAL as a desktop app: starts the portal and shows it in its own window.
 
 Packaged with PyInstaller for Windows and macOS (see kha-portal.spec and the GitHub
 release workflow). Without pywebview it opens your normal web browser instead.
@@ -77,8 +77,38 @@ class Api:
         u = urllib.parse.urlparse(str(url or ""))
         if u.scheme not in ("http", "https") or not u.netloc:
             return False
-        webview.create_window(f"{u.netloc} - KHA INFOTEC PORTAL", u.geturl(), width=1280, height=820, background_color="#021018")
+        w = webview.create_window(f"{u.netloc} - KHA INFOTECH PORTAL", u.geturl(), width=1280, height=820, background_color="#021018", js_api=ShieldApi())
+        _shield(w)
         return True
+
+
+class ShieldApi:
+    """All a web page in its own portal window can call: report what the shield stopped (host names only)."""
+
+    def shield_hit(self, hosts):
+        try:
+            import shield
+            shield.record([h for h in (hosts or []) if isinstance(h, str) and shield.is_blocked(h)], "window")
+        except Exception:
+            pass
+        return True
+
+
+def _shield(w):
+    """Hide ads and stop tracker requests in a page window, each time a page loads in it."""
+    try:
+        import shield
+        if shield.OFF:
+            return
+        js = shield.inject_js()
+        def on_loaded(*_):
+            try:
+                w.evaluate_js(js)
+            except Exception:
+                pass
+        w.events.loaded += on_loaded
+    except Exception as e:
+        print(f"shield: {e}", file=sys.stderr)
 
 
 def _unblock():
@@ -122,7 +152,7 @@ def main():
         webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = False
     except Exception:
         pass
-    webview.create_window("KHA INFOTEC PORTAL", URL, width=1440, height=900, min_size=(900, 600), background_color="#021018", js_api=Api())
+    webview.create_window("KHA INFOTECH PORTAL", URL, width=1440, height=900, min_size=(900, 600), background_color="#021018", js_api=Api())
     try:
         webview.start(private_mode=False)
     except Exception as e:  # the window couldn't start: keep the portal usable in the web browser

@@ -1,4 +1,4 @@
-"""KHA INFOTEC PORTAL peer-to-peer chat.
+"""KHA INFOTECH PORTAL peer-to-peer chat.
 
 No server in the middle. Each person's portal is a node:
 
@@ -390,6 +390,37 @@ class Node:
             return
         self._send_dm(pub, {"text": text, "url": url[:2000]})
 
+    @staticmethod
+    def _party_clean(p):
+        """Watch-party messages carry what is playing and where, nothing else."""
+        if not isinstance(p, dict):
+            return None
+        op = p.get("op")
+        if op not in ("invite", "join", "play", "pause", "seek", "leave"):
+            return None
+        out = {"op": op, "id": str(p.get("id", ""))[:40], "t": max(0.0, min(float(p.get("t") or 0), 10 ** 6)) if isinstance(p.get("t"), (int, float)) else 0.0}
+        it = p.get("item")
+        if op == "invite" and isinstance(it, dict):
+            ok = lambda u: isinstance(u, str) and (re.match(r"^https?://", u) or re.fullmatch(r"/api/torrent/[0-9a-f]{40}/\d{1,4}", u)) and len(u) < 2000
+            item = {k: str(it.get(k, ""))[:300] for k in ("type", "name", "id", "kind", "logo", "show") if it.get(k)}
+            item["url"] = it.get("url") if ok(it.get("url")) else ""
+            if isinstance(it.get("streams"), list):
+                item["streams"] = [{"src": s.get("src"), "play": s.get("src")} for s in it["streams"][:6] if isinstance(s, dict) and ok(s.get("src"))]
+            if not item["url"] and not item.get("streams"):
+                return None
+            out["item"] = item
+        return out
+
+    def party(self, pub, p):
+        if not self.key:
+            raise ChatError("Sign in to the portal chat first")
+        if pub not in self.friends:
+            raise ChatError("Watch parties are for friends")
+        c = self._party_clean(p)
+        if not c:
+            raise ChatError("That can't be shared in a watch party")
+        self._send_dm(pub, {"party": c})
+
     def _send_dm(self, pub, fields):
         f = self.friends[pub]
         inner = canon({**fields, "to": pub, "from_x": self.xpub})
@@ -432,6 +463,11 @@ class Node:
             if not sent and other not in self.friends:
                 if re.fullmatch(r"[0-9a-f]{64}", d.get("from_x") or ""):
                     self.requests[other] = {"nick": m["nick"], "xpub": d["from_x"]}
+            if d.get("party"):  # watch-party sync, not a message; only from friends
+                c = self._party_clean(d.get("party"))
+                if c and not sent and notify and other in self.friends:
+                    self._event({"type": "party", "pub": other, "nick": m["nick"], "tag": m["pub"][:4], "ts": m["ts"], "party": c})
+                return True
             if d.get("add"):  # a friend-add notice, not a message
                 if not sent and notify and m["ts"] not in self._adds:
                     self._adds.add(m["ts"])

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KHA INFOTEC PORTAL</title>
+<title>KHA INFOTECH PORTAL</title>
 <meta name="claude:search" content="A glossy aqua-glass early-2000s portal app for browsing live streams by location, in one window like an old chat or file-sharing client. It has a menu bar, toolbar tabs for chat, streams, map, stats and locations, a channel tree of regions and countries, a sortable stream list and a streamer properties window with socials. Also called a stream analytics or streamer map dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
@@ -799,6 +799,97 @@ body button.on:not(.tb):not(#bStar):not(.bt) { color: var(--gel-ink); text-shado
 .setuphelp { margin: 4px 0; } .setuphelp summary { cursor: pointer; } .setuphelp p { margin: 4px 0 6px 16px; }
 .keysg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; } .keysg label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
 @media (max-width: 700px) { .keysg { grid-template-columns: 1fr; } }
+
+/* Listen */
+.lsn { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; min-height: 100%; box-sizing: border-box; }
+.lsn-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lsn-head .seg button { border-radius: 14px; padding: 4px 14px; }
+.lsn-q { display: flex; gap: 6px; flex: 1 1 320px; } .lsn-q input { flex: 1; font-size: 14px; padding: 6px 10px; border-radius: 16px; }
+.lsn-body { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 14px; align-items: start; }
+.lsn-side { padding: 8px 10px; border-radius: 10px; position: sticky; top: 0; max-height: calc(100vh - 260px); overflow: auto; }
+.lsn-side h3, .lsn-main h3 { margin: 10px 0 6px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+.lsn-cont { display: flex; gap: 8px; align-items: center; padding: 5px; border-radius: 8px; cursor: pointer; }
+.lsn-cont:hover { background: rgba(var(--a-rgb),.12); }
+.lsn-cont img, .lsn-cont .ph { width: 38px; height: 38px; border-radius: 6px; object-fit: cover; flex: none; display: grid; place-items: center; background: rgba(0,0,0,.35); }
+.lsn-cont > div { min-width: 0; display: flex; flex-direction: column; } .lsn-cont b, .lsn-cont .hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+.lsn-rss { display: flex; gap: 4px; margin-top: 8px; } .lsn-rss input { flex: 1; min-width: 0; font-size: 12px; }
+.pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.pill { border-radius: 14px; padding: 3px 12px; min-height: 0; font-size: 12px; }
+.lsn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.lc { display: flex; flex-direction: column; gap: 4px; cursor: pointer; padding: 6px; border-radius: 10px; transition: background .15s, transform .15s; }
+.lc:hover, .lc:focus { background: rgba(var(--a-rgb),.14); transform: translateY(-2px); outline: none; }
+.lc img, .lc .ph { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.5); display: grid; place-items: center; font-size: 32px; background: rgba(0,0,0,.35); }
+.lc b { font-size: 13px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lc .hint { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lsn-hero { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 12px; }
+.lsn-hero img { width: 180px; height: 180px; object-fit: cover; border-radius: 12px; box-shadow: 0 8px 26px rgba(0,0,0,.6); flex: none; }
+.lsn-hero h2 { margin: 8px 0 2px; font-size: 22px; } .lsn-hero .about { max-width: 70ch; line-height: 1.45; }
+.eps { display: flex; flex-direction: column; }
+.ep { display: flex; gap: 10px; align-items: flex-start; padding: 8px 6px; border-bottom: 1px solid rgba(255,255,255,.06); }
+.ep.on { background: rgba(var(--a-rgb),.12); border-radius: 8px; }
+.ep .play { flex: none; width: 34px; height: 34px; border-radius: 50%; font-size: 13px; }
+.ep img { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; flex: none; }
+.ept { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; } .ept b { font-size: 13.5px; line-height: 1.3; }
+.ept .about { margin: 2px 0 0; font-size: 12px; line-height: 1.4; }
+.pbar { height: 3px; background: rgba(255,255,255,.12); border-radius: 2px; overflow: hidden; margin-top: 3px; max-width: 320px; } .pbar i { display: block; height: 100%; background: var(--accent); }
+@media (max-width: 900px) { .lsn-body { grid-template-columns: 1fr; } .lsn-side { position: static; max-height: none; } .lsn-hero img { width: 110px; height: 110px; } }
+/* dock: podcast controls */
+#mdock .mdpod { display: none; align-items: center; gap: 4px; padding: 4px 6px 6px; }
+#mdock.pod .mdpod { display: flex; }
+#mdock .mdpod input[type=range] { flex: 1; min-width: 60px; } #mdock .mdpod select { font-size: 11px; padding: 0 2px; }
+#mdock .mdpod .hint { font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#mdock.pod { width: 440px; }
+#mdParty.on, #mdSleep.on { color: var(--gel-ink); background: var(--gel); }
+/* toast */
+#toast { position: fixed; z-index: 120; right: 16px; bottom: 40px; max-width: 360px; padding: 10px 12px; border-radius: 10px; background: rgba(var(--p2-rgb),.92); border: 1px solid var(--accent); box-shadow: 0 10px 34px rgba(0,0,0,.7); display: flex; flex-direction: column; gap: 8px; }
+#toast[hidden] { display: none; } #toast .row { display: flex; gap: 6px; justify-content: flex-end; }
+.pty-list { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow: auto; } .pty-list button { text-align: left; }
+/* command bar */
+#pal { position: fixed; inset: 0; z-index: 200; background: rgba(0,6,12,.55); backdrop-filter: blur(3px); display: flex; justify-content: center; align-items: flex-start; padding-top: 12vh; }
+#pal[hidden] { display: none; }
+.palbox { width: min(640px, 92vw); border-radius: 14px; overflow: hidden; background: rgba(var(--p2-rgb),.96); border: 1px solid rgba(var(--a2-rgb),.6); box-shadow: 0 24px 80px rgba(0,0,0,.75), 0 0 30px rgba(var(--a-rgb),.25); }
+#palIn { width: 100%; box-sizing: border-box; font-size: 17px; padding: 14px 16px; border: 0; border-bottom: 1px solid rgba(255,255,255,.1); border-radius: 0; background: transparent; color: var(--ink); outline: none; box-shadow: none; }
+#palList { max-height: 52vh; overflow: auto; padding: 6px 0; }
+#palList .pg { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); padding: 8px 16px 2px; }
+#palList .pr { display: flex; gap: 10px; align-items: baseline; padding: 7px 16px; cursor: pointer; } #palList .pr .hint { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#palList .pr span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#palList .pr.on, #palList .pr:hover { background: linear-gradient(90deg, rgba(var(--a-rgb),.35), rgba(var(--a-rgb),.08)); }
+.palfoot { padding: 6px 16px 8px; font-size: 11px; border-top: 1px solid rgba(255,255,255,.08); }
+table.keys { border-collapse: collapse; width: 100%; } table.keys td { padding: 4px 8px; border-bottom: 1px solid rgba(255,255,255,.07); vertical-align: top; }
+kbd { font: 12px/1.4 ui-monospace, Consolas, monospace; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--edge); background: rgba(0,0,0,.35); white-space: nowrap; }
+/* privacy and storage */
+.rd.wide { max-width: 1100px; }
+.pv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.pv-card { padding: 12px 14px; border-radius: 12px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.08); margin-bottom: 12px; }
+.pv-card h3 { margin: 0 0 8px; display: flex; gap: 8px; align-items: center; } .pv-card h4 { margin: 12px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; opacity: .8; }
+.pv-on, .pv-off { font-size: 10px; padding: 1px 6px; border-radius: 8px; } .pv-on { background: #1f9d4c; color: #fff; } .pv-off { background: #6a6a6a; color: #fff; }
+.pv-big { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 10px; } .pv-big b { font-size: 34px; color: var(--accent); text-shadow: 0 0 14px rgba(var(--a-rgb),.5); font-variant-numeric: tabular-nums; }
+.pv-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .pv-kpis div { display: flex; flex-direction: column; padding: 6px; border-radius: 8px; background: rgba(255,255,255,.04); } .pv-kpis b { font-size: 17px; } .pv-kpis span { font-size: 11px; opacity: .75; }
+.pv-bar { display: grid; grid-template-columns: 160px 1fr 50px; gap: 8px; align-items: center; font-size: 12px; margin: 3px 0; } .pv-bar span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv-bar i { display: block; height: 8px; border-radius: 4px; background: var(--accent); min-width: 2px; } .pv-bar b { text-align: right; font-variant-numeric: tabular-nums; }
+.pv-row { display: flex; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.06); } .pv-row > div { flex: 1; display: flex; flex-direction: column; } .pv-row .hint { font-size: 12px; }
+.pv-dot { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; flex: none; } .pv-dot.on { background: #1f9d4c; color: #fff; } .pv-dot.off { background: #555; color: #ddd; } .pv-dot.warn { background: #d08a00; color: #fff; }
+.pv-size { width: 80px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; flex: none; }
+/* reader extras */
+.rdtools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 12px; opacity: .9; margin: -2px 0 10px; }
+.rdsum { padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(var(--a2-rgb),.45); background: rgba(var(--a-rgb),.08); margin-bottom: 12px; } .rdsum ul { margin: 6px 0 0; padding-left: 18px; } .rdsum li { margin: 4px 0; line-height: 1.45; }
+.nt-cols.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nt-edit textarea { width: 100%; box-sizing: border-box; }
+@media (max-width: 1100px) { .nt-cols.three { grid-template-columns: 1fr 1fr; } }
+/* hubs */
+body[data-hub="listen"] #bDrive, body[data-hub="watch"] #bDrive, body[data-hub="drive"]:not(.drvpage) #bDrive { display: none !important; }
+#mdock.radio #mdWatch { display: none; }
+
+.hubbar { display: flex; align-items: center; gap: 4px; padding: 4px 10px; flex: none; border-bottom: 1px solid rgba(0,0,0,.4); background: linear-gradient(180deg, rgba(var(--a-rgb),.10), rgba(0,0,0,.12)); }
+.hubbar[hidden], .hubbar [hidden] { display: none !important; }
+.hubbar .hb { border-radius: 14px; padding: 3px 14px; min-height: 0; font-size: 12.5px; }
+.hubbar .hb.on { color: var(--gel-ink); }
+.hubbar .spacer { flex: 1; }
+.hubbar .tc { color: var(--accent); font-size: 11px; margin-left: 4px; }
+.hubbar .hb.on .tc { color: inherit; }
+#ticker { display: none !important; }
+body:not([data-tab="streams"]):not([data-tab="map"]) #filterbar, body:not([data-tab="streams"]):not([data-tab="map"]) #fShow { display: none !important; }
+body.notop .hubbar { display: none !important; }
 </style>
 <script>
 /* themes: every colour in the Aero layer comes from these few, so a theme is four colours */
@@ -920,35 +1011,32 @@ html .app { transition: opacity .9s ease; }
 </script>
 <div class="app">
   <div class="tbar"><svg class="ico" viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" fill="#0a246a" stroke="#fff"/><path d="M5 4v10M5 9l6-5M5 9l6 5" stroke="#4dff6a" stroke-width="2.4" fill="none"/></svg>
-    <span class="t" id="ircTitle">KHA INFOTEC PORTAL</span></div>
+    <span class="t" id="ircTitle">KHA INFOTECH PORTAL</span></div>
   <div class="menubar">
     <button data-menu="mFile">File</button><button data-menu="mView">View</button><button data-menu="mFilter">Filters</button><button data-menu="mOpt">Options</button><button data-menu="mHelp">Help</button>
     <span style="flex:1"></span><button id="topToggle" title="Hide or show the top panel (Ctrl+Shift+T)">▴ Hide top panel</button>
   </div>
   <div class="menu" id="mFile" hidden><button data-cmd="accounts">Sign in / accounts…</button><hr><button data-cmd="refresh" data-live>Refresh now</button><button data-cmd="/clear">Clear chat log</button><hr><button data-cmd="/reset">Reset everything</button></div>
-  <div class="menu" id="mView" hidden><button data-cmd="tab:browse">Browser</button><button data-cmd="go:radio:">Radio</button><button data-cmd="go:tv:">TV</button><button data-cmd="go:networks:">Networks</button><button data-cmd="tab:chat">Chat</button><button data-cmd="tab:streams">Streams</button><button data-cmd="tab:map">World map</button><button data-cmd="tab:locations">Locations</button><button data-cmd="tab:watch">Watch</button><button data-cmd="tab:hive">Hive</button><button data-cmd="tab:random">Random stream</button><button data-cmd="filters">Show/hide filters</button><button data-cmd="toptoggle">Show/hide top panel</button><hr><button data-cmd="expand">Expand all folders</button><button data-cmd="collapse">Collapse all folders</button></div>
+  <div class="menu" id="mView" hidden><button data-cmd="hub:browse">Browse</button><button data-cmd="hub:watch">Watch</button><button data-cmd="go:tv:">· TV</button><button data-cmd="go:networks:">· Networks</button><button data-cmd="tab:streams">· Streams</button><button data-cmd="hub:listen">Listen</button><button data-cmd="go:radio:">· Radio</button><button data-cmd="go:podcasts:">· Podcasts</button><button data-cmd="go:books:">· Audiobooks</button><button data-cmd="hub:chat">Chat</button><button data-cmd="hub:drive">Drive</button><hr><button data-cmd="palette">Find anything… (Ctrl+K)</button><button data-cmd="shortcuts">Keyboard shortcuts (?)</button><hr><button data-cmd="filters">Show/hide filters</button><button data-cmd="toptoggle">Show/hide top panel</button><hr><button data-cmd="expand">Expand all folders</button><button data-cmd="collapse">Collapse all folders</button></div>
   <div class="menu" id="mFilter" hidden><button data-cmd="adv">Advanced search…</button><hr><button data-cmd="/sure">Toggle: only sure locations</button><button data-cmd="/min 100">Only 100+ viewers</button><button data-cmd="/min 1000">Only 1,000+ viewers</button><button data-cmd="/min 0">Any viewers</button><hr><button data-cmd="/part">Leave channel</button><button data-cmd="/reset">Clear all filters</button></div>
-  <div class="menu" id="mOpt" hidden><button data-cmd="themes">Themes…</button><button data-cmd="keys">Setup (Kick &amp; Twitch keys)…</button><button data-cmd="pxacct">Portal chat account…</button><button data-cmd="tab:stats">Your stats…</button><button data-cmd="splash" id="mSplash">Intro on start: On</button><button data-cmd="spacebg" id="mSpace">Moving background: On</button><button data-cmd="tone" id="mTone">Message sounds: On</button></div>
-  <div class="menu" id="mHelp" hidden><button data-cmd="/help">Chat commands</button><button data-cmd="/syntax">Search syntax</button><button data-cmd="diag">Connection check</button><button data-cmd="checkupd">Check for updates…</button><button data-cmd="about">About KHA INFOTEC PORTAL</button></div>
+  <div class="menu" id="mOpt" hidden><button data-cmd="themes">Themes…</button><button data-cmd="keys">Setup (Kick &amp; Twitch keys)…</button><button data-cmd="pxacct">Portal chat account…</button><button data-cmd="tab:stats">Your stats…</button><button data-cmd="go:privacy:">Privacy &amp; shield…</button><button data-cmd="go:storage:">Storage &amp; clear cache…</button><button data-cmd="x:portable">Portable mode…</button><button data-cmd="shortcuts">Keyboard shortcuts…</button><button data-cmd="splash" id="mSplash">Intro on start: On</button><button data-cmd="spacebg" id="mSpace">Moving background: On</button><button data-cmd="tone" id="mTone">Message sounds: On</button></div>
+  <div class="menu" id="mHelp" hidden><button data-cmd="/help">Chat commands</button><button data-cmd="/syntax">Search syntax</button><button data-cmd="diag">Connection check</button><button data-cmd="checkupd">Check for updates…</button><button data-cmd="about">About KHA INFOTECH PORTAL</button></div>
 
   <div class="toolbar" role="tablist">
-    <button class="tb on" data-tab="browse" title="Browse the web, with tabs and bookmarks"><svg viewBox="0 0 32 32" shape-rendering="crispEdges"><path d="M2 4h28v24H2z" fill="#000"/><path d="M3 5h26v22H3z" fill="#c0c0c0"/><path d="M3 5h26v4H3z" fill="#000080"/><path d="M4 6h2v2H4zM7 6h2v2H7z" fill="#53fc18"/><path d="M10 6h11v2H10z" fill="#fff"/><path d="M5 11h22v14H5z" fill="#fff"/><path d="M7 13h10v1H7zM7 16h8v1H7zM7 19h9v1H7z" fill="#000080"/><path d="M20 14h4v1h1v4h-1v1h-4v-1h-1v-4h1z" fill="#000"/><path d="M20 15h4v4h-4z" fill="#9fd0ff"/><path d="M24 19h1v1h1v1h1v1h1v1h-2v-1h-1v-1h-1z" fill="#000"/></svg><span>Browser</span></button>
-    <button class="tb" data-cmd="go:radio:" id="tbRadio" title="Live radio from around the world"><svg viewBox="0 0 32 32" shape-rendering="crispEdges"><path d="M22 2h2v1h-1v1h-1v1h-1v1h-1v1h-1v1h7v19H3V8h14V7h1V6h1V5h1V4h1V3h1z" fill="#000"/><path d="M4 9h22v17H4z" fill="#c0c0c0"/><path d="M4 9h22v1H4zM4 9h1v17H4z" fill="#fff"/><path d="M6 12h10v11H6z" fill="#000"/><path d="M7 13h8v9H7z" fill="#333"/><path d="M7 14h8v1H7zM7 16h8v1H7zM7 18h8v1H7zM7 20h8v1H7z" fill="#53fc18"/><path d="M18 12h6v4h-6z" fill="#000"/><path d="M19 13h4v2h-4z" fill="#ffd84a"/><path d="M19 18h4v4h-4z" fill="#000"/><path d="M20 19h2v2h-2z" fill="#808080"/></svg><span>Radio</span></button>
-    <button class="tb" data-cmd="go:tv:" id="tbTv" title="Free live TV from around the world"><svg viewBox="0 0 32 32" shape-rendering="crispEdges"><path d="M9 2h1v1h1v1h1v1h1v1h6V5h1V4h1V3h1V2h1v2h-1v1h-1v1h-1v1h9v19H2V7h9V6h-1V5H9V4H8V2z" fill="#000"/><path d="M3 8h26v17H3z" fill="#5a3a10"/><path d="M5 10h17v13H5z" fill="#000"/><path d="M6 11h15v11H6z" fill="#0060d0"/><path d="M7 12h6v1H7zM7 12h1v4H7z" fill="#9fd0ff"/><path d="M24 11h3v3h-3zM24 16h3v3h-3z" fill="#c0c0c0"/><path d="M24 21h3v1h-3z" fill="#53fc18"/><path d="M5 26h3v2H5zM24 26h3v2h-3z" fill="#000"/></svg><span>TV</span></button>
-    <button class="tb" data-cmd="go:networks:" id="tbNet" title="Networks: search open catalogs of movies, series and channels with Stremio-style add-ons"><svg viewBox="0 0 32 32" shape-rendering="crispEdges"><path d="M14 2h4v4h-1v3h7V7h4v4h-4V10h-7v5h1v4h-1v3h7v-2h4v4h-4v-1h-7v3h1v4h-4v-4h1v-3H8v1H4v-4h4v2h7v-3h-1v-4h1v-5H8v1H4V7h4v2h7V6h-1z" fill="#000"/><path d="M15 3h2v2h-2zM5 8h2v2H5zM25 8h2v2h-2zM5 21h2v2H5zM25 21h2v2h-2zM15 27h2v2h-2z" fill="#53fc18"/><path d="M15 15h2v3h-2z" fill="#ffd84a"/><path d="M12 12h8v1h1v7h-1v1h-8v-1h-1v-7h1z" fill="#000"/><path d="M12 13h8v7h-8z" fill="#0060d0"/><path d="M14 15h1v1h1v1h-1v1h-1z" fill="#fff"/></svg><span>Networks</span></button>
-    <button class="tb" data-tab="chat"><svg viewBox="0 0 32 32" shape-rendering="crispEdges"><path d="M2 3h18v1h1v10h-1v1H9l-4 4v-4H3v-1H2z" fill="#000"/><path d="M3 4h17v10H8l-2 2v-2H3z" fill="#fff"/><path d="M3 4h17v1H3z" fill="#e8e8e8"/><path d="M5 7h12v1H5zM5 10h9v1H5z" fill="#000080"/><path d="M12 13h17v1h1v10h-1v1h-2v4l-4-4H13v-1h-1z" fill="#000"/><path d="M13 14h16v10h-3v3l-3-3H13z" fill="#ffff9c"/><path d="M15 17h12v1H15zM15 20h8v1h-8z" fill="#806000"/></svg><span>Chat</span></button>
-    <button class="tb" data-tab="streams"><svg viewBox="0 0 32 32" shape-rendering="crispEdges"><path d="M2 3h28v22H2z" fill="#000"/><path d="M3 4h26v20H3z" fill="#c0c0c0"/><path d="M3 4h26v1H3zM3 4h1v20H3z" fill="#fff"/><path d="M5 6h22v15H5z" fill="#000"/><path d="M6 7h20v13H6z" fill="#008080"/><path d="M13 9h1v1h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1v1h-1z" fill="#fff"/><path d="M12 25h8v2h4v2H8v-2h4z" fill="#808080"/><path d="M8 28h16v1H8z" fill="#000"/><path d="M24 22h2v1h-2z" fill="#00ff00"/></svg><span>Streams</span><span class="tc" id="tcStreams"></span></button>
-    <button class="tb" data-tab="map"><svg viewBox="0 0 32 32" shape-rendering="crispEdges"><path d="M11 2h10v1h3v1h2v2h1v2h1v3h1v10h-1v3h-1v2h-1v2h-2v1h-3v1H11v-1H8v-1H6v-2H5v-2H4v-3H3V11h1V8h1V6h1V4h2V3h3z" fill="#000"/><path d="M11 3h10v1h3v1h2v2h1v2h1v3h1v8h-1v3h-1v2h-1v2h-2v1h-3v1H11v-1H8v-1H6v-2H5v-2H4v-3H4V11h0V9h1V7h1V5h2V4h3z" fill="#0060d0"/><path d="M9 6h5v2h2v3h-2v2h-3v3h-2v-2H8v-2H6v-3h1V7h2zM17 5h5v2h3v3h-2v2h-3v-2h-2V8h-1zM15 15h4v2h2v4h-2v3h-2v2h-2v-4h-1v-3h1zM22 15h3v2h1v3h-2v2h-2zM8 19h2v3H8z" fill="#00a000"/><path d="M10 4h4v1h-4zM7 6h2v1H7z" fill="#9fd0ff"/></svg><span>World Map</span></button>
-
-    <button class="tb" data-tab="locations"><svg viewBox="0 0 32 32" shape-rendering="crispEdges"><path d="M2 7h10l2 2h16v19H2z" fill="#000"/><path d="M3 8h8l2 2h16v17H3z" fill="#ffd84a"/><path d="M3 12h26v15H3z" fill="#f0c020"/><path d="M3 12h26v1H3z" fill="#fff6c0"/><path d="M19 4h6v1h1v1h1v5h-1v2h-1v2h-1v2h-1v2h-1v-2h-1v-2h-1v-2h-1v-2h-1V6h1V5h1z" fill="#000"/><path d="M20 5h4v1h1v5h-1v2h-1v2h-1v2h-1v-2h-1v-2h-1v-2h-1V6h1V5z" fill="#e00000"/><path d="M21 7h2v2h-2z" fill="#fff"/></svg><span>Locations</span></button>
-    <button class="tb" data-tab="watch"><svg viewBox="0 0 32 32" shape-rendering="crispEdges"><path d="M3 6h26v19H3z" fill="#000"/><path d="M4 7h24v17H4z" fill="#333"/><path d="M6 9h20v13H6z" fill="#53fc18"/><path d="M13 12h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1z" fill="#000"/><path d="M10 2h1v1h1v1h1v1h1v1h4V5h1V4h1V3h1V2h1v2h-1v1h-1v1h-1v1h-8V6h-1V5h-1V4h-1z" fill="#c0c0c0"/><path d="M8 25h4v2H8zM20 25h4v2h-4z" fill="#000"/></svg><span>Watch</span><span class="tc" id="tcWatch"></span></button>
-    <button class="tb" data-tab="hive"><svg viewBox="0 0 32 32" shape-rendering="crispEdges"><path d="M13 2h6v2h3v2h2v3h2v3h1v4h-1v3h-2v3h-2v2h-3v2h-6v-2h-3v-2H8v-3H6v-3H5v-4h1V9h2V6h2V4h3z" fill="#000"/><path d="M13 3h6v2h3v2h2v3h2v3h1v2h-1v3h-2v3h-2v2h-3v2h-6v-2h-3v-2H8v-3H6v-3H6v-2h0V10h2V7h2V5h3z" fill="#f5b800"/><path d="M8 9h16v2H8zM6 14h20v2H6zM8 19h16v2H8zM11 24h10v1H11z" fill="#6b4300"/><path d="M14 12h4v3h-4z" fill="#000"/><path d="M14 13h4v1h-4z" fill="#53fc18"/></svg><span>Hive</span><span class="tc" id="tcHive"></span></button>
-    <button class="tb" data-tab="worlds"><svg viewBox="0 0 32 32" shape-rendering="crispEdges"><path d="M15 3h3v3h-3zM5 11h3v3H5zM24 10h3v3h-3zM9 23h3v3H9zM22 22h3v3h-3zM15 14h3v3h-3z" fill="#000"/><path d="M16 4h1v1h-1zM6 12h1v1H6zM25 11h1v1h-1zM10 24h1v1h-1zM23 23h1v1h-1z" fill="#53fc18"/><path d="M15 14h3v3h-3z" fill="#f7a700"/><path d="M16 6h1v8h-1zM8 12h7v2H8zM18 13h6v-1h1v1h-1v1h-6zM11 22h1v-1h1v-1h1v-1h1v-2h1v2h-1v1h-1v1h-1v1h-1v1h-1zM18 17h1v1h1v1h1v1h1v1h1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1z" fill="#2a8a0a"/></svg><span>Worlds</span><span class="tc" id="tcWorlds"></span></button>
-    <button class="tb" data-tab="random" title="A random live stream. Use ◀ ▶ or the arrow keys"><svg viewBox="0 0 32 32" shape-rendering="crispEdges"><path d="M4 9h17v1h1v17h-1v1H4v-1H3V10h1z" fill="#000"/><path d="M4 10h17v17H4z" fill="#fff"/><path d="M4 10h17v1H4zM4 10h1v17H4z" fill="#e0ffd0"/><path d="M7 13h3v3H7zM15 13h3v3h-3zM11 17h3v3h-3zM7 21h3v3H7zM15 21h3v3h-3z" fill="#000"/><path d="M11 3h17v1h1v17h-1v1h-6V9h-1V8h-10V4h1z" fill="#000"/><path d="M12 4h16v17h-5V8h-1V7H12z" fill="#53fc18"/><path d="M14 5h2v2h-2zM24 5h2v2h-2zM24 15h2v2h-2z" fill="#000"/></svg><span>Random</span><span class="tc" id="tcRandom"></span></button>
+    <button class="tb" data-hub="browse" title="Browse the web (Ctrl+1)"><svg></svg><span>Browse</span></button>
+    <button class="tb" data-hub="watch" title="Watch: screens, TV, Networks and streams (Ctrl+2)"><svg></svg><span>Watch</span><span class="tc" id="tcWatch"></span></button>
+    <button class="tb" data-hub="listen" title="Listen: radio, podcasts and audiobooks (Ctrl+3)"><svg></svg><span>Listen</span></button>
+    <button class="tb" data-hub="chat" title="Chat, friends and private messages (Ctrl+4)"><svg></svg><span>Chat</span></button>
+    <button class="tb" data-hub="drive" title="Drive: your folders, storage and stats (Ctrl+5)"><svg></svg><span>Drive</span><span class="tc" id="tcHive"></span></button>
     <div class="sep"></div>
-    <button class="tb" data-cmd="adv"><svg viewBox="0 0 32 32" shape-rendering="crispEdges"><path d="M3 2h16l4 4v8h-2V7h-3V4H5v24h8v2H3z" fill="#000"/><path d="M5 4h13v3h3v7h-4v-1h-5v1h-1v2h-1v3h-1v3h1v2h1v1H5z" fill="#fff"/><path d="M7 8h8v1H7zM7 11h6v1H7z" fill="#808080"/><path d="M14 13h6v1h2v2h1v6h-1v2h-2v1h-6v-1h-2v-2h-1v-6h1v-2h2z" fill="#000"/><path d="M15 15h4v1h1v1h1v4h-1v1h-1v1h-4v-1h-1v-1h-1v-4h1v-1h1z" fill="#a8e0ff"/><path d="M15 16h2v1h-2z" fill="#fff"/><path d="M21 23h2v1h1v1h1v1h1v1h1v1h1v2h-2v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1z" fill="#804000"/></svg><span>Search</span></button>
-    <button class="tb" data-cmd="refresh" data-live><svg viewBox="0 0 32 32" shape-rendering="crispEdges"><path d="M10 5h11v2h3v2h2v4h-3v-3h-2V9h-2V8h-7v1H9v1H7v3H5V9h2V7h3z" fill="#008000"/><path d="M24 13h6l-3 4z" fill="#008000"/><path d="M5 19h3v3h2v1h2v1h7v-1h3v-1h2v-3h2v4h-2v2h-3v2H10v-2H7v-2H5z" fill="#0000c0"/><path d="M2 19h6l-3-4z" fill="#0000c0"/></svg><span>Refresh</span></button>
-    <button class="tb" data-cmd="accounts"><svg viewBox="0 0 32 32" shape-rendering="crispEdges"><path d="M12 3h8v2h2v8h-2v2h-8v-2h-2V5h2z" fill="#000"/><path d="M12 4h8v1h1v8h-1v1h-8v-1h-1V5h1z" fill="#f0c090"/><path d="M11 4h10v3H11z" fill="#5a3a10"/><path d="M13 8h2v2h-2zM17 8h2v2h-2z" fill="#000"/><path d="M8 17h16v2h2v10H6V19h2z" fill="#000"/><path d="M8 18h16v1h1v9H7v-9h1z" fill="#53fc18"/><path d="M15 18h2v10h-2z" fill="#2a8a0a"/></svg><span>Sign in</span><span class="tc" id="tcAcct"></span></button>
+    <button class="tb" data-cmd="palette" title="Find anything or run a command (Ctrl+K)"><svg></svg><span>Find</span></button>
+    <button class="tb" data-cmd="accounts" title="Sign in to Kick, Twitch and YouTube"><svg></svg><span>Sign in</span><span class="tc" id="tcAcct"></span></button>
+    <span hidden><span id="tcWorlds"></span><span id="tcRandom"></span></span>
+  </div>
+  <div class="hubbar" id="hubBar" hidden>
+    <button class="hb" data-h="watch" data-hubgo="tab:watch">Screens</button><button class="hb" data-h="watch" data-hubgo="go:tv:">TV</button><button class="hb" data-h="watch" data-hubgo="go:networks:">Networks</button><button class="hb" data-h="watch" data-hubgo="tab:streams">Streams <span class="tc" id="tcStreams"></span></button><button class="hb" data-h="watch" data-hubgo="tab:map">Map</button><span class="spacer" data-h="watch"></span><button class="hb" data-h="watch" data-cmd="refresh" title="Fetch the latest live streams">⟳ Refresh streams</button>
+    <button class="hb" data-h="listen" data-hubgo="go:podcasts:">Podcasts</button><button class="hb" data-h="listen" data-hubgo="go:books:">Audiobooks</button><button class="hb" data-h="listen" data-hubgo="go:radio:">Radio</button>
+    <button class="hb" data-h="drive" data-hubgo="go:drive:/all">My Drive</button><button class="hb" data-h="drive" data-hubgo="tab:hive">Hive folders</button><button class="hb" data-h="drive" data-hubgo="go:storage:">Storage</button><button class="hb" data-h="drive" data-hubgo="go:privacy:">Privacy</button><button class="hb" data-h="drive" data-hubgo="tab:stats">Your stats</button>
   </div>
 
 <script>
@@ -970,10 +1058,12 @@ html .app { transition: opacity .9s ease; }
     random: '<rect x="9" y="9" width="14" height="14" rx="3.5"/><g fill="#fff" stroke="none"><circle cx="12.8" cy="12.8" r="1.4"/><circle cx="16" cy="16" r="1.4"/><circle cx="19.2" cy="19.2" r="1.4"/></g>',
     search: '<circle cx="14.5" cy="14.5" r="5.5"/><path d="M18.6 18.6l5 5" stroke-width="3"/>',
     refresh: '<path d="M22.5 13.5a7 7 0 1 0 .6 5"/><path d="M23 8.5v5.5h-5.5"/>',
+    listen: '<path d="M9 20v-4a7 7 0 0 1 14 0v4"/><rect x="7.5" y="18" width="4" height="6.5" rx="1.6" fill="#fff"/><rect x="20.5" y="18" width="4" height="6.5" rx="1.6" fill="#fff"/>',
+    drive: '<rect x="8" y="10" width="16" height="12" rx="2.5"/><path d="M8 17.5h16"/><circle cx="20.5" cy="20" r="1" fill="#fff"/>',
     accounts: '<circle cx="16" cy="12.5" r="4"/><path d="M8.5 24.5c0-4.2 3.2-6.5 7.5-6.5s7.5 2.3 7.5 6.5"/>'
   };
   const HUE = { browse: "#21a8ff", radio: "#ff9a1a", tv: "#7d5cff", networks: "#ff3f86", chat: "#2fcf63", streams: "#14c4c9", map: "#2a86ff", stats: "#8fd11b",
-    locations: "#ff5a3a", watch: "#1aa3ff", hive: "#ffbf1a", worlds: "#18c79c", random: "#b84dff", search: "#38a6ff", refresh: "#25c46b", accounts: "#5a86ff" };
+    locations: "#ff5a3a", watch: "#1aa3ff", hive: "#ffbf1a", worlds: "#18c79c", random: "#b84dff", search: "#38a6ff", listen: "#ff9a1a", drive: "#ffbf1a", palette: "#38a6ff", refresh: "#25c46b", accounts: "#5a86ff" };
   const mix = (h, w, t) => { const a = parseInt(h.slice(1), 16), b = parseInt(w.slice(1), 16); const c = (s) => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t);
     return "#" + ((c(16) << 16) | (c(8) << 8) | c(0)).toString(16).padStart(6, "0"); };
   const orb = (k) => { const c = HUE[k], id = "orb" + k;
@@ -986,7 +1076,7 @@ html .app { transition: opacity .9s ease; }
       <path d="M4.5 10.5C4.5 6.5 7 4 11 4h10c4 0 6.5 2.5 6.5 6.5 0 1.5-5 3.2-11.5 3.2S4.5 12 4.5 10.5z" fill="url(#${id}g)" opacity=".75"/>
       <rect class="rim" x="2.5" y="2.5" width="27" height="27" rx="8"/></svg>`; };
   document.querySelectorAll(".toolbar .tb").forEach((b) => {
-    const k = b.dataset.tab || ({ "go:radio:": "radio", "go:tv:": "tv", "go:networks:": "networks", adv: "search" })[b.dataset.cmd] || b.dataset.cmd;
+    const k = b.dataset.hub || ({ palette: "search" })[b.dataset.cmd] || b.dataset.tab || ({ "go:radio:": "radio", "go:tv:": "tv", "go:networks:": "networks", adv: "search" })[b.dataset.cmd] || b.dataset.cmd;
     const svg = b.querySelector("svg"); if (G[k] && svg) svg.outerHTML = orb(k);
   });
 })();
@@ -1034,7 +1124,7 @@ html .app { transition: opacity .9s ease; }
           <input id="bAddr" placeholder="Type an address, or anything to search the web" aria-label="Address" list="bSuggest" style="flex:1 1 200px"><datalist id="bSuggest"></datalist><button type="button" id="bStar" title="Bookmark this page">☆</button><button><b>Go</b></button></form>
         <div class="row bnav"><button id="bDriveBtn" title="Your Drive: everything you've saved, as folders">▤ Drive</button><span class="seg" id="bMode"><button data-m="auto" class="on" title="Videos play, pages open in Reader">Auto</button><button data-m="reader" title="Text, links, pictures and videos, no ads or scripts">Reader</button><button data-m="live" title="The real page. Many sites refuse to show inside another app">Live page</button></span>
           <span class="hint" id="bStatus" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
-          <button id="bSave" title="Save this page to a Hive folder"><b>★ Save page</b></button><button id="bFriend" title="Send this page to a friend, privately">✉ Send</button><button id="bWatch" title="Play in the Watch tab" hidden>▶ To Watch</button><button id="bTrailBtn" title="Every page you've opened">Trail</button><button id="bLiveBtn" title="Show or hide who's live">● Live</button><a id="bOpen" class="btn" target="_blank" rel="noopener" title="Open in your normal browser" style="text-decoration:none;display:inline-flex;align-items:center">↗</a></div>
+          <button id="bSave" title="Save this page to a Hive folder"><b>★ Save page</b></button><button id="bFriend" title="Send this page to a friend, privately">✉ Send</button><button id="bWatch" title="Play in the Watch tab" hidden>▶ To Watch</button><button id="bTrailBtn" title="Every page you've opened">Trail</button><button hidden id="bLiveBtn" title="Show or hide who's live">● Live</button><a id="bOpen" class="btn" target="_blank" rel="noopener" title="Open in your normal browser" style="text-decoration:none;display:inline-flex;align-items:center">↗</a></div>
         <div class="bmarks" id="bMarks"></div>
         <div class="bbody"><div class="sunken bdrive" id="bDrive"></div><div class="sunken bview" id="bView"></div><div class="sunken btrail" id="bTrail" hidden></div><div class="sunken blive" id="bLive"></div></div>
       </div>
@@ -1203,8 +1293,11 @@ html .app { transition: opacity .9s ease; }
 </section>
 <div id="tip"></div>
 <div id="mdock" hidden><div class="mdbar"><span class="mdlogo" id="mdLogo"></span><div class="mdtx"><b id="mdName"></b><span class="hint" id="mdSub"></span></div>
-  <button class="mini" id="mdSave" title="Save to a Drive folder">+</button><button class="mini" id="mdWatch" title="Play in Watch">⧉</button><button class="mini" id="mdOpen" title="Open the radio or TV page">⤢</button><input type="range" id="mdVol" min="0" max="1" step="0.05" aria-label="Volume" title="Volume"><button class="mini" id="mdStop" title="Stop">■</button></div>
+  <button class="mini" id="mdSave" title="Save to a Drive folder">+</button><button class="mini" id="mdWatch" title="Play in Watch">⧉</button><button class="mini" id="mdParty" title="Watch or listen together with a friend">👥</button><button class="mini" id="mdOpen" title="Open the radio or TV page">⤢</button><input type="range" id="mdVol" min="0" max="1" step="0.05" aria-label="Volume" title="Volume"><button class="mini" id="mdStop" title="Stop">■</button></div>
+  <div class="mdpod" id="mdPod"><button class="mini" id="mdBack" title="Back 15 seconds">−15</button><button class="mini" id="mdPlay" title="Play or pause">▶</button><button class="mini" id="mdFwd" title="Forward 30 seconds">+30</button><input type="range" id="mdSeek" min="0" max="1000" value="0" aria-label="Position"><span class="hint" id="mdTime">0:00</span><select id="mdRate" aria-label="Speed" title="Speed"><option value="0.8">0.8×</option><option value="1">1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select><button class="mini" id="mdSleep" title="Sleep timer">☾</button></div>
   <div class="mdscreen" id="mdScreen"><video id="mdVideo" playsinline controls></video><audio id="mdAudio"></audio><p class="mdmsg" id="mdMsg"></p></div></div>
+<div id="toast" hidden></div>
+<div id="pal" hidden><div class="palbox" role="dialog" aria-label="Find anything"><input id="palIn" placeholder="Find anything: pages, shows, stations, friends… or type / for commands" aria-label="Find anything" autocomplete="off"><div id="palList"></div><div class="palfoot hint">↑ ↓ to choose · Enter to open · Esc to close · /radio /tv /pod /book /net /w /dm</div></div></div>
 <script>/* d3-geo and topojson-client, ISC licence, (c) Mike Bostock */
 var KSGeo=(()=>{var Nt=Object.defineProperty;var kr=Object.getOwnPropertyDescriptor;var Tr=Object.getOwnPropertyNames;var Gr=Object.prototype.hasOwnProperty;var Fr=(n,t)=>{for(var r in t)Nt(n,r,{get:t[r],enumerable:!0})},Or=(n,t,r,e)=>{if(t&&typeof t=="object"||typeof t=="function")for(let i of Tr(t))!Gr.call(n,i)&&i!==r&&Nt(n,i,{get:()=>t[i],enumerable:!(e=kr(t,i))||e.enumerable});return n};var Dr=n=>Or(Nt({},"__esModule",{value:!0}),n);var io={};Fr(io,{feature:()=>ce,geoArea:()=>be,geoBounds:()=>rr,geoCentroid:()=>fr,geoContains:()=>gr,geoDistance:()=>Bn,geoGraticule10:()=>pr,geoInterpolate:()=>dr,geoOrthographic:()=>zr,geoPath:()=>$r});function Kn(n,t){return n==null||t==null?NaN:n<t?-1:n>t?1:n>=t?0:NaN}function Xr(n,t){return n==null||t==null?NaN:t<n?-1:t>n?1:t>=n?0:NaN}function ae(n){let t,r,e;n.length!==2?(t=Kn,r=(c,h)=>Kn(n(c),h),e=(c,h)=>n(c)-h):(t=n===Kn||n===Xr?n:Yr,r=n,e=n);function i(c,h,a=0,f=c.length){if(a<f){if(t(h,h)!==0)return f;do{let l=a+f>>>1;r(c[l],h)<0?a=l+1:f=l}while(a<f)}return a}function o(c,h,a=0,f=c.length){if(a<f){if(t(h,h)!==0)return f;do{let l=a+f>>>1;r(c[l],h)<=0?a=l+1:f=l}while(a<f)}return a}function u(c,h,a=0,f=c.length){let l=i(c,h,a,f-1);return l>a&&e(c[l-1],h)>-e(c[l],h)?l-1:l}return{left:i,center:u,right:o}}function Yr(){return 0}function jr(n){return n===null?NaN:+n}var se=ae(Kn),uo=se.right,fo=se.left,co=ae(jr).center;var lo=he(ge),ao=he(Br);function he(n){return function(t,r,e=r){if(!((r=+r)>=0))throw new RangeError("invalid rx");if(!((e=+e)>=0))throw new RangeError("invalid ry");let{data:i,width:o,height:u}=t;if(!((o=Math.floor(o))>=0))throw new RangeError("invalid width");if(!((u=Math.floor(u!==void 0?u:i.length/o))>=0))throw new RangeError("invalid height");if(!o||!u||!r&&!e)return t;let c=r&&n(r),h=e&&n(e),a=i.slice();return c&&h?(xn(c,a,i,o,u),xn(c,i,a,o,u),xn(c,a,i,o,u),Pn(h,i,a,o,u),Pn(h,a,i,o,u),Pn(h,i,a,o,u)):c?(xn(c,i,a,o,u),xn(c,a,i,o,u),xn(c,i,a,o,u)):h&&(Pn(h,i,a,o,u),Pn(h,a,i,o,u),Pn(h,i,a,o,u)),t}}function xn(n,t,r,e,i){for(let o=0,u=e*i;o<u;)n(t,r,o,o+=e,1)}function Pn(n,t,r,e,i){for(let o=0,u=e*i;o<e;++o)n(t,r,o,o+u,e)}function Br(n){let t=ge(n);return(r,e,i,o,u)=>{i<<=2,o<<=2,u<<=2,t(r,e,i+0,o+0,u),t(r,e,i+1,o+1,u),t(r,e,i+2,o+2,u),t(r,e,i+3,o+3,u)}}function ge(n){let t=Math.floor(n);if(t===n)return Zr(n);let r=n-t,e=2*n+1;return(i,o,u,c,h)=>{if(!((c-=h)>=u))return;let a=t*o[u],f=h*t,l=f+h;for(let s=u,g=u+f;s<g;s+=h)a+=o[Math.min(c,s)];for(let s=u,g=c;s<=g;s+=h)a+=o[Math.min(c,s+f)],i[s]=(a+r*(o[Math.max(u,s-l)]+o[Math.min(c,s+l)]))/e,a-=o[Math.max(u,s-f)]}}function Zr(n){let t=2*n+1;return(r,e,i,o,u)=>{if(!((o-=u)>=i))return;let c=n*e[i],h=u*n;for(let a=i,f=i+h;a<f;a+=u)c+=e[Math.min(o,a)];for(let a=i,f=o;a<=f;a+=u)c+=e[Math.min(o,a+h)],r[a]=c/t,c-=e[Math.max(i,a-h)]}}var Y=class{constructor(){this._partials=new Float64Array(32),this._n=0}add(t){let r=this._partials,e=0;for(let i=0;i<this._n&&i<32;i++){let o=r[i],u=t+o,c=Math.abs(t)<Math.abs(o)?t-(u-o):o-(u-t);c&&(r[e++]=c),t=u}return r[e]=t,this._n=e+1,this}valueOf(){let t=this._partials,r=this._n,e,i,o,u=0;if(r>0){for(u=t[--r];r>0&&(e=u,i=t[--r],u=e+i,o=i-(u-e),!o););r>0&&(o<0&&t[r-1]<0||o>0&&t[r-1]>0)&&(i=o*2,e=u+i,i==e-u&&(u=e))}return u}};var Ur=Array.prototype,so=Ur.slice;var ho=Math.sqrt(50),go=Math.sqrt(10),po=Math.sqrt(2);function*Vr(n){for(let t of n)yield*t}function qt(n){return Array.from(Vr(n))}function yn(n,t,r){n=+n,t=+t,r=(i=arguments.length)<2?(t=n,n=0,1):i<3?1:+r;for(var e=-1,i=Math.max(0,Math.ceil((t-n)/r))|0,o=new Array(i);++e<i;)o[e]=n+e*r;return o}var vo=Wr(Math.random);function Wr(n){return function(r,e=0,i=r.length){let o=i-(e=+e);for(;o;){let u=n()*o--|0,c=r[o+e];r[o+e]=r[u+e],r[u+e]=c}return r}}var A=1e-6,jn=1e-12,C=Math.PI,Z=C/2,ot=C/4,Q=C*2,B=180/C,N=C/180,I=Math.abs,Vn=Math.atan,on=Math.atan2,S=Math.cos,Qn=Math.ceil,Ue=Math.exp,kt=Math.hypot,Ve=Math.log;var w=Math.sin,Hr=Math.sign||function(n){return n>0?1:n<0?-1:0},b=Math.sqrt,We=Math.tan;function He(n){return n>1?0:n<-1?C:Math.acos(n)}function tn(n){return n>1?Z:n<-1?-Z:Math.asin(n)}function pe(n){return(n=w(n/2))*n}function O(){}function ut(n,t){n&&ve.hasOwnProperty(n.type)&&ve[n.type](n,t)}var de={Feature:function(n,t){ut(n.geometry,t)},FeatureCollection:function(n,t){for(var r=n.features,e=-1,i=r.length;++e<i;)ut(r[e].geometry,t)}},ve={Sphere:function(n,t){t.sphere()},Point:function(n,t){n=n.coordinates,t.point(n[0],n[1],n[2])},MultiPoint:function(n,t){for(var r=n.coordinates,e=-1,i=r.length;++e<i;)n=r[e],t.point(n[0],n[1],n[2])},LineString:function(n,t){Tt(n.coordinates,t,0)},MultiLineString:function(n,t){for(var r=n.coordinates,e=-1,i=r.length;++e<i;)Tt(r[e],t,0)},Polygon:function(n,t){me(n.coordinates,t)},MultiPolygon:function(n,t){for(var r=n.coordinates,e=-1,i=r.length;++e<i;)me(r[e],t)},GeometryCollection:function(n,t){for(var r=n.geometries,e=-1,i=r.length;++e<i;)ut(r[e],t)}};function Tt(n,t,r){var e=-1,i=n.length-r,o;for(t.lineStart();++e<i;)o=n[e],t.point(o[0],o[1],o[2]);t.lineEnd()}function me(n,t){var r=-1,e=n.length;for(t.polygonStart();++r<e;)Tt(n[r],t,1);t.polygonEnd()}function fn(n,t){n&&de.hasOwnProperty(n.type)?de[n.type](n,t):ut(n,t)}var ft=new Y,ct=new Y,Je,Ke,Gt,Ft,Ot,an={point:O,lineStart:O,lineEnd:O,polygonStart:function(){ft=new Y,an.lineStart=Jr,an.lineEnd=Kr},polygonEnd:function(){var n=+ft;ct.add(n<0?Q+n:n),this.lineStart=this.lineEnd=this.point=O},sphere:function(){ct.add(Q)}};function Jr(){an.point=Qr}function Kr(){Qe(Je,Ke)}function Qr(n,t){an.point=Qe,Je=n,Ke=t,n*=N,t*=N,Gt=n,Ft=S(t=t/2+ot),Ot=w(t)}function Qe(n,t){n*=N,t*=N,t=t/2+ot;var r=n-Gt,e=r>=0?1:-1,i=e*r,o=S(t),u=w(t),c=Ot*u,h=Ft*o+c*S(i),a=c*e*w(i);ft.add(on(a,h)),Gt=n,Ft=o,Ot=u}function be(n){return ct=new Y,fn(n,an),ct*2}function lt(n){return[on(n[1],n[0]),tn(n[2])]}function En(n){var t=n[0],r=n[1],e=S(r);return[e*S(t),e*w(t),w(r)]}function bn(n,t){return n[0]*t[0]+n[1]*t[1]+n[2]*t[2]}function $n(n,t){return[n[1]*t[2]-n[2]*t[1],n[2]*t[0]-n[0]*t[2],n[0]*t[1]-n[1]*t[0]]}function Ct(n,t){n[0]+=t[0],n[1]+=t[1],n[2]+=t[2]}function _n(n,t){return[n[0]*t,n[1]*t,n[2]*t]}function at(n){var t=b(n[0]*n[0]+n[1]*n[1]+n[2]*n[2]);n[0]/=t,n[1]/=t,n[2]/=t}var F,K,D,nn,wn,_e,nr,An,Fn,vn,dn,gn={point:Dt,lineStart:ye,lineEnd:we,polygonStart:function(){gn.point=er,gn.lineStart=br,gn.lineEnd=_r,Fn=new Y,an.polygonStart()},polygonEnd:function(){an.polygonEnd(),gn.point=Dt,gn.lineStart=ye,gn.lineEnd=we,ft<0?(F=-(D=180),K=-(nn=90)):Fn>A?nn=90:Fn<-A&&(K=-90),dn[0]=F,dn[1]=D},sphere:function(){F=-(D=180),K=-(nn=90)}};function Dt(n,t){vn.push(dn=[F=n,D=n]),t<K&&(K=t),t>nn&&(nn=t)}function tr(n,t){var r=En([n*N,t*N]);if(An){var e=$n(An,r),i=[e[1],-e[0],0],o=$n(i,e);at(o),o=lt(o);var u=n-wn,c=u>0?1:-1,h=o[0]*B*c,a,f=I(u)>180;f^(c*wn<h&&h<c*n)?(a=o[1]*B,a>nn&&(nn=a)):(h=(h+360)%360-180,f^(c*wn<h&&h<c*n)?(a=-o[1]*B,a<K&&(K=a)):(t<K&&(K=t),t>nn&&(nn=t))),f?n<wn?_(F,n)>_(F,D)&&(D=n):_(n,D)>_(F,D)&&(F=n):D>=F?(n<F&&(F=n),n>D&&(D=n)):n>wn?_(F,n)>_(F,D)&&(D=n):_(n,D)>_(F,D)&&(F=n)}else vn.push(dn=[F=n,D=n]);t<K&&(K=t),t>nn&&(nn=t),An=r,wn=n}function ye(){gn.point=tr}function we(){dn[0]=F,dn[1]=D,gn.point=Dt,An=null}function er(n,t){if(An){var r=n-wn;Fn.add(I(r)>180?r+(r>0?360:-360):r)}else _e=n,nr=t;an.point(n,t),tr(n,t)}function br(){an.lineStart()}function _r(){er(_e,nr),an.lineEnd(),I(Fn)>A&&(F=-(D=180)),dn[0]=F,dn[1]=D,An=null}function _(n,t){return(t-=n)<0?t+360:t}function ni(n,t){return n[0]-t[0]}function Ee(n,t){return n[0]<=n[1]?n[0]<=t&&t<=n[1]:t<n[0]||n[1]<t}function rr(n){var t,r,e,i,o,u,c;if(nn=D=-(F=K=1/0),vn=[],fn(n,gn),r=vn.length){for(vn.sort(ni),t=1,e=vn[0],o=[e];t<r;++t)i=vn[t],Ee(e,i[0])||Ee(e,i[1])?(_(e[0],i[1])>_(e[0],e[1])&&(e[1]=i[1]),_(i[0],e[1])>_(e[0],e[1])&&(e[0]=i[0])):o.push(e=i);for(u=-1/0,r=o.length-1,t=0,e=o[r];t<=r;e=i,++t)i=o[t],(c=_(e[1],i[0]))>u&&(u=c,F=i[0],D=e[1])}return vn=dn=null,F===1/0||K===1/0?[[NaN,NaN],[NaN,NaN]]:[[F,K],[D,nn]]}var zn,st,ht,gt,pt,dt,vt,mt,Xt,Yt,jt,ir,or,U,V,W,un={sphere:O,point:ie,lineStart:Me,lineEnd:Se,polygonStart:function(){un.lineStart=ri,un.lineEnd=ii},polygonEnd:function(){un.lineStart=Me,un.lineEnd=Se}};function ie(n,t){n*=N,t*=N;var r=S(t);Wn(r*S(n),r*w(n),w(t))}function Wn(n,t,r){++zn,ht+=(n-ht)/zn,gt+=(t-gt)/zn,pt+=(r-pt)/zn}function Me(){un.point=ti}function ti(n,t){n*=N,t*=N;var r=S(t);U=r*S(n),V=r*w(n),W=w(t),un.point=ei,Wn(U,V,W)}function ei(n,t){n*=N,t*=N;var r=S(t),e=r*S(n),i=r*w(n),o=w(t),u=on(b((u=V*o-W*i)*u+(u=W*e-U*o)*u+(u=U*i-V*e)*u),U*e+V*i+W*o);st+=u,dt+=u*(U+(U=e)),vt+=u*(V+(V=i)),mt+=u*(W+(W=o)),Wn(U,V,W)}function Se(){un.point=ie}function ri(){un.point=oi}function ii(){ur(ir,or),un.point=ie}function oi(n,t){ir=n,or=t,n*=N,t*=N,un.point=ur;var r=S(t);U=r*S(n),V=r*w(n),W=w(t),Wn(U,V,W)}function ur(n,t){n*=N,t*=N;var r=S(t),e=r*S(n),i=r*w(n),o=w(t),u=V*o-W*i,c=W*e-U*o,h=U*i-V*e,a=kt(u,c,h),f=tn(a),l=a&&-f/a;Xt.add(l*u),Yt.add(l*c),jt.add(l*h),st+=f,dt+=f*(U+(U=e)),vt+=f*(V+(V=i)),mt+=f*(W+(W=o)),Wn(U,V,W)}function fr(n){zn=st=ht=gt=pt=dt=vt=mt=0,Xt=new Y,Yt=new Y,jt=new Y,fn(n,un);var t=+Xt,r=+Yt,e=+jt,i=kt(t,r,e);return i<jn&&(t=dt,r=vt,e=mt,st<A&&(t=ht,r=gt,e=pt),i=kt(t,r,e),i<jn)?[NaN,NaN]:[on(r,t)*B,tn(e/i)*B]}function Bt(n,t){function r(e,i){return e=n(e,i),t(e[0],e[1])}return n.invert&&t.invert&&(r.invert=function(e,i){return e=t.invert(e,i),e&&n.invert(e[0],e[1])}),r}function Zt(n,t){return I(n)>C&&(n-=Math.round(n/Q)*Q),[n,t]}Zt.invert=Zt;function ui(n,t,r){return(n%=Q)?t||r?Bt(Pe(n),Re(t,r)):Pe(n):t||r?Re(t,r):Zt}function xe(n){return function(t,r){return t+=n,I(t)>C&&(t-=Math.round(t/Q)*Q),[t,r]}}function Pe(n){var t=xe(n);return t.invert=xe(-n),t}function Re(n,t){var r=S(n),e=w(n),i=S(t),o=w(t);function u(c,h){var a=S(h),f=S(c)*a,l=w(c)*a,s=w(h),g=s*r+f*e;return[on(l*i-g*o,f*r-s*e),tn(g*i+l*o)]}return u.invert=function(c,h){var a=S(h),f=S(c)*a,l=w(c)*a,s=w(h),g=s*i-l*o;return[on(l*i+s*o,f*r+g*e),tn(g*r-f*e)]},u}function fi(n,t,r,e,i,o){if(r){var u=S(t),c=w(t),h=e*r;i==null?(i=t+e*Q,o=t-h/2):(i=Ae(u,i),o=Ae(u,o),(e>0?i<o:i>o)&&(i+=e*Q));for(var a,f=i;e>0?f>o:f<o;f-=h)a=lt([u,-c*S(f),-c*w(f)]),n.point(a[0],a[1])}}function Ae(n,t){t=En(t),t[0]-=n,at(t);var r=He(-t[1]);return((-t[2]<0?-r:r)+Q-A)%Q}function cr(){var n=[],t;return{point:function(r,e,i){t.push([r,e,i])},lineStart:function(){n.push(t=[])},lineEnd:O,rejoin:function(){n.length>1&&n.push(n.pop().concat(n.shift()))},result:function(){var r=n;return n=[],t=null,r}}}function et(n,t){return I(n[0]-t[0])<A&&I(n[1]-t[1])<A}function nt(n,t,r,e){this.x=n,this.z=t,this.o=r,this.e=e,this.v=!1,this.n=this.p=null}function lr(n,t,r,e,i){var o=[],u=[],c,h;if(n.forEach(function(p){if(!((x=p.length-1)<=0)){var x,m=p[0],y=p[x],M;if(et(m,y)){if(!m[2]&&!y[2]){for(i.lineStart(),c=0;c<x;++c)i.point((m=p[c])[0],m[1]);i.lineEnd();return}y[0]+=2*A}o.push(M=new nt(m,p,null,!0)),u.push(M.o=new nt(m,null,M,!1)),o.push(M=new nt(y,p,null,!1)),u.push(M.o=new nt(y,null,M,!0))}}),!!o.length){for(u.sort(t),$e(o),$e(u),c=0,h=u.length;c<h;++c)u[c].e=r=!r;for(var a=o[0],f,l;;){for(var s=a,g=!0;s.v;)if((s=s.n)===a)return;f=s.z,i.lineStart();do{if(s.v=s.o.v=!0,s.e){if(g)for(c=0,h=f.length;c<h;++c)i.point((l=f[c])[0],l[1]);else e(s.x,s.n.x,1,i);s=s.n}else{if(g)for(f=s.p.z,c=f.length-1;c>=0;--c)i.point((l=f[c])[0],l[1]);else e(s.x,s.p.x,-1,i);s=s.p}s=s.o,f=s.z,g=!g}while(!s.v);i.lineEnd()}}}function $e(n){if(t=n.length){for(var t,r=0,e=n[0],i;++r<t;)e.n=i=n[r],i.p=e,e=i;e.n=i=n[0],i.p=e}}function zt(n){return I(n[0])<=C?n[0]:Hr(n[0])*((I(n[0])+C)%Q-C)}function ar(n,t){var r=zt(t),e=t[1],i=w(e),o=[w(r),-S(r),0],u=0,c=0,h=new Y;i===1?e=Z+A:i===-1&&(e=-Z-A);for(var a=0,f=n.length;a<f;++a)if(s=(l=n[a]).length)for(var l,s,g=l[s-1],p=zt(g),x=g[1]/2+ot,m=w(x),y=S(x),M=0;M<s;++M,p=E,m=$,y=k,g=v){var v=l[M],E=zt(v),P=v[1]/2+ot,$=w(P),k=S(P),z=E-p,L=z>=0?1:-1,G=L*z,R=G>C,H=m*$;if(h.add(on(H*L*w(G),y*k+H*S(G))),u+=R?z+L*Q:z,R^p>=r^E>=r){var X=$n(En(g),En(v));at(X);var T=$n(o,X);at(T);var d=(R^z>=0?-1:1)*tn(T[2]);(e>d||e===d&&(X[0]||X[1]))&&(c+=R^z>=0?1:-1)}}return(u<-A||u<A&&h<-jn)^c&1}function sr(n,t,r,e){return function(i){var o=t(i),u=cr(),c=t(u),h=!1,a,f,l,s={point:g,lineStart:x,lineEnd:m,polygonStart:function(){s.point=y,s.lineStart=M,s.lineEnd=v,f=[],a=[]},polygonEnd:function(){s.point=g,s.lineStart=x,s.lineEnd=m,f=qt(f);var E=ar(a,e);f.length?(h||(i.polygonStart(),h=!0),lr(f,li,E,r,i)):E&&(h||(i.polygonStart(),h=!0),i.lineStart(),r(null,null,1,i),i.lineEnd()),h&&(i.polygonEnd(),h=!1),f=a=null},sphere:function(){i.polygonStart(),i.lineStart(),r(null,null,1,i),i.lineEnd(),i.polygonEnd()}};function g(E,P){n(E,P)&&i.point(E,P)}function p(E,P){o.point(E,P)}function x(){s.point=p,o.lineStart()}function m(){s.point=g,o.lineEnd()}function y(E,P){l.push([E,P]),c.point(E,P)}function M(){c.lineStart(),l=[]}function v(){y(l[0][0],l[0][1]),c.lineEnd();var E=c.clean(),P=u.result(),$,k=P.length,z,L,G;if(l.pop(),a.push(l),l=null,!!k){if(E&1){if(L=P[0],(z=L.length-1)>0){for(h||(i.polygonStart(),h=!0),i.lineStart(),$=0;$<z;++$)i.point((G=L[$])[0],G[1]);i.lineEnd()}return}k>1&&E&2&&P.push(P.pop().concat(P.shift())),f.push(P.filter(ci))}}return s}}function ci(n){return n.length>1}function li(n,t){return((n=n.x)[0]<0?n[1]-Z-A:Z-n[1])-((t=t.x)[0]<0?t[1]-Z-A:Z-t[1])}var Ne=sr(function(){return!0},ai,hi,[-C,-Z]);function ai(n){var t=NaN,r=NaN,e=NaN,i;return{lineStart:function(){n.lineStart(),i=1},point:function(o,u){var c=o>0?C:-C,h=I(o-t);I(h-C)<A?(n.point(t,r=(r+u)/2>0?Z:-Z),n.point(e,r),n.lineEnd(),n.lineStart(),n.point(c,r),n.point(o,r),i=0):e!==c&&h>=C&&(I(t-e)<A&&(t-=e*A),I(o-c)<A&&(o-=c*A),r=si(t,r,o,u),n.point(e,r),n.lineEnd(),n.lineStart(),n.point(c,r),i=0),n.point(t=o,r=u),e=c},lineEnd:function(){n.lineEnd(),t=r=NaN},clean:function(){return 2-i}}}function si(n,t,r,e){var i,o,u=w(n-r);return I(u)>A?Vn((w(t)*(o=S(e))*w(r)-w(e)*(i=S(t))*w(n))/(i*o*u)):(t+e)/2}function hi(n,t,r,e){var i;if(n==null)i=r*Z,e.point(-C,i),e.point(0,i),e.point(C,i),e.point(C,0),e.point(C,-i),e.point(0,-i),e.point(-C,-i),e.point(-C,0),e.point(-C,i);else if(I(n[0]-t[0])>A){var o=n[0]<t[0]?C:-C;i=r*o/2,e.point(-o,i),e.point(0,i),e.point(o,i)}else e.point(t[0],t[1])}function gi(n){var t=S(n),r=2*N,e=t>0,i=I(t)>A;function o(f,l,s,g){fi(g,n,r,s,f,l)}function u(f,l){return S(f)*S(l)>t}function c(f){var l,s,g,p,x;return{lineStart:function(){p=g=!1,x=1},point:function(m,y){var M=[m,y],v,E=u(m,y),P=e?E?0:a(m,y):E?a(m+(m<0?C:-C),y):0;if(!l&&(p=g=E)&&f.lineStart(),E!==g&&(v=h(l,M),(!v||et(l,v)||et(M,v))&&(M[2]=1)),E!==g)x=0,E?(f.lineStart(),v=h(M,l),f.point(v[0],v[1])):(v=h(l,M),f.point(v[0],v[1],2),f.lineEnd()),l=v;else if(i&&l&&e^E){var $;!(P&s)&&($=h(M,l,!0))&&(x=0,e?(f.lineStart(),f.point($[0][0],$[0][1]),f.point($[1][0],$[1][1]),f.lineEnd()):(f.point($[1][0],$[1][1]),f.lineEnd(),f.lineStart(),f.point($[0][0],$[0][1],3)))}E&&(!l||!et(l,M))&&f.point(M[0],M[1]),l=M,g=E,s=P},lineEnd:function(){g&&f.lineEnd(),l=null},clean:function(){return x|(p&&g)<<1}}}function h(f,l,s){var g=En(f),p=En(l),x=[1,0,0],m=$n(g,p),y=bn(m,m),M=m[0],v=y-M*M;if(!v)return!s&&f;var E=t*y/v,P=-t*M/v,$=$n(x,m),k=_n(x,E),z=_n(m,P);Ct(k,z);var L=$,G=bn(k,L),R=bn(L,L),H=G*G-R*(bn(k,k)-1);if(!(H<0)){var X=b(H),T=_n(L,(-G-X)/R);if(Ct(T,k),T=lt(T),!s)return T;var d=f[0],q=l[0],j=f[1],J=l[1],en;q<d&&(en=d,d=q,q=en);var Cn=q-d,sn=I(Cn-C)<A,mn=sn||Cn<A;if(!sn&&J<j&&(en=j,j=J,J=en),mn?sn?j+J>0^T[1]<(I(T[0]-d)<A?j:J):j<=T[1]&&T[1]<=J:Cn>C^(d<=T[0]&&T[0]<=q)){var hn=_n(L,(-G+X)/R);return Ct(hn,k),[T,lt(hn)]}}}function a(f,l){var s=e?n:C-n,g=0;return f<-s?g|=1:f>s&&(g|=2),l<-s?g|=4:l>s&&(g|=8),g}return sr(u,c,o,e?[0,-n]:[-C,n-C])}function pi(n,t,r,e,i,o){var u=n[0],c=n[1],h=t[0],a=t[1],f=0,l=1,s=h-u,g=a-c,p;if(p=r-u,!(!s&&p>0)){if(p/=s,s<0){if(p<f)return;p<l&&(l=p)}else if(s>0){if(p>l)return;p>f&&(f=p)}if(p=i-u,!(!s&&p<0)){if(p/=s,s<0){if(p>l)return;p>f&&(f=p)}else if(s>0){if(p<f)return;p<l&&(l=p)}if(p=e-c,!(!g&&p>0)){if(p/=g,g<0){if(p<f)return;p<l&&(l=p)}else if(g>0){if(p>l)return;p>f&&(f=p)}if(p=o-c,!(!g&&p<0)){if(p/=g,g<0){if(p>l)return;p>f&&(f=p)}else if(g>0){if(p<f)return;p<l&&(l=p)}return f>0&&(n[0]=u+f*s,n[1]=c+f*g),l<1&&(t[0]=u+l*s,t[1]=c+l*g),!0}}}}}var Ln=1e9,tt=-Ln;function di(n,t,r,e){function i(a,f){return n<=a&&a<=r&&t<=f&&f<=e}function o(a,f,l,s){var g=0,p=0;if(a==null||(g=u(a,l))!==(p=u(f,l))||h(a,f)<0^l>0)do s.point(g===0||g===3?n:r,g>1?e:t);while((g=(g+l+4)%4)!==p);else s.point(f[0],f[1])}function u(a,f){return I(a[0]-n)<A?f>0?0:3:I(a[0]-r)<A?f>0?2:1:I(a[1]-t)<A?f>0?1:0:f>0?3:2}function c(a,f){return h(a.x,f.x)}function h(a,f){var l=u(a,1),s=u(f,1);return l!==s?l-s:l===0?f[1]-a[1]:l===1?a[0]-f[0]:l===2?a[1]-f[1]:f[0]-a[0]}return function(a){var f=a,l=cr(),s,g,p,x,m,y,M,v,E,P,$,k={point:z,lineStart:H,lineEnd:X,polygonStart:G,polygonEnd:R};function z(d,q){i(d,q)&&f.point(d,q)}function L(){for(var d=0,q=0,j=g.length;q<j;++q)for(var J=g[q],en=1,Cn=J.length,sn=J[0],mn,hn,Jn=sn[0],Sn=sn[1];en<Cn;++en)mn=Jn,hn=Sn,sn=J[en],Jn=sn[0],Sn=sn[1],hn<=e?Sn>e&&(Jn-mn)*(e-hn)>(Sn-hn)*(n-mn)&&++d:Sn<=e&&(Jn-mn)*(e-hn)<(Sn-hn)*(n-mn)&&--d;return d}function G(){f=l,s=[],g=[],$=!0}function R(){var d=L(),q=$&&d,j=(s=qt(s)).length;(q||j)&&(a.polygonStart(),q&&(a.lineStart(),o(null,null,1,a),a.lineEnd()),j&&lr(s,c,d,o,a),a.polygonEnd()),f=a,s=g=p=null}function H(){k.point=T,g&&g.push(p=[]),P=!0,E=!1,M=v=NaN}function X(){s&&(T(x,m),y&&E&&l.rejoin(),s.push(l.result())),k.point=z,E&&f.lineEnd()}function T(d,q){var j=i(d,q);if(g&&p.push([d,q]),P)x=d,m=q,y=j,P=!1,j&&(f.lineStart(),f.point(d,q));else if(j&&E)f.point(d,q);else{var J=[M=Math.max(tt,Math.min(Ln,M)),v=Math.max(tt,Math.min(Ln,v))],en=[d=Math.max(tt,Math.min(Ln,d)),q=Math.max(tt,Math.min(Ln,q))];pi(J,en,n,t,r,e)?(E||(f.lineStart(),f.point(J[0],J[1])),f.point(en[0],en[1]),j||f.lineEnd(),$=!1):j&&(f.lineStart(),f.point(d,q),$=!1)}M=d,v=q,E=j}return k}}var Ut,Vt,rt,it,Nn={sphere:O,point:O,lineStart:vi,lineEnd:O,polygonStart:O,polygonEnd:O};function vi(){Nn.point=yi,Nn.lineEnd=mi}function mi(){Nn.point=Nn.lineEnd=O}function yi(n,t){n*=N,t*=N,Vt=n,rt=w(t),it=S(t),Nn.point=wi}function wi(n,t){n*=N,t*=N;var r=w(t),e=S(t),i=I(n-Vt),o=S(i),u=w(i),c=e*u,h=it*r-rt*e*o,a=rt*r+it*e*o;Ut.add(on(b(c*c+h*h),a)),Vt=n,rt=r,it=e}function Ei(n){return Ut=new Y,fn(n,Nn),+Ut}var Wt=[null,null],Mi={type:"LineString",coordinates:Wt};function Bn(n,t){return Wt[0]=n,Wt[1]=t,Ei(Mi)}var qe={Feature:function(n,t){return yt(n.geometry,t)},FeatureCollection:function(n,t){for(var r=n.features,e=-1,i=r.length;++e<i;)if(yt(r[e].geometry,t))return!0;return!1}},Ce={Sphere:function(){return!0},Point:function(n,t){return ze(n.coordinates,t)},MultiPoint:function(n,t){for(var r=n.coordinates,e=-1,i=r.length;++e<i;)if(ze(r[e],t))return!0;return!1},LineString:function(n,t){return Le(n.coordinates,t)},MultiLineString:function(n,t){for(var r=n.coordinates,e=-1,i=r.length;++e<i;)if(Le(r[e],t))return!0;return!1},Polygon:function(n,t){return Ie(n.coordinates,t)},MultiPolygon:function(n,t){for(var r=n.coordinates,e=-1,i=r.length;++e<i;)if(Ie(r[e],t))return!0;return!1},GeometryCollection:function(n,t){for(var r=n.geometries,e=-1,i=r.length;++e<i;)if(yt(r[e],t))return!0;return!1}};function yt(n,t){return n&&Ce.hasOwnProperty(n.type)?Ce[n.type](n,t):!1}function ze(n,t){return Bn(n,t)===0}function Le(n,t){for(var r,e,i,o=0,u=n.length;o<u;o++){if(e=Bn(n[o],t),e===0||o>0&&(i=Bn(n[o],n[o-1]),i>0&&r<=i&&e<=i&&(r+e-i)*(1-Math.pow((r-e)/i,2))<jn*i))return!0;r=e}return!1}function Ie(n,t){return!!ar(n.map(Si),hr(t))}function Si(n){return n=n.map(hr),n.pop(),n}function hr(n){return[n[0]*N,n[1]*N]}function gr(n,t){return(n&&qe.hasOwnProperty(n.type)?qe[n.type]:yt)(n,t)}function ke(n,t,r){var e=yn(n,t-A,r).concat(t);return function(i){return e.map(function(o){return[i,o]})}}function Te(n,t,r){var e=yn(n,t-A,r).concat(t);return function(i){return e.map(function(o){return[o,i]})}}function xi(){var n,t,r,e,i,o,u,c,h=10,a=h,f=90,l=360,s,g,p,x,m=2.5;function y(){return{type:"MultiLineString",coordinates:M()}}function M(){return yn(Qn(e/f)*f,r,f).map(p).concat(yn(Qn(c/l)*l,u,l).map(x)).concat(yn(Qn(t/h)*h,n,h).filter(function(v){return I(v%f)>A}).map(s)).concat(yn(Qn(o/a)*a,i,a).filter(function(v){return I(v%l)>A}).map(g))}return y.lines=function(){return M().map(function(v){return{type:"LineString",coordinates:v}})},y.outline=function(){return{type:"Polygon",coordinates:[p(e).concat(x(u).slice(1),p(r).reverse().slice(1),x(c).reverse().slice(1))]}},y.extent=function(v){return arguments.length?y.extentMajor(v).extentMinor(v):y.extentMinor()},y.extentMajor=function(v){return arguments.length?(e=+v[0][0],r=+v[1][0],c=+v[0][1],u=+v[1][1],e>r&&(v=e,e=r,r=v),c>u&&(v=c,c=u,u=v),y.precision(m)):[[e,c],[r,u]]},y.extentMinor=function(v){return arguments.length?(t=+v[0][0],n=+v[1][0],o=+v[0][1],i=+v[1][1],t>n&&(v=t,t=n,n=v),o>i&&(v=o,o=i,i=v),y.precision(m)):[[t,o],[n,i]]},y.step=function(v){return arguments.length?y.stepMajor(v).stepMinor(v):y.stepMinor()},y.stepMajor=function(v){return arguments.length?(f=+v[0],l=+v[1],y):[f,l]},y.stepMinor=function(v){return arguments.length?(h=+v[0],a=+v[1],y):[h,a]},y.precision=function(v){return arguments.length?(m=+v,s=ke(o,i,90),g=Te(t,n,m),p=ke(c,u,90),x=Te(e,r,m),y):m},y.extentMajor([[-180,-90+A],[180,90-A]]).extentMinor([[-180,-80-A],[180,80+A]])}function pr(){return xi()()}function dr(n,t){var r=n[0]*N,e=n[1]*N,i=t[0]*N,o=t[1]*N,u=S(e),c=w(e),h=S(o),a=w(o),f=u*S(r),l=u*w(r),s=h*S(i),g=h*w(i),p=2*tn(b(pe(o-e)+u*h*pe(i-r))),x=w(p),m=p?function(y){var M=w(y*=p)/x,v=w(p-y)/x,E=v*f+M*s,P=v*l+M*g,$=v*c+M*a;return[on(P,E)*B,on($,b(E*E+P*P))*B]}:function(){return[r*B,e*B]};return m.distance=p,m}var Ht=n=>n,Lt=new Y,Jt=new Y,vr,mr,Kt,Qt,pn={point:O,lineStart:O,lineEnd:O,polygonStart:function(){pn.lineStart=Pi,pn.lineEnd=Ai},polygonEnd:function(){pn.lineStart=pn.lineEnd=pn.point=O,Lt.add(I(Jt)),Jt=new Y},result:function(){var n=Lt/2;return Lt=new Y,n}};function Pi(){pn.point=Ri}function Ri(n,t){pn.point=yr,vr=Kt=n,mr=Qt=t}function yr(n,t){Jt.add(Qt*n-Kt*t),Kt=n,Qt=t}function Ai(){yr(vr,mr)}var qn=1/0,wt=qn,Zn=-qn,Et=Zn,Mt={point:$i,lineStart:O,lineEnd:O,polygonStart:O,polygonEnd:O,result:function(){var n=[[qn,wt],[Zn,Et]];return Zn=Et=-(wt=qn=1/0),n}};function $i(n,t){n<qn&&(qn=n),n>Zn&&(Zn=n),t<wt&&(wt=t),t>Et&&(Et=t)}var bt=0,_t=0,In=0,St=0,xt=0,Rn=0,ne=0,te=0,kn=0,wr,Er,cn,ln,rn={point:Mn,lineStart:Ge,lineEnd:Fe,polygonStart:function(){rn.lineStart=Ci,rn.lineEnd=zi},polygonEnd:function(){rn.point=Mn,rn.lineStart=Ge,rn.lineEnd=Fe},result:function(){var n=kn?[ne/kn,te/kn]:Rn?[St/Rn,xt/Rn]:In?[bt/In,_t/In]:[NaN,NaN];return bt=_t=In=St=xt=Rn=ne=te=kn=0,n}};function Mn(n,t){bt+=n,_t+=t,++In}function Ge(){rn.point=Ni}function Ni(n,t){rn.point=qi,Mn(cn=n,ln=t)}function qi(n,t){var r=n-cn,e=t-ln,i=b(r*r+e*e);St+=i*(cn+n)/2,xt+=i*(ln+t)/2,Rn+=i,Mn(cn=n,ln=t)}function Fe(){rn.point=Mn}function Ci(){rn.point=Li}function zi(){Mr(wr,Er)}function Li(n,t){rn.point=Mr,Mn(wr=cn=n,Er=ln=t)}function Mr(n,t){var r=n-cn,e=t-ln,i=b(r*r+e*e);St+=i*(cn+n)/2,xt+=i*(ln+t)/2,Rn+=i,i=ln*n-cn*t,ne+=i*(cn+n),te+=i*(ln+t),kn+=i*3,Mn(cn=n,ln=t)}function Sr(n){this._context=n}Sr.prototype={_radius:4.5,pointRadius:function(n){return this._radius=n,this},polygonStart:function(){this._line=0},polygonEnd:function(){this._line=NaN},lineStart:function(){this._point=0},lineEnd:function(){this._line===0&&this._context.closePath(),this._point=NaN},point:function(n,t){switch(this._point){case 0:{this._context.moveTo(n,t),this._point=1;break}case 1:{this._context.lineTo(n,t);break}default:{this._context.moveTo(n+this._radius,t),this._context.arc(n,t,this._radius,0,Q);break}}},result:O};var ee=new Y,It,xr,Pr,Tn,Gn,Un={point:O,lineStart:function(){Un.point=Ii},lineEnd:function(){It&&Rr(xr,Pr),Un.point=O},polygonStart:function(){It=!0},polygonEnd:function(){It=null},result:function(){var n=+ee;return ee=new Y,n}};function Ii(n,t){Un.point=Rr,xr=Tn=n,Pr=Gn=t}function Rr(n,t){Tn-=n,Gn-=t,ee.add(b(Tn*Tn+Gn*Gn)),Tn=n,Gn=t}var Oe,Pt,De,Xe,Rt=class{constructor(t){this._append=t==null?Ar:ki(t),this._radius=4.5,this._=""}pointRadius(t){return this._radius=+t,this}polygonStart(){this._line=0}polygonEnd(){this._line=NaN}lineStart(){this._point=0}lineEnd(){this._line===0&&(this._+="Z"),this._point=NaN}point(t,r){switch(this._point){case 0:{this._append`M${t},${r}`,this._point=1;break}case 1:{this._append`L${t},${r}`;break}default:{if(this._append`M${t},${r}`,this._radius!==De||this._append!==Pt){let e=this._radius,i=this._;this._="",this._append`m0,${e}a${e},${e} 0 1,1 0,${-2*e}a${e},${e} 0 1,1 0,${2*e}z`,De=e,Pt=this._append,Xe=this._,this._=i}this._+=Xe;break}}}result(){let t=this._;return this._="",t.length?t:null}};function Ar(n){let t=1;this._+=n[0];for(let r=n.length;t<r;++t)this._+=arguments[t]+n[t]}function ki(n){let t=Math.floor(n);if(!(t>=0))throw new RangeError(`invalid digits: ${n}`);if(t>15)return Ar;if(t!==Oe){let r=10**t;Oe=t,Pt=function(i){let o=1;this._+=i[0];for(let u=i.length;o<u;++o)this._+=Math.round(arguments[o]*r)/r+i[o]}}return Pt}function $r(n,t){let r=3,e=4.5,i,o;function u(c){return c&&(typeof e=="function"&&o.pointRadius(+e.apply(this,arguments)),fn(c,i(o))),o.result()}return u.area=function(c){return fn(c,i(pn)),pn.result()},u.measure=function(c){return fn(c,i(Un)),Un.result()},u.bounds=function(c){return fn(c,i(Mt)),Mt.result()},u.centroid=function(c){return fn(c,i(rn)),rn.result()},u.projection=function(c){return arguments.length?(i=c==null?(n=null,Ht):(n=c).stream,u):n},u.context=function(c){return arguments.length?(o=c==null?(t=null,new Rt(r)):new Sr(t=c),typeof e!="function"&&o.pointRadius(e),u):t},u.pointRadius=function(c){return arguments.length?(e=typeof c=="function"?c:(o.pointRadius(+c),+c),u):e},u.digits=function(c){if(!arguments.length)return r;if(c==null)r=null;else{let h=Math.floor(c);if(!(h>=0))throw new RangeError(`invalid digits: ${c}`);r=h}return t===null&&(o=new Rt(r)),u},u.projection(n).digits(r).context(t)}function oe(n){return function(t){var r=new re;for(var e in n)r[e]=n[e];return r.stream=t,r}}function re(){}re.prototype={constructor:re,point:function(n,t){this.stream.point(n,t)},sphere:function(){this.stream.sphere()},lineStart:function(){this.stream.lineStart()},lineEnd:function(){this.stream.lineEnd()},polygonStart:function(){this.stream.polygonStart()},polygonEnd:function(){this.stream.polygonEnd()}};function ue(n,t,r){var e=n.clipExtent&&n.clipExtent();return n.scale(150).translate([0,0]),e!=null&&n.clipExtent(null),fn(r,n.stream(Mt)),t(Mt.result()),e!=null&&n.clipExtent(e),n}function Nr(n,t,r){return ue(n,function(e){var i=t[1][0]-t[0][0],o=t[1][1]-t[0][1],u=Math.min(i/(e[1][0]-e[0][0]),o/(e[1][1]-e[0][1])),c=+t[0][0]+(i-u*(e[1][0]+e[0][0]))/2,h=+t[0][1]+(o-u*(e[1][1]+e[0][1]))/2;n.scale(150*u).translate([c,h])},r)}function Ti(n,t,r){return Nr(n,[[0,0],t],r)}function Gi(n,t,r){return ue(n,function(e){var i=+t,o=i/(e[1][0]-e[0][0]),u=(i-o*(e[1][0]+e[0][0]))/2,c=-o*e[0][1];n.scale(150*o).translate([u,c])},r)}function Fi(n,t,r){return ue(n,function(e){var i=+t,o=i/(e[1][1]-e[0][1]),u=-o*e[0][0],c=(i-o*(e[1][1]+e[0][1]))/2;n.scale(150*o).translate([u,c])},r)}var Ye=16,Oi=S(30*N);function je(n,t){return+t?Xi(n,t):Di(n)}function Di(n){return oe({point:function(t,r){t=n(t,r),this.stream.point(t[0],t[1])}})}function Xi(n,t){function r(e,i,o,u,c,h,a,f,l,s,g,p,x,m){var y=a-e,M=f-i,v=y*y+M*M;if(v>4*t&&x--){var E=u+s,P=c+g,$=h+p,k=b(E*E+P*P+$*$),z=tn($/=k),L=I(I($)-1)<A||I(o-l)<A?(o+l)/2:on(P,E),G=n(L,z),R=G[0],H=G[1],X=R-e,T=H-i,d=M*X-y*T;(d*d/v>t||I((y*X+M*T)/v-.5)>.3||u*s+c*g+h*p<Oi)&&(r(e,i,o,u,c,h,R,H,L,E/=k,P/=k,$,x,m),m.point(R,H),r(R,H,L,E,P,$,a,f,l,s,g,p,x,m))}}return function(e){var i,o,u,c,h,a,f,l,s,g,p,x,m={point:y,lineStart:M,lineEnd:E,polygonStart:function(){e.polygonStart(),m.lineStart=P},polygonEnd:function(){e.polygonEnd(),m.lineStart=M}};function y(z,L){z=n(z,L),e.point(z[0],z[1])}function M(){l=NaN,m.point=v,e.lineStart()}function v(z,L){var G=En([z,L]),R=n(z,L);r(l,s,f,g,p,x,l=R[0],s=R[1],f=z,g=G[0],p=G[1],x=G[2],Ye,e),e.point(l,s)}function E(){m.point=y,e.lineEnd()}function P(){M(),m.point=$,m.lineEnd=k}function $(z,L){v(i=z,L),o=l,u=s,c=g,h=p,a=x,m.point=v}function k(){r(l,s,f,g,p,x,o,u,i,c,h,a,Ye,e),m.lineEnd=E,E()}return m}}var Yi=oe({point:function(n,t){this.stream.point(n*N,t*N)}});function ji(n){return oe({point:function(t,r){var e=n(t,r);return this.stream.point(e[0],e[1])}})}function Bi(n,t,r,e,i){function o(u,c){return u*=e,c*=i,[t+n*u,r-n*c]}return o.invert=function(u,c){return[(u-t)/n*e,(r-c)/n*i]},o}function Be(n,t,r,e,i,o){if(!o)return Bi(n,t,r,e,i);var u=S(o),c=w(o),h=u*n,a=c*n,f=u/n,l=c/n,s=(c*r-u*t)/n,g=(c*t+u*r)/n;function p(x,m){return x*=e,m*=i,[h*x-a*m+t,r-a*x-h*m]}return p.invert=function(x,m){return[e*(f*x-l*m+s),i*(g-l*x-f*m)]},p}function Zi(n){return Ui(function(){return n})()}function Ui(n){var t,r=150,e=480,i=250,o=0,u=0,c=0,h=0,a=0,f,l=0,s=1,g=1,p=null,x=Ne,m=null,y,M,v,E=Ht,P=.5,$,k,z,L,G;function R(d){return z(d[0]*N,d[1]*N)}function H(d){return d=z.invert(d[0],d[1]),d&&[d[0]*B,d[1]*B]}R.stream=function(d){return L&&G===d?L:L=Yi(ji(f)(x($(E(G=d)))))},R.preclip=function(d){return arguments.length?(x=d,p=void 0,T()):x},R.postclip=function(d){return arguments.length?(E=d,m=y=M=v=null,T()):E},R.clipAngle=function(d){return arguments.length?(x=+d?gi(p=d*N):(p=null,Ne),T()):p*B},R.clipExtent=function(d){return arguments.length?(E=d==null?(m=y=M=v=null,Ht):di(m=+d[0][0],y=+d[0][1],M=+d[1][0],v=+d[1][1]),T()):m==null?null:[[m,y],[M,v]]},R.scale=function(d){return arguments.length?(r=+d,X()):r},R.translate=function(d){return arguments.length?(e=+d[0],i=+d[1],X()):[e,i]},R.center=function(d){return arguments.length?(o=d[0]%360*N,u=d[1]%360*N,X()):[o*B,u*B]},R.rotate=function(d){return arguments.length?(c=d[0]%360*N,h=d[1]%360*N,a=d.length>2?d[2]%360*N:0,X()):[c*B,h*B,a*B]},R.angle=function(d){return arguments.length?(l=d%360*N,X()):l*B},R.reflectX=function(d){return arguments.length?(s=d?-1:1,X()):s<0},R.reflectY=function(d){return arguments.length?(g=d?-1:1,X()):g<0},R.precision=function(d){return arguments.length?($=je(k,P=d*d),T()):b(P)},R.fitExtent=function(d,q){return Nr(R,d,q)},R.fitSize=function(d,q){return Ti(R,d,q)},R.fitWidth=function(d,q){return Gi(R,d,q)},R.fitHeight=function(d,q){return Fi(R,d,q)};function X(){var d=Be(r,0,0,s,g,l).apply(null,t(o,u)),q=Be(r,e-d[0],i-d[1],s,g,l);return f=ui(c,h,a),k=Bt(t,q),z=Bt(f,k),$=je(k,P),T()}function T(){return L=G=null,R}return function(){return t=n.apply(this,arguments),R.invert=t.invert&&H,X()}}function qr(n){return function(t,r){var e=S(t),i=S(r),o=n(e*i);return o===1/0?[2,0]:[o*i*w(t),o*w(r)]}}function Hn(n){return function(t,r){var e=b(t*t+r*r),i=n(e),o=w(i),u=S(i);return[on(t*o,e*u),tn(e&&r*o/e)]}}var Vi=qr(function(n){return b(2/(1+n))});Vi.invert=Hn(function(n){return 2*tn(n/2)});var Wi=qr(function(n){return(n=He(n))&&n/w(n)});Wi.invert=Hn(function(n){return n});function Hi(n,t){return[n,Ve(We((Z+t)/2))]}Hi.invert=function(n,t){return[n,2*Vn(Ue(t))-Z]};function Ze(n,t){return[n,t]}Ze.invert=Ze;var On=1.340264,Dn=-.081106,Xn=893e-6,Yn=.003796,At=b(3)/2,Ji=12;function Ki(n,t){var r=tn(At*w(t)),e=r*r,i=e*e*e;return[n*S(r)/(At*(On+3*Dn*e+i*(7*Xn+9*Yn*e))),r*(On+Dn*e+i*(Xn+Yn*e))]}Ki.invert=function(n,t){for(var r=t,e=r*r,i=e*e*e,o=0,u,c,h;o<Ji&&(c=r*(On+Dn*e+i*(Xn+Yn*e))-t,h=On+3*Dn*e+i*(7*Xn+9*Yn*e),r-=u=c/h,e=r*r,i=e*e*e,!(I(u)<jn));++o);return[At*n*(On+3*Dn*e+i*(7*Xn+9*Yn*e))/S(r),tn(w(r)/At)]};function Qi(n,t){var r=S(t),e=S(n)*r;return[r*w(n)/e,w(t)/e]}Qi.invert=Hn(Vn);function bi(n,t){var r=t*t,e=r*r;return[n*(.8707-.131979*r+e*(-.013791+e*(.003971*r-.001529*e))),t*(1.007226+r*(.015085+e*(-.044475+.028874*r-.005916*e)))]}bi.invert=function(n,t){var r=t,e=25,i;do{var o=r*r,u=o*o;r-=i=(r*(1.007226+o*(.015085+u*(-.044475+.028874*o-.005916*u)))-t)/(1.007226+o*(.015085*3+u*(-.044475*7+.028874*9*o-.005916*11*u)))}while(I(i)>A&&--e>0);return[n/(.8707+(o=r*r)*(-.131979+o*(-.013791+o*o*o*(.003971-.001529*o)))),r]};function Cr(n,t){return[S(t)*w(n),w(t)]}Cr.invert=Hn(tn);function zr(){return Zi(Cr).scale(249.5).clipAngle(90+A)}function _i(n,t){var r=S(t),e=1+S(n)*r;return[r*w(n)/e,w(t)/e]}_i.invert=Hn(function(n){return 2*Vn(n)});function no(n,t){return[Ve(We((Z+t)/2)),-n]}no.invert=function(n,t){return[-t,2*Vn(Ue(n))-Z]};function fe(n){return n}function $t(n){if(n==null)return fe;var t,r,e=n.scale[0],i=n.scale[1],o=n.translate[0],u=n.translate[1];return function(c,h){h||(t=r=0);var a=2,f=c.length,l=new Array(f);for(l[0]=(t+=c[0])*e+o,l[1]=(r+=c[1])*i+u;a<f;)l[a]=c[a],++a;return l}}function Lr(n,t){for(var r,e=n.length,i=e-t;i<--e;)r=n[i],n[i++]=n[e],n[e]=r}function ce(n,t){return typeof t=="string"&&(t=n.objects[t]),t.type==="GeometryCollection"?{type:"FeatureCollection",features:t.geometries.map(function(r){return Ir(n,r)})}:Ir(n,t)}function Ir(n,t){var r=t.id,e=t.bbox,i=t.properties==null?{}:t.properties,o=le(n,t);return r==null&&e==null?{type:"Feature",properties:i,geometry:o}:e==null?{type:"Feature",id:r,properties:i,geometry:o}:{type:"Feature",id:r,bbox:e,properties:i,geometry:o}}function le(n,t){var r=$t(n.transform),e=n.arcs;function i(f,l){l.length&&l.pop();for(var s=e[f<0?~f:f],g=0,p=s.length;g<p;++g)l.push(r(s[g],g));f<0&&Lr(l,p)}function o(f){return r(f)}function u(f){for(var l=[],s=0,g=f.length;s<g;++s)i(f[s],l);return l.length<2&&l.push(l[0]),l}function c(f){for(var l=u(f);l.length<4;)l.push(l[0]);return l}function h(f){return f.map(c)}function a(f){var l=f.type,s;switch(l){case"GeometryCollection":return{type:l,geometries:f.geometries.map(a)};case"Point":s=o(f.coordinates);break;case"MultiPoint":s=f.coordinates.map(o);break;case"LineString":s=u(f.arcs);break;case"MultiLineString":s=f.arcs.map(u);break;case"Polygon":s=h(f.arcs);break;case"MultiPolygon":s=f.arcs.map(h);break;default:return null}return{type:l,coordinates:s}}return a(t)}return Dr(io);})();
 </script>
@@ -1272,8 +1365,8 @@ setInterval(() => {   // watch and listen time, in 15-second steps while somethi
   const add = (k) => { act.secs[k] = (act.secs[k] || 0) + 15; const d = act.days[dayKey()] = act.days[dayKey()] || {}; d.secs = (d.secs || 0) + 15; };
   const streams = screens.filter(k => !k.startsWith("m:") && ent(k)).length && (tab === "watch" || document.body.classList.contains("pip"));
   if (streams) add("stream");
-  const it = md.item, el = it && (it.type === "radio" ? $("mdAudio") : $("mdVideo"));
-  if (it && el && !el.paused) add(it.type === "radio" ? "radio" : /^tor:/.test(it.id || "") ? "torrent" : /^net:/.test(it.id || "") ? "video" : "tv");
+  const it = md.item, el = it && (it.type === "radio" || it.type === "pod" ? $("mdAudio") : $("mdVideo"));
+  if (it && el && !el.paused) add(it.type === "pod" ? "listen" : it.type === "radio" ? "radio" : /^tor:/.test(it.id || "") ? "torrent" : /^net:/.test(it.id || "") ? "video" : "tv");
   if (streams || (it && el && !el.paused)) { actSave(); if (tab === "stats") renderMyStats(); }
 }, 15000);
 const fmtDur = (s) => { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? `${h}h ${m}m` : `${m}m`; };
@@ -1287,7 +1380,7 @@ function renderMyStats() {
     ["PAGES READ", fmt.format(n("page")), `${fmt.format(sites)} site${sites === 1 ? "" : "s"} · today ${fmt.format(today.page || 0)}`],
     ["WATCHED", fmt.format(watchedN), `${fmt.format(n("stream"))} streams · ${fmt.format(n("video") + n("torrent"))} videos · ${fmt.format(n("tv"))} TV`],
     ["WATCH TIME", fmtDur(watchSecs), `today ${fmtDur(today.secs || 0)} (with radio)`],
-    ["RADIO", fmtDur(act.secs.radio), `${fmt.format(new Set(ev.filter(e => e.k === "radio").map(e => e.n)).size)} stations`],
+    ["LISTENING", fmtDur((act.secs.radio || 0) + (act.secs.listen || 0)), `${fmt.format(new Set(ev.filter(e => e.k === "radio").map(e => e.n)).size)} stations · ${fmt.format(new Set(ev.filter(e => e.k === "listen").map(e => e.n)).size)} episodes and chapters`],
     ["SEARCHES", fmt.format(n("search")), `${fmt.format(days)} day${days === 1 ? "" : "s"} counted`],
   ];
   $("myKpis").innerHTML = tiles.map(([l, v, sub]) => `<div class="lcd"><div class="l">${esc(l)}</div><div class="v">${esc(v)}</div><div class="s">${esc(sub)}</div></div>`).join("");
@@ -1323,7 +1416,7 @@ let pipClosed = false, pipSize = 400, pipPos = null, pipDragged = false;
 const TABS = ["browse", "chat", "streams", "map", "stats", "locations", "watch", "hive", "worlds", "random"];
 let tab = "browse";
 function showTab(t) {
-  if (!TABS.includes(t)) return; tab = t; document.body.classList.toggle("tab-browse", t === "browse"); document.body.classList.toggle("tab-stats", t === "stats");
+  if (!TABS.includes(t)) return; tab = t; document.body.dataset.tab = t; document.body.classList.toggle("tab-browse", t === "browse"); document.body.classList.toggle("tab-stats", t === "stats");
   document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
   const pip = t !== "watch" && pipWanted();
   document.querySelectorAll(".pane-tab").forEach(p => p.hidden = p.id !== "pane-" + t && !(pip && p.id === "pane-watch"));
@@ -1339,6 +1432,7 @@ function showTab(t) {
   if (t === "worlds") { renderWorlds(); }
   if (t === "random" && data) { if (rnd.i < 0) rndNext(); else if (!$("rScreen").innerHTML) rndShow(); }
   if (t !== "random" && $("rScreen") && $("rScreen").innerHTML) $("rScreen").innerHTML = "";   // stop its sound when you leave
+  renderHub();
 }
 document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
 function closeMenus() { document.querySelectorAll(".menu").forEach(m => m.hidden = true); document.querySelectorAll(".menubar > button").forEach(b => b.classList.remove("open")); }
@@ -1350,7 +1444,11 @@ document.addEventListener("click", (e) => {
   const it = e.target.closest("[data-cmd]");
   if (it) { closeMenus(); const c = it.dataset.cmd;
     if (c.startsWith("tab:")) showTab(c.slice(4));
-    else if (c.startsWith("go:")) browseTo(c.slice(3));
+    else if (c.startsWith("go:")) goSection(c);
+    else if (c.startsWith("hub:")) goHub(c.slice(4));
+    else if (c === "palette") openPalette();
+    else if (c.startsWith("x:")) palGo({ go: c });
+    else if (c === "shortcuts") showKeys();
     else if (c.startsWith("/")) { showTab("chat"); runCmd(c); }
     else if (c === "refresh" && !STATIC) load(true);
     else if (c === "filters") setFilters($("filterbar").hidden);
@@ -1364,7 +1462,7 @@ document.addEventListener("click", (e) => {
     else if (c === "toptoggle") setTop(!document.body.classList.contains("notop"));
     else if (c === "spacebg") { const v = localStorage.getItem("kha.spacebg") === "off"; window.khaSpace(v); splashLabel(); }
     else if (c === "splash") { const off = localStorage.getItem("kha.splash") !== "off"; window.khaSplashOff(off); splashLabel(); say("n", `* Intro animation ${off ? "switched off" : "switched on: you'll see it next time the portal starts"}.`); }
-    else if (c === "about") { showTab("chat"); say("n", `*** KHA INFOTEC PORTAL ${APP.info ? "v" + esc(APP.info.version) + " " : ""}— live Kick streams by location. Data from Kick's official API; locations are estimates. Not affiliated with Kick.`); }
+    else if (c === "about") { showTab("chat"); say("n", `*** KHA INFOTECH PORTAL ${APP.info ? "v" + esc(APP.info.version) + " " : ""}— live Kick streams by location. Data from Kick's official API; locations are estimates. Not affiliated with Kick.`); }
     return; }
   if (!e.target.closest(".menu")) closeMenus();
   if (e.target.closest('[data-act="close"]')) closeDlg();
@@ -1417,7 +1515,7 @@ async function load(force) {
   } catch (e) {
     $("led").className = "led err"; $("trayText").textContent = "Offline";
     const down = /Failed to fetch|NetworkError|Load failed/i.test(e.message);
-    $("banner").innerHTML = `<div class="banner err"><b>Couldn't load streams.</b> ${down ? "The KHA INFOTEC PORTAL server on your computer isn't answering. Make sure the black KHA INFOTEC PORTAL window (start-kha-portal.bat) is open and has no error in it, then press Refresh." : esc(e.message)} <a href="#" data-diag>Run a connection check</a></div>`;
+    $("banner").innerHTML = `<div class="banner err"><b>Couldn't load streams.</b> ${down ? "The KHA INFOTECH PORTAL server on your computer isn't answering. Make sure the black KHA INFOTECH PORTAL window (start-kha-portal.bat) is open and has no error in it, then press Refresh." : esc(e.message)} <a href="#" data-diag>Run a connection check</a></div>`;
   }
 }
 
@@ -1852,10 +1950,10 @@ async function runDiag() {
   if (STATIC) { say("n", "* This is the hosted demo, which never connects to Kick. Download the zip and run start-kha-portal.bat on your computer for live streams."); return; }
   say("n", "* Running a connection check…");
   let d; try { d = await (await fetch("/api/diag")).json(); }
-  catch { say("e", "* The KHA INFOTEC PORTAL server isn't answering. Open the black KHA INFOTEC PORTAL window (start-kha-portal.bat). If it closed straight away, run it again and read the error it shows."); return; }
+  catch { say("e", "* The KHA INFOTECH PORTAL server isn't answering. Open the black KHA INFOTECH PORTAL window (start-kha-portal.bat). If it closed straight away, run it again and read the error it shows."); return; }
   if (!d.checks) { say("e", "* This server is older than the page: copy every file from the latest zip, then restart."); return; }
   for (const c of d.checks) say(c.ok ? "j" : "e", `* ${c.ok ? "✓" : "✗"} <b>${esc(c.name)}</b>: ${esc(c.detail)}${c.fix ? `<br>&nbsp;&nbsp;→ ${esc(c.fix)}` : ""}`);
-  say("n", d.ok ? "* Everything checks out." : "* Fix the ✗ lines above, then restart KHA INFOTEC PORTAL.");
+  say("n", d.ok ? "* Everything checks out." : "* Fix the ✗ lines above, then restart KHA INFOTECH PORTAL.");
 }
 $("banner").addEventListener("click", (e) => { if (e.target.closest("[data-diag]")) { e.preventDefault(); runDiag(); } });
 $("fHide").onclick = () => setFilters(false); $("fShowBtn").onclick = () => setFilters(true);
@@ -2175,7 +2273,7 @@ Open in the Hive`)}"><span class="ti">${ICO.folder}</span>${esc(f.name || "Untit
   renderBuddies();
   const top = s.reduce((a, x) => (!a || x.viewers > a.viewers ? x : a), null);
   const ch = currentChan();
-  $("ircTitle").textContent = `KHA INFOTEC PORTAL — ${ch}`;
+  $("ircTitle").textContent = `KHA INFOTECH PORTAL — ${ch}`;
   if (activeChan) { chanTopic(); } else $("ircTopic").innerHTML = top ? `<b>${esc(ch)}</b> · ${fmt.format(s.length)} live · ${fmt.format(s.reduce((a, x) => a + x.viewers, 0))} watching · top: ${nk(top.slug)} “${esc(top.title)}”` : `<b>${esc(ch)}</b> · nobody live here`;
   const sorted = [...s].sort((a, b) => b.viewers - a.viewers);
   const ops = sorted.filter(x => x.viewers >= 1000).length, voiced = sorted.filter(x => x.viewers >= 100 && x.viewers < 1000).length;
@@ -2290,7 +2388,7 @@ async function connectChan(c) {
     if (m.event === "App\\Events\\ChatMessageEvent") { let d; try { d = typeof m.data === "string" ? JSON.parse(m.data) : m.data; } catch { return; }
       const snd = d.sender || {}; chanMsg(c, snd.username || "?", (snd.identity || {}).color, kickBody(d.content || "")); }
   };
-  // 1) through KHA INFOTEC PORTAL's own server (works even when Kick turns away browser connections from localhost)
+  // 1) through KHA INFOTECH PORTAL's own server (works even when Kick turns away browser connections from localhost)
   const viaRelay = () => {
     const es = new EventSource(`/api/kickchat?room=${encodeURIComponent(room)}`); c.es = es; let opened = false, failed = false;
     c.ws = { close: () => es.close() };
@@ -2455,6 +2553,7 @@ function messageTone(name = "message") {   // the message sound (private message
   try { const s = new Audio(name + ".mp3"); s.volume = 0.8; s.play().catch(() => {}); } catch {}
 }
 function pxEvent(e) {
+  if (e.type === "party") { partyEvent(e); return; }
   if (e.type === "friend_add") { messageTone("friendadd");
     say("j b", e.friend ? `*** 🤝 <b>${esc(e.nick)}#${esc(e.tag)}</b> added you back. You're friends now.` : `*** 🤝 <b>${esc(e.nick)}#${esc(e.tag)}</b> added you as a friend. Add them back in Friends to talk privately.`);
     setStatus(`🤝 ${e.nick} added you`); pxStatus().then(renderFriends); return; }
@@ -2650,7 +2749,7 @@ function keysDialog(first) {
   const have = new Set((APP.info && APP.info.keys) || []);
   const F = [["KICK_CLIENT_ID", "Kick client ID"], ["KICK_CLIENT_SECRET", "Kick client secret", 1], ["TWITCH_CLIENT_ID", "Twitch client ID"], ["TWITCH_CLIENT_SECRET", "Twitch client secret", 1],
     ["YOUTUBE_API_KEY", "YouTube API key", 1], ["GOOGLE_CLIENT_ID", "Google OAuth client ID (YouTube sign-in)"], ["GOOGLE_CLIENT_SECRET", "Google OAuth client secret", 1], ["TROVO_CLIENT_ID", "Trovo client ID"]];
-  hd(first ? "Welcome to KHA INFOTEC PORTAL" : "Setup", `${first ? `<p>To show real live streams, add the keys for at least one platform. Until then you're looking at sample data.</p>` : ""}
+  hd(first ? "Welcome to KHA INFOTECH PORTAL" : "Setup", `${first ? `<p>To show real live streams, add the keys for at least one platform. Until then you're looking at sample data.</p>` : ""}
     <details open class="setuphelp"><summary><b>Kick</b> (needed for Kick streams)</summary><p class="hint">kick.com → Settings → Developer → <b>Create new</b> (or edit your app). Redirect URL: <code style="user-select:all">http://localhost:8787/auth/kick/callback</code>. Tick <b>Read user information</b>. Then copy the <b>Client ID</b> and <b>Client Secret</b> below.</p></details>
     <details class="setuphelp"><summary><b>Twitch</b> (optional)</summary><p class="hint">dev.twitch.tv/console → <b>Register Your Application</b>. OAuth Redirect URL: <code style="user-select:all">http://localhost:8787/auth/twitch/callback</code>. Category: Application Integration. Client type: Confidential. Then <b>Manage</b> → copy the Client ID and press <b>New Secret</b> for the secret.</p></details>
     <details class="setuphelp"><summary><b>YouTube</b> (optional)</summary><p class="hint">console.cloud.google.com → enable <b>YouTube Data API v3</b> → Credentials → <b>API key</b> (for live streams). For "Sign in with YouTube" also make an <b>OAuth client ID</b> (Web application) with redirect URI <code style="user-select:all">http://localhost:8787/auth/youtube/callback</code>.</p></details>
@@ -2960,7 +3059,7 @@ async function renderWatchSide() {
   $("wTabs").hidden = !!(x && (x.isMedia || x.isLink));
   if (x && x.isLink) { pane.innerHTML = `<div class="prof"><div class="avatar sunken">${pb(x.platform)}</div><div><b>${esc(x.title)}</b><div class="hint">${esc(x.kindLabel)} · ${esc(x.host)}</div></div></div>
     <div class="row"><a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open ↗</a><button data-savelink="${esc(x.url)}" data-title="${esc(x.title)}">+ Save to Hive</button></div>
-    ${!x.embed ? `<p class="hint" style="margin-top:8px">This link can't play inside KHA INFOTEC PORTAL, so it opens on its own site.</p>` : ""}`; return; }
+    ${!x.embed ? `<p class="hint" style="margin-top:8px">This link can't play inside KHA INFOTECH PORTAL, so it opens on its own site.</p>` : ""}`; return; }
   if (x && x.isMedia) { const it = x.item, lg = safeUrl(it.logo);
     pane.innerHTML = `<div class="prof"><div class="avatar sunken"${lg ? ` style="background:url('${esc(lg)}') center/cover"` : ""}>${lg ? "" : x.kindLabel === "Torrent" ? "⇅" : "▭"}</div><div><b>${esc(x.title)}</b><div class="hint">${esc(x.category)}</div></div></div>
       <p class="hint" id="wMediaStat">${x.kindLabel === "Torrent" ? "Torrent stats show here once it's playing." : ""}</p>
@@ -3320,7 +3419,7 @@ function folderDialog(f, mode) {
       <label><input type="radio" name="vis" value="private" ${vis === "private" ? "checked" : ""}> <span><b>Private</b> — only you.</span></label>
       <label><input type="radio" name="vis" value="members" ${vis === "members" ? "checked" : ""} ${cloud ? "" : "disabled"}> <span><b>Members only</b> — people you add below.</span></label>
       <label><input type="radio" name="vis" value="public" ${vis === "public" ? "checked" : ""} ${cloud ? "" : "disabled"}> <span><b>Public</b> — anyone with this page can view it and suggest links; members can add directly.</span></label>
-      ${cloud ? "" : `<p class="hint">Sharing with other people needs an account, which the hosted version of KHA INFOTEC PORTAL has. Here you can export a folder as a code instead.</p>`}
+      ${cloud ? "" : `<p class="hint">Sharing with other people needs an account, which the hosted version of KHA INFOTECH PORTAL has. Here you can export a folder as a code instead.</p>`}
     </div></fieldset>
     ${cloud ? `<fieldset><legend>Members</legend><div id="fdMembers">${members.map(([id, r]) => memberRow(id, r)).join("") || `<p class="hint">No members yet.</p>`}</div>
       <div class="row" style="margin-top:6px"><input id="fdFind" placeholder="Add someone: type a name" style="flex:1" autocomplete="off"><select id="fdRole">${["viewer", "contributor", "editor"].map(r => `<option value="${r}" ${r === "contributor" ? "selected" : ""}>${ROLE_LABEL[r]}</option>`).join("")}</select></div>
@@ -3402,7 +3501,7 @@ function accountsDialog() {
   const NEED = { kick: "KICK_CLIENT_ID and KICK_CLIENT_SECRET", twitch: "TWITCH_CLIENT_ID and TWITCH_CLIENT_SECRET", youtube: "GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET (an OAuth client from Google Cloud)" };
   const BRINGS = { kick: "Your Kick name and picture. Kick doesn't share who you follow with apps yet, so add Kick favourites below or with ★.", twitch: "Everyone you follow on Twitch shows in your Stream List, with who's live now.", youtube: "Every channel you subscribe to shows in your Stream List." };
   let body;
-  if (STATIC || !me || me.demo) body = `<p>Sign-in works in KHA INFOTEC PORTAL on your computer. There you can sign in with Kick, Twitch and YouTube, and the people you follow fill your Stream List.</p><p class="hint">${STATIC ? "This hosted page can't talk to those sites." : "You're running in demo mode. Start it without --demo to sign in."}</p>`;
+  if (STATIC || !me || me.demo) body = `<p>Sign-in works in KHA INFOTECH PORTAL on your computer. There you can sign in with Kick, Twitch and YouTube, and the people you follow fill your Stream List.</p><p class="hint">${STATIC ? "This hosted page can't talk to those sites." : "You're running in demo mode. Start it without --demo to sign in."}</p>`;
   else body = P.map(p => { const a = me[p] || {}, u = a.user || {}, av = safeUrl(u.avatar);
     return `<fieldset><legend>${pb(p)} ${esc(a.label || p)}</legend><div class="row" style="align-items:center">
       ${a.signed_in ? `${av ? `<img src="${esc(av)}" alt="" style="width:28px;height:28px">` : ""}<span style="flex:1">Signed in as <b>${esc(u.display || u.name || "you")}</b></span><button type="button" data-signout="${p}">Sign out</button>`
@@ -3531,7 +3630,7 @@ function renderWorlds() {
   if (tab !== "worlds") return;
   $("wdList").innerHTML = worlds.map(w => { const on = w.members.filter(live).length; return `<div class="ch${curWorld === w.id ? " cur" : ""}" data-world="${esc(w.id)}"><span class="ti">${ICO.folder}</span>${esc(w.name)} <span class="cnt">${on}/${w.members.length}</span></div>`; }).join("") || `<p class="hint" style="padding:6px">No worlds yet.</p>`;
   const w = worlds.find(w => w.id === curWorld), m = $("wdMain");
-  if (!w) { m.innerHTML = `<div class="sunken empty" style="flex:1"><h2 style="color:var(--accent);font-size:16px">Worlds</h2>Make a world for a scene you follow, add a few streamers, and KHA INFOTEC PORTAL wires up everyone connected to them.<br><br><button id="wdNew2"><b>+ New world</b></button></div>`; return; }
+  if (!w) { m.innerHTML = `<div class="sunken empty" style="flex:1"><h2 style="color:var(--accent);font-size:16px">Worlds</h2>Make a world for a scene you follow, add a few streamers, and KHA INFOTECH PORTAL wires up everyone connected to them.<br><br><button id="wdNew2"><b>+ New world</b></button></div>`; return; }
   const onN = w.members.filter(live);
   m.innerHTML = `<div class="sunken hhead"><div style="flex:1"><h2>${esc(w.name)}</h2><div class="desc">${esc(w.desc || "")}</div><div class="hint">${w.members.length} streamers · ${onN.length} live now · ${w.links.length} connections</div></div>
       <div class="row" style="justify-content:flex-end"><button data-wd="watch" ${onN.length ? "" : "disabled"}>▶ Watch live ones</button><button data-wd="filter">Show in Streams</button><button data-wd="rename">Rename</button><button data-wd="delete">Delete</button></div></div>
@@ -3599,7 +3698,7 @@ $("wdMain").addEventListener("click", (e) => {
   if (act === "watch") { const on = w.members.map(live).filter(Boolean).sort((a, b) => b.viewers - a.viewers).slice(0, 4); layout = on.length > 2 ? 4 : on.length; lsSet("kickscope.layout", layout); screens = on.map(s => s.slug); lsSet("kickscope.screens", screens); showTab("watch"); }
 });
 function confirmDel(w) {
-  hd(`Delete ${w.name}?`, `<p>This removes the world and its ${w.members.length} members from KHA INFOTEC PORTAL. The streamers themselves aren't affected.</p><div class="row"><div class="spacer"></div><button type="button" data-act="hdclose">Cancel</button><button type="submit"><b>Delete</b></button></div>`);
+  hd(`Delete ${w.name}?`, `<p>This removes the world and its ${w.members.length} members from KHA INFOTECH PORTAL. The streamers themselves aren't affected.</p><div class="row"><div class="spacer"></div><button type="button" data-act="hdclose">Cancel</button><button type="submit"><b>Delete</b></button></div>`);
   $("hdForm").onclick = null; $("hdForm").onsubmit = (e) => { e.preventDefault(); worlds = worlds.filter(x => x !== w); saveWorlds(); curWorld = worlds[0] ? worlds[0].id : null; $("hdlg").hidden = true; renderWorlds(); renderIrc(filtered()); };
   return false;
 }
@@ -3636,13 +3735,16 @@ async function loadEntry(entry) {
   const me = br, my = ++br.busy, view = $("bView");
   br.url = entry.url || ""; br.page = null; br.html = ""; br.title = entry.q ? `“${entry.q}”` : (vmeta[entry.url] || hostOf(entry.url) || entry.url);
   if (entry.media === "networks") { br.page = { media: 1 }; br.url = ""; br.title = "Networks"; bChrome(entry); renderBTabs(); setStatus("Open catalogs from your add-ons"); netOpen(entry.q); return; }
+  if (entry.media === "podcasts" || entry.media === "books") { br.page = { media: 1 }; br.url = ""; br.title = entry.media === "books" ? "Audiobooks" : "Podcasts"; bChrome(entry); renderBTabs(); setStatus(entry.media === "books" ? "Free audiobooks and your own" : "Podcasts from anywhere"); lsnOpen(entry.media, entry.q); return; }
+  if (entry.media === "storage") { br.page = { media: 1 }; br.url = ""; br.title = "Storage"; bChrome(entry); renderBTabs(); setStatus("What the portal keeps on this computer"); storageOpen(); return; }
+  if (entry.media === "privacy") { br.page = { media: 1 }; br.url = ""; br.title = "Privacy"; bChrome(entry); renderBTabs(); setStatus("What's blocked, what's on, what stays here"); privacyOpen(); return; }
   if (entry.media) { br.page = { media: 1 }; br.url = ""; br.title = entry.media === "tv" ? "📺 TV" : "📻 Radio"; bChrome(entry); renderBTabs(); setStatus(entry.media === "tv" ? "Free live TV from around the world" : "Live radio from around the world"); awOpen(entry.media, entry.q); return; }
   if (entry.url && mediaMeta[entry.url]) { playMedia(mediaMeta[entry.url]); br.page = { media: 1 }; bChrome(entry); renderBTabs(); awOpen(mediaMeta[entry.url].type, ""); return; }
   if (entry.drive) { br.page = { drive: 1 }; br.url = ""; br.title = driveTitle(entry.drive); bChrome(entry); renderBTabs(); setStatus("Your Drive"); renderDriveView(entry.drive); return; }
   const pl = bChrome(entry); renderBTabs();
   if (entry.q) actLog("search", entry.q); else if (entry.url) actLog(pl && pl.embed ? "video" : "page", vmeta[entry.url] || hostOf(entry.url), entry.url);
   if (STATIC) {
-    view.innerHTML = `<div class="rd"><h1 class="t">The browser runs in the app on your computer</h1><p>This hosted page isn't allowed to load other websites. In KHA INFOTEC PORTAL on your computer, this panel opens any page in Reader view, plays videos from YouTube, Twitch and Kick, and saves anything to your folders.</p>${entry.url ? `<p><a href="${esc(safeUrl(entry.url) || "#")}" target="_blank" rel="noopener">Open ${esc(entry.url)} in a new tab ↗</a></p>` : ""}</div>`;
+    view.innerHTML = `<div class="rd"><h1 class="t">The browser runs in the app on your computer</h1><p>This hosted page isn't allowed to load other websites. In KHA INFOTECH PORTAL on your computer, this panel opens any page in Reader view, plays videos from YouTube, Twitch and Kick, and saves anything to your folders.</p>${entry.url ? `<p><a href="${esc(safeUrl(entry.url) || "#")}" target="_blank" rel="noopener">Open ${esc(entry.url)} in a new tab ↗</a></p>` : ""}</div>`;
     if (entry.url) addTrail(entry.url, vmeta[entry.url] || entry.url);
     return;
   }
@@ -3702,7 +3804,7 @@ function readerHtml(d, entry, under) {
   } else {
     const ic = safeUrl(d.icon), im = safeUrl(d.image);
     body = (under ? "" : `<div class="site">${ic ? `<img src="${esc(ic)}" alt="" onerror="this.remove()">` : ""}${esc(d.site || here)}</div>`) +
-      `<h1 class="t">${esc(d.title || d.url)}</h1>${d.description ? `<p class="lede">${esc(d.description)}</p>` : ""}${im && !under ? `<img class="hero" src="${esc(im)}" alt="" onerror="this.remove()">` : ""}` +
+      `<h1 class="t">${esc(d.title || d.url)}</h1>${under ? "" : rdTools(d)}${d.description ? `<p class="lede">${esc(d.description)}</p>` : ""}${im && !under ? `<img class="hero" src="${esc(im)}" alt="" onerror="this.remove()">` : ""}` +
       (media.length && !under ? `<fieldset><legend>Videos on this page (${media.length})</legend><div class="media">${media.map(m => `<div><div>${pb(m.platform)}<b>${esc(m.title)}</b></div><div class="hint">${esc(m.kindLabel)}</div><div class="row"><button class="mini" data-go="${esc(m.url)}">▶ Play here</button><button class="mini" data-watchlink="${esc(m.url)}" data-title="${esc(m.title)}">To Watch</button><button class="mini" data-savelink="${esc(m.url)}" data-title="${esc(m.title)}">+ Save</button></div></div>`).join("")}</div></fieldset>` : "") +
       (under ? "" : (d.blocks || []).map(b => `<${b.tag === "h1" ? "h2" : b.tag}>${segHtml(b.segs)}</${b.tag === "h1" ? "h2" : b.tag}>`).join("")) +
       ((d.images || []).length > 1 && !under ? `<fieldset><legend>Pictures</legend><div class="gal">${d.images.slice(0, 16).map(i => safeUrl(i.src) ? `<img src="${esc(i.src)}" alt="${esc(i.alt)}" title="${esc(i.alt)}" data-go="${esc(i.src)}" loading="lazy" onerror="this.remove()">` : "").join("")}</div></fieldset>` : "");
@@ -3724,10 +3826,10 @@ function browserHome() {
     <form class="bigq" id="bHomeQ"><input id="bHomeIn" placeholder="Search the web, type an address, or a streamer's name" aria-label="Search or address" list="bSuggest"><button><b>Go</b></button></form>
     ${bms.length ? `<h3>Bookmarks</h3><div class="start">${bms.slice(0, 12).map(b => `<a data-go="${esc(b.url)}" href="${esc(b.url)}"><b>${esc(b.title)}</b>${liveDot(keyFromUrl(b.url))}<br><span class="hint">${esc(hostOf(b.url))}</span></a>`).join("")}</div>` : ""}
     <div id="ntDeck"></div>
-    <h3>Tune in</h3><div class="start"><a data-go="radio:" href="#"><b>📻 Radio</b><br><span class="hint">Thousands of live stations on a globe you can spin</span></a><a data-go="tv:" href="#"><b>📺 TV</b><br><span class="hint">Free live TV channels from every country</span></a><a data-go="networks:" href="#"><b>◈ Networks</b><br><span class="hint">Search open catalogs of movies, series and channels</span></a></div>
+    <h3>Jump in</h3><div class="start"><a data-go="tv:" href="#"><b>📺 Watch</b><br><span class="hint">Free TV from every country, Networks catalogs and your screens</span></a><a data-go="podcasts:" href="#"><b>🎙 Listen</b><br><span class="hint">Podcasts, free audiobooks and live radio</span></a><a data-go="drive:/all" href="#"><b>▤ Drive</b><br><span class="hint">Everything you saved, in folders</span></a></div>
     <h3>Places to start</h3><div class="start">${starters.map(([t, u, h]) => `<a data-go="${esc(u)}" href="${esc(u)}"><b>${esc(t)}</b><br><span class="hint">${esc(h)}</span></a>`).join("")}</div>
     ${trail.length ? `<h3>Pick up where you left off</h3>${trail.slice(0, 8).map(t => `<div class="lk"><div><a data-go="${esc(t.url)}" href="${esc(t.url)}">${esc(t.title)}</a>${liveDot(keyFromUrl(t.url))}<div class="h">${esc(t.url)}</div></div><span></span></div>`).join("")}` : ""}
-    <p class="hint">Tips: Ctrl+click a link to open it in a new tab. Alt+N new tab, Alt+W close tab, Alt+← / Alt+→ back and forward, Ctrl+L or / to type an address.</p></div>`;
+    <p class="hint">Ctrl+K finds anything. Ctrl+1 to Ctrl+5 switch hubs. Press ? for every shortcut.</p></div>`;
   $("bTrailBtn").textContent = `Trail (${trail.length})`;
   ntDraw(); ntLoad();
 }
@@ -3755,7 +3857,9 @@ async function ntLoad(force) {
   nt.at = Date.now();
   if (STATIC) { const S = window.SNAPSHOT; if (S.news) { nt.news = S.news; nt.quotes = S.quotes || { quotes: [] }; } else nt.off = true; return ntDraw(); }
   try {
-    const [n, q] = await Promise.all([fetch("/api/news"), fetch("/api/quotes?s=" + encodeURIComponent(ntSyms()))]);
+    const fl = feedsList();
+    const [n, q, f] = await Promise.all([fetch("/api/news"), fetch("/api/quotes?s=" + encodeURIComponent(ntSyms())), fl.length ? fetch("/api/feeds?" + fl.map(u => "u=" + encodeURIComponent(u)).join("&")).catch(() => null) : null]);
+    nt.feeds = f && f.ok ? await f.json() : fl.length ? nt.feeds : null;
     if (n.status === 501 || n.status === 404) { nt.off = true; return ntDraw(); }
     nt.news = n.ok ? await n.json() : nt.news; nt.quotes = q.ok ? await q.json() : nt.quotes;
   } catch { }
@@ -3778,24 +3882,491 @@ function ntDraw() {
   el.innerHTML = `<div class="nt-head"><h3>Prices</h3><button class="mini" id="ntEdit" title="Choose which prices to show">✎ Prices</button><button class="mini" id="ntRe" title="Refresh headlines and prices">⟳</button></div>
     ${nt.edit ? `<form class="nt-edit" id="ntEditF"><input id="ntSymsIn" value="${esc(ntSyms())}" aria-label="Price symbols, comma separated" placeholder="NVDA, ^GSPC, GC=F, AUDUSD=X, BTC"><button><b>Save</b></button><button type="button" class="mini" id="ntReset">Default</button></form><p class="hint" style="margin:-6px 0 10px">Yahoo Finance symbols: NVDA, ^GSPC (S&amp;P 500), ^AXJO (ASX 200), GC=F (gold), AUDUSD=X. Crypto: BTC, ETH, SOL, XRP, DOGE, ADA, BNB.</p>` : ""}
     <div class="nt-tape" aria-label="Prices">${qs.length ? `<div class="rail">${q1}${q1}</div>` : `<div class="q hint">${nt.quotes ? "Prices didn't load." : "Loading prices…"}</div>`}</div>
-    <div class="nt-cols">${col("tech", "Tech")}${col("markets", "Markets news")}</div>`;
+    <div class="nt-cols${nt.feeds && nt.feeds.items && nt.feeds.items.length ? " three" : ""}">${col("tech", "Tech")}${col("markets", "Markets news")}${nt.feeds && nt.feeds.items && nt.feeds.items.length ? `<div class="nt-col"><h3>Following <button class="mini" id="ntFeeds" title="Change the sites you follow">✎</button></h3><div class="nt-list">${nt.feeds.items.slice(0, 40).map(ntItem).join("")}</div></div>` : ""}</div>
+    ${nt.fedit ? `<form class="nt-edit" id="ntFeedsF"><textarea id="ntFeedsIn" rows="4" placeholder="One feed link per line (RSS or Atom)" aria-label="Feeds you follow">${esc(feedsList().join("\n"))}</textarea><button><b>Save</b></button></form>` : `<p class="hint">Follow any site: open it in Reader and press <b>+ Follow site</b>, or <a href="#" id="ntFeedsAdd">add feed links</a>.</p>`}`;
 }
 $("bView").addEventListener("click", (e) => {
+  if (e.target.closest("#ntFeeds, #ntFeedsAdd")) { e.preventDefault(); nt.fedit = !nt.fedit; ntDraw(); return; }
   const t = e.target.closest("#ntEdit, #ntRe, #ntReset"); if (!t) return;
   if (t.id === "ntEdit") { nt.edit = !nt.edit; ntDraw(); }
   else if (t.id === "ntRe") ntLoad(true);
   else { localStorage.removeItem("kha.tickers"); nt.edit = false; nt.quotes = null; ntDraw(); ntLoad(true); }
 });
 $("bView").addEventListener("submit", (e) => {
+  if (e.target.id === "ntFeedsF") { e.preventDefault(); const l = $("ntFeedsIn").value.split(/\s+/).filter(u => /^https?:\/\//i.test(u)).slice(0, 30); localStorage.setItem("kha.feeds", JSON.stringify(l)); nt.fedit = false; nt.feeds = null; ntLoad(true); return; }
   if (e.target.id !== "ntEditF") return; e.preventDefault();
   const v = $("ntSymsIn").value.split(/[\s,]+/).map(x => x.trim().toUpperCase()).filter(x => /^[\^A-Z0-9.\-=]{1,16}$/.test(x)).slice(0, 24).join(",");
   if (v) localStorage.setItem("kha.tickers", v); nt.edit = false; nt.quotes = null; ntDraw(); ntLoad(true);
+});
+
+
+/* ---------- Listen: podcasts and audiobooks ---------- */
+const lsn = { kind: "podcasts", q: "", genre: "", shows: [], show: null, books: [], book: null, newEps: null, newAt: 0, busy: 0 };
+const PGENRES = ["", "news", "tech", "comedy", "true crime", "business", "science", "history", "sports", "society", "health", "arts", "education"];
+const BGENRES = ["", "fiction", "mystery", "science fiction", "adventure", "horror", "romance", "poetry", "philosophy", "history", "children", "humor", "biography"];
+let pods = lsGet("kha.pods", []), lpos = lsGet("kha.lpos", {});
+const lposSave = () => { const ks = Object.keys(lpos); if (ks.length > 300) ks.sort((a, b) => lpos[a].at - lpos[b].at).slice(0, ks.length - 300).forEach(k => delete lpos[k]); lsSet("kha.lpos", lpos); };
+const fmtClock = (s) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
+const fmtLen = (s) => !s ? "" : s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min` : `${Math.max(1, Math.round(s / 60))} min`;
+const fmtDay = (ts) => { if (!ts) return ""; const d = new Date(ts * 1000), days = (Date.now() - d) / 864e5; return days < 1 ? "Today" : days < 2 ? "Yesterday" : days < 7 ? d.toLocaleDateString([], { weekday: "long" }) : d.toLocaleDateString([], { day: "numeric", month: "short", year: days > 300 ? "numeric" : undefined }); };
+function lsnLeft(url, dur) { const p = lpos[url]; if (!p) return ""; if (p.done) return "Played"; const d = p.d || dur; return d && p.t > 5 ? `${fmtLen(d - p.t)} left` : ""; }
+function lsnBar(url, dur) { const p = lpos[url]; if (!p || !(p.d || dur)) return ""; const pc = p.done ? 100 : Math.min(100, 100 * p.t / (p.d || dur)); return pc > 1 ? `<div class="pbar"><i style="width:${pc.toFixed(1)}%"></i></div>` : ""; }
+function lsnOpen(kind, q) {
+  lsn.kind = kind; lsn.q = q || ""; lsn.show = null; lsn.book = null;
+  $("bView").innerHTML = `<div class="lsn"><div class="lsn-head"><h1 class="vh">${kind === "books" ? "Audiobooks" : "Podcasts"}</h1>
+      <span class="seg"><button data-lsk="podcasts" class="${kind === "podcasts" ? "on" : ""}">🎙 Podcasts</button><button data-lsk="books" class="${kind === "books" ? "on" : ""}">📖 Audiobooks</button><button data-lsk="radio">📻 Radio</button></span>
+      <form id="lsnF" class="lsn-q"><input id="lsnQ" value="${esc(lsn.q)}" placeholder="${kind === "books" ? "Search free audiobooks by title or author" : "Search any podcast"}" aria-label="Search"><button><b>Search</b></button></form></div>
+    <div class="lsn-body"><aside class="lsn-side sunken" id="lsnSide"></aside><main class="lsn-main" id="lsnMain"></main></div></div>`;
+  lsnSide(); kind === "books" ? booksHome() : podsHome();
+}
+function lsnSide() {
+  const el = $("lsnSide"); if (!el) return;
+  const cont = Object.entries(lpos).filter(([, p]) => !p.done && p.t > 20 && (lsn.kind === "books" ? p.book : !p.book)).sort((a, b) => b[1].at - a[1].at).slice(0, 8);
+  el.innerHTML = `<h3>Continue</h3>${cont.length ? cont.map(([u, p]) => `<div class="lsn-cont" data-resume="${esc(u)}" title="${esc(p.name)}">${safeUrl(p.art) ? `<img src="${esc(p.art)}" alt="" loading="lazy">` : `<span class="ph">♫</span>`}<div><b>${esc(p.name)}</b><span class="hint">${esc(p.show || "")}</span>${lsnBar(u)}</div></div>`).join("") : `<p class="hint">Nothing half-played yet.</p>`}` +
+    (lsn.kind === "books" ? `<h3>Your own files</h3><p class="hint">Play an audiobook or any audio file from this computer. It stays on this computer.</p><label class="btn" style="display:inline-block;cursor:pointer">Open a file…<input type="file" id="lsnFile" accept="audio/*,.m4b,.mp3,.m4a,.ogg,.opus" hidden multiple></label>`
+      : `<h3>Your shows</h3>${pods.length ? pods.map((s, i) => `<div class="lsn-cont" data-mypod="${i}" title="${esc(s.title)}">${safeUrl(s.art) ? `<img src="${esc(s.art)}" alt="" loading="lazy">` : `<span class="ph">🎙</span>`}<div><b>${esc(s.title)}</b><span class="hint">${esc(s.author || "")}</span></div></div>`).join("") : `<p class="hint">Follow a show and its new episodes show up here and on the new tab.</p>`}
+      <form id="lsnRss" class="lsn-rss"><input id="lsnRssIn" placeholder="…or paste a podcast RSS link" aria-label="Podcast RSS link"><button class="mini">Add</button></form>`);
+}
+async function lsnApi(url) { const r = await fetch(url); const d = await r.json().catch(() => ({ error: `The portal answered ${r.status}` })); if (!r.ok || d.error) throw new Error(d.error || `The portal answered ${r.status}`); return d; }
+function lsnGrid(list, kind) {
+  return `<div class="lsn-grid">${list.map((s, i) => `<div class="lc" data-${kind}="${i}" tabindex="0" title="${esc(s.title)}">${safeUrl(s.art) ? `<img src="${esc(s.art)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'♫'}))">` : `<span class="ph">♫</span>`}<b>${esc(s.title)}</b><span class="hint">${esc(s.author || "")}</span></div>`).join("")}</div>`;
+}
+async function podsHome() {
+  const main = $("lsnMain"); if (!main) return; const my = ++lsn.busy;
+  if (STATIC) { main.innerHTML = `<p>Podcasts play in the KHA INFOTECH PORTAL app on your computer.</p>`; return; }
+  main.innerHTML = `${lsn.q ? "" : `<div id="lsnNew"></div>`}<div class="pills">${PGENRES.map(g => `<button class="pill${lsn.genre === g ? " on" : ""}" data-pg="${esc(g)}">${g ? esc(g[0].toUpperCase() + g.slice(1)) : "Top shows"}</button>`).join("")}</div><div id="lsnList"><p class="hint">Loading…</p></div>`;
+  if (lsn.q) { $("lsnMain").querySelector(".pills").hidden = true; }
+  if (!lsn.q) podsNew();
+  try {
+    const d = await lsnApi(lsn.q ? `/api/podcasts?q=${encodeURIComponent(lsn.q)}` : `/api/podcasts?genre=${encodeURIComponent(lsn.genre)}`);
+    if (my !== lsn.busy) return; lsn.shows = d.shows || [];
+    $("lsnList").innerHTML = (lsn.q ? `<h3>Shows for “${esc(lsn.q)}”</h3>` : "") + (lsn.shows.length ? lsnGrid(lsn.shows, "show") : `<p>Nothing found. Try other words.</p>`);
+  } catch (e) { if (my === lsn.busy) $("lsnList").innerHTML = `<p>${esc(e.message)}</p>`; }
+}
+async function podsNew(force) {
+  const el = $("lsnNew"); if (!el || !pods.length) return;
+  if (!force && lsn.newEps && Date.now() - lsn.newAt < 600000) return podsNewDraw();
+  el.innerHTML = `<h3>New from your shows</h3><p class="hint">Checking ${pods.length} show${pods.length === 1 ? "" : "s"}…</p>`;
+  const res = await Promise.all(pods.slice(0, 25).map(s => lsnApi(`/api/feed?u=${encodeURIComponent(s.feed)}`).then(f => (f.items || []).filter(i => i.audio).slice(0, 5).map(i => ({ ...i, show: f.title || s.title, art: i.art || f.art || s.art, feed: s.feed }))).catch(() => [])));
+  lsn.newEps = res.flat().sort((a, b) => b.ts - a.ts).slice(0, 12); lsn.newAt = Date.now(); podsNewDraw();
+}
+function podsNewDraw() { const el = $("lsnNew"); if (!el) return; const eps = lsn.newEps || [];
+  el.innerHTML = eps.length ? `<h3>New from your shows <button class="mini" id="lsnNewRe" title="Check again">⟳</button></h3><div class="eps">${eps.map((e, i) => epRow(e, i, "newep", true)).join("")}</div>` : ""; }
+function epRow(e, i, attr, withShow) {
+  const on = md.item && md.item.url === e.audio;
+  return `<div class="ep${on ? " on" : ""}"><button class="mini play" data-${attr}="${i}" title="Play" ${e.audio ? "" : "disabled"}>${on ? "♫" : "▶"}</button>${withShow && safeUrl(e.art) ? `<img src="${esc(e.art)}" alt="" loading="lazy">` : ""}
+    <div class="ept"><b>${esc(e.title)}</b><span class="hint">${[withShow ? esc(e.show || "") : "", fmtDay(e.ts), fmtLen(e.dur), lsnLeft(e.audio, e.dur)].filter(Boolean).join(" · ")}</span>${lsnBar(e.audio, e.dur)}${e.about && !withShow ? `<p class="hint about">${esc(e.about.slice(0, 220))}</p>` : ""}</div></div>`;
+}
+async function podShow(s) {
+  const main = $("lsnMain"); if (!main) return; const my = ++lsn.busy;
+  main.innerHTML = `<p class="hint">Loading ${esc(s.title || "the show")}…</p>`;
+  try {
+    const f = await lsnApi(`/api/feed?u=${encodeURIComponent(s.feed)}`); if (my !== lsn.busy) return;
+    lsn.show = { ...f, feed: s.feed, title: f.title || s.title, art: f.art || s.art, author: f.author || s.author };
+    podShowDraw();
+  } catch (e) { if (my === lsn.busy) main.innerHTML = `<p>${esc(e.message)}</p><p class="hint">The show's own feed didn't answer. Try again later.</p>`; }
+}
+function podShowDraw() {
+  const s = lsn.show, main = $("lsnMain"); if (!s || !main) return; const fol = pods.some(p => p.feed === s.feed);
+  main.innerHTML = `<div class="lsn-hero">${safeUrl(s.art) ? `<img src="${esc(s.art)}" alt="">` : ""}<div><button class="mini" data-lsnback>← Back</button><h2>${esc(s.title)}</h2><p class="hint">${esc(s.author || "")}${s.items.length ? ` · ${s.items.length} episodes` : ""}</p>
+    <p class="about">${esc((s.about || "").slice(0, 500))}</p><div class="row"><button data-follow class="${fol ? "on" : ""}"><b>${fol ? "✓ Following" : "+ Follow"}</b></button>${s.items[0] && s.items[0].audio ? `<button data-showep="0">▶ Latest episode</button>` : ""}${safeUrl(s.link) ? `<button class="mini" data-go="${esc(s.link)}">Website</button>` : ""}</div></div></div>
+    <div class="eps">${s.items.slice(0, 200).map((e, i) => epRow(e, i, "showep")).join("")}</div>`;
+}
+function podPlayEp(e, show) {
+  playMedia({ type: "pod", id: "pod:" + e.audio, name: e.title, show: show.title || e.show || "", logo: e.art || show.art || "", url: e.audio, dur: e.dur, feed: show.feed || e.feed || "" });
+}
+async function booksHome() {
+  const main = $("lsnMain"); if (!main) return; const my = ++lsn.busy;
+  if (STATIC) { main.innerHTML = `<p>Audiobooks play in the KHA INFOTECH PORTAL app on your computer.</p>`; return; }
+  main.innerHTML = `<div class="pills"${lsn.q ? " hidden" : ""}>${BGENRES.map(g => `<button class="pill${lsn.genre === g ? " on" : ""}" data-bg="${esc(g)}">${g ? esc(g[0].toUpperCase() + g.slice(1)) : "Most listened"}</button>`).join("")}</div><div id="lsnList"><p class="hint">Loading…</p></div>
+    <p class="hint">Free public-domain recordings by LibriVox volunteers, from the Internet Archive.</p>`;
+  try {
+    const d = await lsnApi(`/api/books?q=${encodeURIComponent(lsn.q)}&genre=${encodeURIComponent(BGENRES.includes(lsn.genre) ? lsn.genre : "")}`); if (my !== lsn.busy) return;
+    lsn.books = d.books || [];
+    $("lsnList").innerHTML = (lsn.q ? `<h3>Audiobooks for “${esc(lsn.q)}”</h3>` : "") + (lsn.books.length ? lsnGrid(lsn.books, "book") : `<p>Nothing found. Try a title or an author.</p>`);
+  } catch (e) { if (my === lsn.busy) $("lsnList").innerHTML = `<p>${esc(e.message)}</p>`; }
+}
+async function bookOpen(b) {
+  const main = $("lsnMain"); if (!main) return; const my = ++lsn.busy;
+  main.innerHTML = `<p class="hint">Opening ${esc(b.title)}…</p>`;
+  try { const d = await lsnApi(`/api/book?id=${encodeURIComponent(b.id)}`); if (my !== lsn.busy) return; lsn.book = d; bookDraw(); }
+  catch (e) { if (my === lsn.busy) main.innerHTML = `<p>${esc(e.message)}</p>`; }
+}
+function bookDraw() {
+  const b = lsn.book, main = $("lsnMain"); if (!b || !main) return;
+  const last = b.chapters.reduce((a, c, i) => (lpos[c.audio] && lpos[c.audio].at > (a.at || 0)) ? { i, at: lpos[c.audio].at } : a, {});
+  const total = b.chapters.reduce((a, c) => a + (c.dur || 0), 0);
+  main.innerHTML = `<div class="lsn-hero"><img src="${esc(b.art)}" alt="" onerror="this.remove()"><div><button class="mini" data-lsnback>← Back</button><h2>${esc(b.title)}</h2><p class="hint">${esc(b.author)} · ${b.chapters.length} chapters${total ? " · " + fmtLen(total) : ""}</p>
+    <p class="about">${esc(b.about.slice(0, 600))}</p><div class="row"><button data-chap="${last.i != null ? last.i : 0}"><b>▶ ${last.i != null ? "Continue chapter " + (last.i + 1) : "Start listening"}</b></button><button class="mini" data-go="${esc(b.link)}">On the Internet Archive</button></div></div></div>
+    <div class="eps">${b.chapters.map((c, i) => epRow({ title: c.title, audio: c.audio, dur: c.dur }, i, "chap")).join("")}</div>`;
+}
+function bookPlay(i) {
+  const b = lsn.book, c = b && b.chapters[i]; if (!c) return;
+  playMedia({ type: "pod", id: "pod:" + c.audio, name: c.title, show: b.title, logo: b.art, url: c.audio, dur: c.dur, book: { id: b.id, title: b.title, art: b.art, chapters: b.chapters.map(x => ({ title: x.title, audio: x.audio, dur: x.dur })) }, ci: i });
+}
+$("bView").addEventListener("click", (e) => {
+  const t = e.target; if (!t.closest(".lsn")) return;
+  const k = t.closest("[data-lsk]"); if (k) { goSection(`go:${k.dataset.lsk}:`); return; }
+  const pg = t.closest("[data-pg]"); if (pg) { lsn.genre = pg.dataset.pg; lsn.q = ""; podsHome(); return; }
+  const bg = t.closest("[data-bg]"); if (bg) { lsn.genre = bg.dataset.bg; lsn.q = ""; booksHome(); return; }
+  const sh = t.closest("[data-show]"); if (sh) { podShow(lsn.shows[+sh.dataset.show]); return; }
+  const mp = t.closest("[data-mypod]"); if (mp) { podShow(pods[+mp.dataset.mypod]); return; }
+  const bk = t.closest("[data-book]"); if (bk) { bookOpen(lsn.books[+bk.dataset.book]); return; }
+  if (t.closest("[data-lsnback]")) { lsn.show = lsn.book = null; lsn.kind === "books" ? booksHome() : podsHome(); return; }
+  if (t.closest("#lsnNewRe")) { podsNew(true); return; }
+  const ne = t.closest("[data-newep]"); if (ne) { const ep = lsn.newEps[+ne.dataset.newep]; podPlayEp(ep, { title: ep.show, art: ep.art, feed: ep.feed }); return; }
+  const se = t.closest("[data-showep]"); if (se) { podPlayEp(lsn.show.items[+se.dataset.showep], lsn.show); return; }
+  const ch = t.closest("[data-chap]"); if (ch) { bookPlay(+ch.dataset.chap); return; }
+  if (t.closest("[data-follow]")) { const s = lsn.show, i = pods.findIndex(p => p.feed === s.feed);
+    if (i >= 0) pods.splice(i, 1); else pods.unshift({ title: s.title, author: s.author, art: s.art, feed: s.feed });
+    lsSet("kha.pods", pods); lsn.newEps = null; podShowDraw(); lsnSide(); return; }
+  const rs = t.closest("[data-resume]"); if (rs) { const p = lpos[rs.dataset.resume]; if (p) playMedia({ type: "pod", id: "pod:" + rs.dataset.resume, name: p.name, show: p.show, logo: p.art, url: rs.dataset.resume, book: p.book || null, ci: p.ci, feed: p.feed || "" }); return; }
+});
+$("bView").addEventListener("submit", (e) => {
+  if (e.target.id === "lsnF") { e.preventDefault(); lsn.q = $("lsnQ").value.trim(); lsn.show = lsn.book = null; lsn.kind === "books" ? booksHome() : podsHome(); }
+  if (e.target.id === "lsnRss") { e.preventDefault(); const u = $("lsnRssIn").value.trim(); if (/^https?:\/\//i.test(u)) podShow({ feed: u, title: "" }); }
+});
+$("bView").addEventListener("change", (e) => {
+  if (e.target.id !== "lsnFile") return; const fs = [...e.target.files]; if (!fs.length) return;
+  const chapters = fs.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })).map(f => ({ title: f.name.replace(/\.[^.]+$/, ""), audio: URL.createObjectURL(f), key: "file:" + f.name + ":" + f.size }));
+  const book = { id: "local", title: fs.length > 1 ? "Your files" : chapters[0].title, art: "", chapters, local: true };
+  playMedia({ type: "pod", id: "pod:" + chapters[0].key, name: chapters[0].title, show: book.title, logo: "", url: chapters[0].audio, key: chapters[0].key, book, ci: 0 });
+});
+/* the player for podcasts and audiobooks, inside the media dock */
+const posKey = (it) => it.key || it.url;
+function podStart(it) {
+  const el = $("mdAudio"), k = posKey(it), p = lpos[k];
+  $("mdSub").textContent = it.show + (it.book && it.book.chapters.length > 1 ? ` · chapter ${it.ci + 1} of ${it.book.chapters.length}` : "");
+  el.playbackRate = +lsGet("kha.rate", 1); $("mdRate").value = String(el.playbackRate);
+  el.onloadedmetadata = () => { if (md.item !== it) return; const q = lpos[k]; if (q && !q.done && q.t > 10 && (!el.duration || q.t < el.duration - 15)) el.currentTime = q.t; el.playbackRate = +lsGet("kha.rate", 1); podTick(); };
+  el.ontimeupdate = () => { if (md.item !== it) return; podTick(); if (Date.now() - (md.saveAt || 0) > 4000) { md.saveAt = Date.now(); podSavePos(it, false); } if (md.sleep && md.sleep.at && Date.now() > md.sleep.at) { el.pause(); md.sleep = null; sleepLabel(); mdMsg("Sleep timer: paused."); } };
+  el.onpause = () => { podTick(); if (md.item === it) podSavePos(it, false); };
+  el.onplay = podTick;
+  el.onended = () => { if (md.item !== it) return; podSavePos(it, true);
+    if (md.sleep && md.sleep.eoe) { md.sleep = null; sleepLabel(); mdMsg("Sleep timer: stopped at the end."); return; }
+    const b = it.book; if (b && it.ci + 1 < b.chapters.length) { const c = b.chapters[it.ci + 1]; playMedia({ ...it, id: "pod:" + (c.key || c.audio), name: c.title, url: c.audio, key: c.key, dur: c.dur, ci: it.ci + 1 }); } };
+  mdPlaySrc(it.url, /\.m3u8(\?|$)/i.test(it.url), el);
+  if (p && p.done) { p.done = false; }
+}
+function podSavePos(it, done) {
+  const el = $("mdAudio"), k = posKey(it); if (!k || it.book && it.book.local && !k.startsWith("file:")) return;
+  lpos[k] = { t: done ? 0 : el.currentTime || 0, d: el.duration && isFinite(el.duration) ? el.duration : it.dur || 0, name: it.name, show: it.show, art: it.logo, at: Date.now(), done: !!done,
+    book: it.book && !it.book.local ? it.book : null, ci: it.ci, feed: it.feed || "" };
+  lposSave();
+}
+function podTick() {
+  const el = $("mdAudio"); if (!md.item || md.item.type !== "pod") return;
+  const d = isFinite(el.duration) ? el.duration : md.item.dur || 0;
+  $("mdPlay").textContent = el.paused ? "▶" : "❚❚"; $("mdTime").textContent = `${fmtClock(el.currentTime)} / ${d ? fmtClock(d) : "--:--"}`;
+  if (!md.seeking) $("mdSeek").value = d ? String(1000 * el.currentTime / d) : "0";
+}
+function sleepLabel() { const s = md.sleep; $("mdSleep").textContent = !s ? "☾" : s.eoe ? "☾ end" : `☾ ${Math.max(1, Math.round((s.at - Date.now()) / 60000))}m`; $("mdSleep").classList.toggle("on", !!s); }
+setInterval(() => { if (md.sleep && md.sleep.at) sleepLabel(); }, 30000);
+$("mdPlay").onclick = () => { const el = $("mdAudio"); el.paused ? el.play().catch(() => {}) : el.pause(); };
+$("mdBack").onclick = () => { const el = $("mdAudio"); el.currentTime = Math.max(0, el.currentTime - 15); };
+$("mdFwd").onclick = () => { const el = $("mdAudio"); el.currentTime = Math.min((el.duration || 1e9) - 1, el.currentTime + 30); };
+$("mdSeek").oninput = () => { md.seeking = true; const el = $("mdAudio"), d = isFinite(el.duration) ? el.duration : 0; if (d) $("mdTime").textContent = `${fmtClock(d * $("mdSeek").value / 1000)} / ${fmtClock(d)}`; };
+$("mdSeek").onchange = () => { md.seeking = false; const el = $("mdAudio"), d = isFinite(el.duration) ? el.duration : 0; if (d) el.currentTime = d * $("mdSeek").value / 1000; };
+$("mdRate").onchange = () => { const v = +$("mdRate").value; $("mdAudio").playbackRate = v; lsSet("kha.rate", v); };
+$("mdSleep").onclick = () => { const steps = [null, 15, 30, 60, "eoe"], cur = !md.sleep ? 0 : md.sleep.eoe ? 4 : steps.indexOf(md.sleep.mins), nx = steps[(cur + 1) % steps.length];
+  md.sleep = nx == null ? null : nx === "eoe" ? { eoe: true } : { mins: nx, at: Date.now() + nx * 60000 }; sleepLabel(); mdMsg(md.sleep ? (md.sleep.eoe ? "Sleep timer: stop at the end of this one." : `Sleep timer: pause in ${nx} minutes.`) : "Sleep timer off."); };
+
+/* ---------- watch and listen together (watch parties) ---------- */
+let party = null;   // { with: pub, nick, host, id }
+function partyShareable(it) {
+  if (!it || /^tor:/.test(it.id || "")) return null;
+  const o = { type: it.type, name: it.name, id: it.id, logo: it.logo || "", show: it.show || "" };
+  if (it.type === "pod") o.url = /^https?:/.test(it.url) ? it.url : "";
+  else if (it.type === "radio") o.url = it.url || "";
+  else { o.streams = (it.streams || []).filter(s => /^https?:/.test(s.src || "")).map(s => ({ src: s.src })); o.url = /^https?:/.test(it.url || "") ? it.url : ""; }
+  return o.url || (o.streams || []).length ? o : null;
+}
+const partyEl = () => md.item && (md.item.type === "radio" || md.item.type === "pod") ? $("mdAudio") : $("mdVideo");
+async function partySend(op, extra) { if (!party) return; try { await pxPost("party", { pub: party.with, party: { op, id: party.id, t: partyEl().currentTime || 0, ...(extra || {}) } }); } catch (err) { setStatus(err.message); } }
+function partyInviteDlg() {
+  const it = md.item, sh = partyShareable(it);
+  if (!sh) { hd("Watch together", `<p>${it && /^tor:/.test(it.id || "") ? "Torrents can't be shared in a watch party yet." : "Play something first: a podcast, an audiobook, a radio station, a TV channel or a video."}</p><div class="row"><button type="button" data-hdclose>OK</button></div>`); return; }
+  const fr = ((px.st && px.st.friends) || []).slice().sort((a, b) => b.online - a.online);
+  hd("Watch together", `<p>Invite a friend to <b>${esc(it.name)}</b>. You stay in sync: when you play, pause or skip, they do too. It goes over the same private, end-to-end encrypted link as your messages.</p>
+    ${!px.st || !px.st.signedIn ? `<p>Sign in to the portal chat first (Options → Portal chat account).</p>` : fr.length ? `<div class="pty-list">${fr.map(f => `<button type="button" data-pty="${esc(f.pub)}" data-nick="${esc(f.nick)}"${f.online ? "" : ' title="Offline: they get the invite when they are back"'}>${f.online ? "●" : "○"} ${esc(f.nick)}<span class="pxt">#${esc(f.tag)}</span></button>`).join("")}</div>` : `<p>Add a friend in Chat → Friends first.</p>`}
+    ${party ? `<p class="hint">In a party with ${esc(party.nick)}. <button type="button" class="mini" data-ptyend>Leave</button></p>` : ""}<div class="row"><button type="button" data-hdclose>Close</button></div>`);
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-pty]"); if (b) { party = { with: b.dataset.pty, nick: b.dataset.nick, host: true, id: Math.random().toString(36).slice(2, 10) };
+    await partySend("invite", { item: partyShareable(md.item) }); $("hdlg").hidden = true; partyBadge(); setStatus(`Invited ${party.nick} to watch together`); return; }
+  if (e.target.closest("[data-ptyend]")) { partySend("leave"); party = null; partyBadge(); $("hdlg").hidden = true; return; }
+  if (e.target.closest("[data-hdclose]")) { $("hdlg").hidden = true; return; }
+  const j = e.target.closest("[data-ptyjoin]"); if (j) { const inv = partyInv[j.dataset.ptyjoin]; $("toast").hidden = true; if (!inv) return;
+    party = { with: inv.pub, nick: inv.nick, host: false, id: inv.party.id }; const it = { ...inv.party.item, cats: [] };
+    if (it.streams) it.streams = it.streams.map(s => ({ ...s, play: s.src }));
+    await playMedia(it); const el = partyEl(); const t0 = inv.party.t, at = Date.now(); if (t0 > 3) el.addEventListener("loadedmetadata", () => { el.currentTime = t0 + (Date.now() - at) / 1000; }, { once: true });
+    partySend("join"); partyBadge(); return; }
+  if (e.target.closest("[data-ptyno]")) { $("toast").hidden = true; }
+});
+const partyInv = {};
+function partyBadge() { const b = $("mdParty"); if (b) { b.classList.toggle("on", !!party); b.title = party ? `Watching together with ${party.nick}. Click to invite or leave` : "Watch or listen together with a friend"; } }
+function partyEvent(e) {
+  const p = e.party;
+  if (p.op === "invite") { partyInv[p.id] = e; messageTone("friendadd");
+    toast(`<b>${esc(e.nick)}</b> wants to ${p.item.type === "pod" || p.item.type === "radio" ? "listen" : "watch"} together: <b>${esc(p.item.name || "")}</b>`, `<button class="mini" data-ptyjoin="${esc(p.id)}"><b>Join</b></button><button class="mini" data-ptyno>Not now</button>`);
+    say("j b", `*** 👥 <b>${esc(e.nick)}#${esc(e.tag)}</b> invited you to ${esc(p.item.name || "watch together")}.`); return; }
+  if (!party || party.with !== e.pub || (p.id && p.id !== party.id)) return;
+  if (p.op === "join") { setStatus(`👥 ${e.nick} joined`); partySend(partyEl().paused ? "pause" : "play"); return; }
+  if (p.op === "leave") { setStatus(`👥 ${e.nick} left the party`); party = null; partyBadge(); return; }
+  const el = partyEl(); party.quiet = Date.now();
+  const live = md.item && (md.item.type === "radio" || (md.item.type === "tv" && !isFinite(el.duration)));
+  if (!live && Math.abs((el.currentTime || 0) - p.t) > 2.5) el.currentTime = p.t;
+  if (p.op === "pause" && !el.paused) el.pause();
+  if (p.op === "play" && el.paused) el.play().catch(() => {});
+}
+for (const id of ["mdAudio", "mdVideo"]) { const el = $(id);
+  el.addEventListener("play", () => { if (party && Date.now() - (party.quiet || 0) > 800) partySend("play"); });
+  el.addEventListener("pause", () => { if (party && Date.now() - (party.quiet || 0) > 800 && !el.ended) partySend("pause"); });
+  el.addEventListener("seeked", () => { if (party && Date.now() - (party.quiet || 0) > 800) partySend("seek"); }); }
+$("mdParty").onclick = partyInviteDlg;
+function toast(html, actions) { const t = $("toast"); t.innerHTML = `<div>${html}</div><div class="row">${actions || ""}<button class="mini x" data-ptyno title="Close">×</button></div>`; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => { t.hidden = true; }, 60000); }
+
+/* ---------- command bar (Ctrl+K) ---------- */
+const PCMDS = [
+  ["Browse", "hub:browse", "Hub"], ["Watch", "hub:watch", "Hub"], ["Listen", "hub:listen", "Hub"], ["Chat", "hub:chat", "Hub"], ["Drive", "hub:drive", "Hub"],
+  ["TV channels", "go:tv:", "Watch"], ["Networks catalogs", "go:networks:", "Watch"], ["Live streams", "tab:streams", "Watch"], ["Stream map", "tab:map", "Watch"], ["Watch screens", "tab:watch", "Watch"],
+  ["Radio", "go:radio:", "Listen"], ["Podcasts", "go:podcasts:", "Listen"], ["Audiobooks", "go:books:", "Listen"],
+  ["My Drive", "go:drive:/all", "Drive"], ["Hive folders", "tab:hive", "Drive"], ["Storage and clear cache", "go:storage:", "Drive"], ["Privacy and shield", "go:privacy:", "Drive"], ["Your stats", "tab:stats", "Drive"],
+  ["New tab", "x:newtab", "Action"], ["Themes", "themes", "Action"], ["Keyboard shortcuts", "shortcuts", "Action"], ["Show or hide the top panel", "toptoggle", "Action"],
+  ["Watch together with a friend", "x:party", "Action"], ["Portable mode", "x:portable", "Action"], ["Setup: Kick and Twitch keys", "keys", "Action"], ["Portal chat account", "pxacct", "Action"],
+  ["Clear torrent downloads", "x:clear:torrents", "Action"], ["Clear radio and TV lists", "x:clear:caches", "Action"], ["Check for updates", "x:update", "Action"],
+];
+const pal = { sel: 0, rows: [], seq: 0, t: 0 };
+function openPalette(pre) {
+  const p = $("pal"); p.hidden = false; const i = $("palIn"); i.value = pre || ""; i.focus(); i.select(); palRender();
+}
+function closePalette() { $("pal").hidden = true; }
+const fuzzy = (q, s) => { s = s.toLowerCase(); if (s.includes(q)) return 3 - s.indexOf(q) / 100; let j = 0; for (const c of s) if (c === q[j]) j++; return j === q.length ? 1 : 0; };
+function palRows(q) {
+  const out = [], ql = q.toLowerCase().trim(), sl = q.match(/^\/(\w+)\s*(.*)$/);
+  if (sl) { const [, c, a] = sl, A = a.trim();
+    const map = { radio: ["Radio", `go:radio:/${encodeURIComponent(A)}`], tv: ["TV", `go:tv:/${encodeURIComponent(A)}`], pod: ["Podcasts", `go:podcasts:/${encodeURIComponent(A)}`], book: ["Audiobooks", `go:books:/${encodeURIComponent(A)}`], net: ["Networks", `go:networks:/${A}`], w: ["Web", `web:${A}`] };
+    if (map[c]) out.push({ t: `${map[c][0]}${A ? `: “${A}”` : ""}`, go: map[c][1], g: "Command" });
+    if (c === "dm") ((px.st && px.st.friends) || []).filter(f => !A || f.nick.toLowerCase().startsWith(A.toLowerCase())).slice(0, 6).forEach(f => out.push({ t: `Message ${f.nick}#${f.tag}`, go: `dm:${f.pub}`, g: "Friends" }));
+    if (!out.length) out.push({ t: "Commands: /radio /tv /pod /book /net /w /dm", go: "", g: "Help" });
+    return out;
+  }
+  if (!ql) { PCMDS.filter(c => c[2] === "Hub").forEach(c => out.push({ t: c[0], go: c[1], g: "Go to" }));
+    Object.entries(lpos).filter(([, p]) => !p.done && p.t > 20).sort((a, b) => b[1].at - a[1].at).slice(0, 3).forEach(([u, p]) => out.push({ t: `Continue: ${p.name}`, sub: p.show, go: `resume:${u}`, g: "Listening" }));
+    trail.slice(0, 5).forEach(t => out.push({ t: t.title, sub: hostOf(t.url), go: t.url, g: "Recent pages" })); return out; }
+  if (looksLikeUrl(q.trim())) out.push({ t: `Open ${q.trim()}`, go: q.trim(), g: "Web" });
+  out.push({ t: `Search the web for “${q.trim()}”`, go: `web:${q.trim()}`, g: "Web" });
+  PCMDS.map(c => ({ c, s: fuzzy(ql, c[0]) })).filter(x => x.s).sort((a, b) => b.s - a.s).slice(0, 6).forEach(({ c }) => out.push({ t: c[0], go: c[1], g: c[2] === "Action" ? "Actions" : "Go to" }));
+  const hits = (arr, f) => arr.map(x => ({ x, s: fuzzy(ql, f(x) || "") })).filter(y => y.s >= 1).sort((a, b) => b.s - a.s).map(y => y.x);
+  hits(bms, b => b.title).slice(0, 4).forEach(b => out.push({ t: b.title, sub: hostOf(b.url), go: b.url, g: "Bookmarks" }));
+  try { hits(driveAll(), i => i.title).slice(0, 5).forEach(i => out.push({ t: i.title || i.url, sub: i.folder && i.folder.name, go: i.url, g: "Drive" })); } catch {}
+  hits(trail, t => t.title).slice(0, 4).forEach(t => out.push({ t: t.title, sub: hostOf(t.url), go: t.url, g: "Trail" }));
+  hits(pods, s => s.title).slice(0, 4).forEach(s => out.push({ t: s.title, sub: "Your show", go: `show:${s.feed}`, g: "Podcasts" }));
+  hits((px.st && px.st.friends) || [], f => f.nick).slice(0, 4).forEach(f => out.push({ t: `Message ${f.nick}#${f.tag}`, go: `dm:${f.pub}`, g: "Friends" }));
+  return out;
+}
+async function palMore(q, seq) {
+  if (STATIC || q.length < 3 || q.startsWith("/")) return;
+  const get = (u, f) => fetch(u).then(r => r.ok ? r.json() : {}).then(f).catch(() => []);
+  const [ps, rs, bs] = await Promise.all([
+    get(`/api/podcasts?q=${encodeURIComponent(q)}`, d => (d.shows || []).slice(0, 4).map(s => ({ t: s.title, sub: s.author, go: `show:${s.feed}`, g: "Podcasts", art: s.art }))),
+    get(`/api/radio?q=${encodeURIComponent(q)}&limit=4`, d => (d.stations || []).slice(0, 4).map(s => ({ t: s.name, sub: [s.state, s.country].filter(Boolean).join(", "), go: `radio:${JSON.stringify(awStation(s))}`, g: "Radio" }))),
+    get(`/api/books?q=${encodeURIComponent(q)}`, d => (d.books || []).slice(0, 3).map(b => ({ t: b.title, sub: b.author, go: `book:${b.id}`, g: "Audiobooks" }))),
+  ]);
+  if (seq !== pal.seq || $("pal").hidden) return;
+  pal.rows = pal.rows.concat(ps, rs, bs); palDraw();
+}
+function palRender() { const q = $("palIn").value; pal.seq++; pal.rows = palRows(q); pal.sel = 0; palDraw(); clearTimeout(pal.t); const s = pal.seq; pal.t = setTimeout(() => palMore(q.trim(), s), 350); }
+function palDraw() {
+  let last = ""; $("palList").innerHTML = pal.rows.map((r, i) => { const h = r.g !== last ? `<div class="pg">${esc(r.g)}</div>` : ""; last = r.g;
+    return h + `<div class="pr${i === pal.sel ? " on" : ""}" data-pi="${i}"><span>${esc(r.t)}</span>${r.sub ? `<span class="hint">${esc(r.sub)}</span>` : ""}</div>`; }).join("");
+  const on = $("palList").querySelector(".pr.on"); if (on) on.scrollIntoView({ block: "nearest" });
+}
+function palGo(r) {
+  if (!r || !r.go) return; closePalette(); const g = r.go;
+  if (g.startsWith("hub:")) goHub(g.slice(4));
+  else if (g.startsWith("go:") || g.startsWith("tab:")) goSection(g);
+  else if (g.startsWith("web:")) { if (tab !== "browse") showTab("browse"); openBTab(g.slice(4)); }
+  else if (g.startsWith("dm:")) { showTab("chat"); const el = document.querySelector(`[data-fr="${CSS.escape(g.slice(3))}"]`); if (el) el.click(); }
+  else if (g.startsWith("show:")) { goSection("go:podcasts:"); setTimeout(() => podShow({ feed: g.slice(5), title: r.t, art: r.art || "" }), 50); }
+  else if (g.startsWith("book:")) { goSection("go:books:"); setTimeout(() => bookOpen({ id: g.slice(5), title: r.t }), 50); }
+  else if (g.startsWith("radio:")) { try { playMedia(JSON.parse(g.slice(6))); } catch {} }
+  else if (g.startsWith("resume:")) { const u = g.slice(7), p = lpos[u]; if (p) playMedia({ type: "pod", id: "pod:" + u, name: p.name, show: p.show, logo: p.art, url: u, book: p.book, ci: p.ci, feed: p.feed || "" }); }
+  else if (g === "x:newtab") { if (tab !== "browse") showTab("browse"); openBTab(); }
+  else if (g === "x:party") partyInviteDlg();
+  else if (g === "x:portable") portableDlg();
+  else if (g === "x:update") document.querySelector('[data-cmd="update"]') ? document.querySelector('[data-cmd="update"]').click() : goSection("go:privacy:");
+  else if (g.startsWith("x:clear:")) storageClear(g.slice(8));
+  else if (/^(themes|shortcuts|toptoggle|keys|pxacct)$/.test(g)) { const b = document.createElement("button"); b.dataset.cmd = g; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); }
+  else { if (tab !== "browse") showTab("browse"); const cur = br.hist[br.idx]; if (!cur || cur.media || cur.drive) browseTo(g); else openBTab(g); }
+}
+$("palIn").addEventListener("input", palRender);
+$("palIn").addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); pal.sel = Math.max(0, Math.min(pal.rows.length - 1, pal.sel + (e.key === "ArrowDown" ? 1 : -1))); palDraw(); }
+  else if (e.key === "Enter") { e.preventDefault(); palGo(pal.rows[pal.sel]); }
+  else if (e.key === "Escape") closePalette();
+});
+$("palList").addEventListener("click", (e) => { const r = e.target.closest("[data-pi]"); if (r) palGo(pal.rows[+r.dataset.pi]); });
+$("pal").addEventListener("mousedown", (e) => { if (e.target.id === "pal") closePalette(); });
+document.addEventListener("keydown", (e) => {
+  const inField = e.target.closest && e.target.closest("input, textarea, select, [contenteditable]");
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") { e.preventDefault(); $("pal").hidden ? openPalette() : closePalette(); return; }
+  if (!inField && e.key === "?" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); showKeys(); }
+  if (!inField && e.key === " " && md.item && md.item.type === "pod" && tab === "browse" && br.hist[br.idx] && /podcasts|books/.test(br.hist[br.idx].media || "")) { e.preventDefault(); $("mdPlay").click(); }
+});
+
+/* ---------- keyboard shortcuts ---------- */
+function showKeys() {
+  const K = [["Ctrl+K", "Find anything or run a command"], ["Ctrl+1 … Ctrl+5", "Browse, Watch, Listen, Chat, Drive"], ["?", "This list"], ["Ctrl+Shift+T", "Show or hide the top panel"],
+    ["Alt+N / Alt+W", "New tab / close tab"], ["Alt+← / Alt+→", "Back / forward"], ["Alt+1 … Alt+9", "Go to a tab"], ["Ctrl+L or /", "Type an address"], ["Ctrl+click", "Open a link in a background tab"],
+    ["Space", "Play or pause (on Podcasts and Audiobooks)"], ["In the command bar", "/radio jazz · /tv news · /pod history · /book holmes · /net · /w web search · /dm name"]];
+  hd("Keyboard shortcuts", `<table class="keys">${K.map(([k, d]) => `<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(d)}</td></tr>`).join("")}</table><div class="row"><button type="button" data-hdclose><b>Close</b></button></div>`);
+}
+
+/* ---------- privacy and the shield ---------- */
+async function privacyOpen() {
+  const v = $("bView"); v.innerHTML = `<div class="rd wide"><h1 class="t">Privacy</h1><p class="hint">Loading…</p></div>`;
+  let d = null; try { d = STATIC ? null : await lsnApi("/api/app/privacy"); } catch (e) { d = { error: e.message }; }
+  if (!d || d.error) { v.innerHTML = `<div class="rd"><h1 class="t">Privacy</h1><p>${esc(d && d.error || "The privacy panel runs in the app on your computer.")}</p></div>`; return; }
+  const s = d.shield || {}, f = d.flags || {}, c = d.chat, max = Math.max(1, ...(s.top || []).map(x => x.n));
+  const row = (on, name, note, warn) => `<div class="pv-row"><span class="pv-dot ${on ? (warn ? "warn" : "on") : "off"}">${on ? (warn ? "!" : "✓") : "–"}</span><div><b>${esc(name)}</b><span class="hint">${esc(note)}</span></div></div>`;
+  const chatNote = !f.p2p ? "Switched off" : !c || !c.signedIn ? "On, not signed in" : c.mode === "direct" ? "Direct: people you chat with can see your IP address" : `Over Tor: your IP address stays hidden${c.torReady === false ? " (Tor is still starting)" : ""}`;
+  v.innerHTML = `<div class="rd wide pv"><h1 class="t">Privacy</h1>
+    <div class="pv-grid">
+      <section class="pv-card"><h3>🛡 Shield ${s.on ? "<span class='pv-on'>ON</span>" : "<span class='pv-off'>OFF</span>"}</h3>
+        <div class="pv-big"><b>${fmt.format(s.total || 0)}</b><span>ads and trackers stopped</span></div>
+        <div class="pv-kpis"><div><b>${fmt.format(s.today || 0)}</b><span>today</span></div><div><b>${fmt.format(s.week || 0)}</b><span>this week</span></div><div><b>${fmt.format(s.reader || 0)}</b><span>in Reader</span></div><div><b>${fmt.format(s.windows || 0)}</b><span>in page windows</span></div></div>
+        ${(s.top || []).length ? `<h4>Most blocked</h4>${s.top.map(x => `<div class="pv-bar"><span>${esc(x.host)}</span><i style="width:${(100 * x.n / max).toFixed(1)}%"></i><b>${fmt.format(x.n)}</b></div>`).join("")}` : `<p class="hint">Nothing blocked yet. Open a few pages in Reader or in their own window.</p>`}
+        <p class="hint">Reader view never runs a page's scripts and leaves out pictures, frames and links from ${fmt.format(s.list || 0)} known ad and tracker networks. Pages in their own window get ads hidden and tracker requests stopped. Only host names are counted, on this computer. Start with --no-shield to switch it off.</p>
+        <button class="mini" id="pvReset">Reset counts</button></section>
+      <section class="pv-card"><h3>What reaches the internet</h3>
+        ${row(f.p2p, "Portal chat", chatNote, c && c.mode === "direct")}
+        ${row(f.torrents, "Torrents", f.torrents ? "Only when you play one. While it plays, other people sharing it can see your IP address." : "Switched off (--no-torrents)", f.torrents)}
+        ${row(f.news, "Headlines and prices", f.news ? "Your portal fetches public news feeds and prices a few times an hour. Nothing about you is sent." : "Switched off (--no-news)")}
+        ${row(f.update_check, "Update check", f.update_check ? "Asks GitHub for the latest version, every 3 hours." : "Switched off (--no-update-check)")}
+        ${row(f.tiktok, "TikTok LIVE checks", f.tiktok ? "Unofficial: checks the TikTok names you added." : "Switched off")}
+        ${row(!f.official_only, "Kick channel pages", f.official_only ? "Official API only (--official-only)" : "Reads public channel pages for social links.")}
+        ${row(f.phone, "Phone access", f.phone ? "Phones on your Wi-Fi can open the portal with the key link." : "Only this computer can open the portal.", f.phone)}
+        <p class="hint">Every unofficial feed has a switch: --official-only, --no-tiktok, --no-torrents, --no-p2p, --no-news, --no-update-check, --no-shield.</p></section>
+      <section class="pv-card"><h3>Kept on this computer</h3>
+        <div class="pv-row"><span class="pv-dot on">✓</span><div><b>Trail</b><span class="hint">${fmt.format(trail.length)} ${trail.length === 1 ? "page" : "pages"} you opened</span></div><button class="mini" data-pvclear="trail">Clear</button></div>
+        <div class="pv-row"><span class="pv-dot on">✓</span><div><b>Your stats</b><span class="hint">${fmt.format(act.ev.length)} ${act.ev.length === 1 ? "thing" : "things"} you read, watched and heard</span></div><button class="mini" data-pvclear="act">Clear</button></div>
+        <div class="pv-row"><span class="pv-dot on">✓</span><div><b>Listening progress</b><span class="hint">${fmt.format(Object.keys(lpos).length)} ${Object.keys(lpos).length === 1 ? "episode or chapter" : "episodes and chapters"}</span></div><button class="mini" data-pvclear="lpos">Clear</button></div>
+        <div class="pv-row"><span class="pv-dot ${d.portable ? "on" : "off"}">${d.portable ? "✓" : "–"}</span><div><b>Portable mode</b><span class="hint">${d.portable ? "Everything is kept in the KHA Data folder next to the app." : "Your data is kept in your user folder."}</span></div><button class="mini" data-cmdx="x:portable">Change…</button></div>
+        <p class="hint">None of this leaves your computer. Friends and messages are end-to-end encrypted.</p></section>
+    </div></div>`;
+}
+document.addEventListener("click", async (e) => {
+  if (e.target.id === "pvReset") { if (e.target.dataset.sure) { await fetch("/api/app/shield-reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); privacyOpen(); } else { e.target.dataset.sure = 1; e.target.textContent = "Press again to reset"; } return; }
+  const c = e.target.closest("[data-pvclear]"); if (c) { if (!c.dataset.sure) { c.dataset.sure = 1; c.textContent = "Sure?"; return; }
+    const k = c.dataset.pvclear; if (k === "trail") { trail = []; lsSet("kickscope.trail", trail); $("bTrailBtn").textContent = "Trail (0)"; }
+    if (k === "act") { act.ev = []; act.days = {}; act.secs = {}; lsSet("kha.activity", act); } if (k === "lpos") { lpos = {}; lsSet("kha.lpos", lpos); }
+    br.hist[br.idx] && br.hist[br.idx].media === "storage" ? storageOpen() : privacyOpen(); return; }
+  const x = e.target.closest("[data-cmdx]"); if (x) palGo({ go: x.dataset.cmdx });
+});
+
+/* ---------- storage and clearing caches ---------- */
+const fmtBytes = (b) => b == null ? "" : b < 1024 ? `${b} B` : b < 1048576 ? `${(b / 1024).toFixed(0)} KB` : b < 1073741824 ? `${(b / 1048576).toFixed(1)} MB` : `${(b / 1073741824).toFixed(2)} GB`;
+async function storageOpen() {
+  const v = $("bView"); v.innerHTML = `<div class="rd wide"><h1 class="t">Storage</h1><p class="hint">Measuring…</p></div>`;
+  let d = null; try { d = STATIC ? null : await lsnApi("/api/app/storage"); } catch (e) { d = { error: e.message }; }
+  if (!d || d.error) { v.innerHTML = `<div class="rd"><h1 class="t">Storage</h1><p>${esc(d && d.error || "Storage runs in the app on your computer.")}</p></div>`; return; }
+  const total = d.parts.reduce((a, p) => a + p.bytes, 0), lsBytes = Object.keys(localStorage).reduce((a, k) => a + (localStorage.getItem(k) || "").length * 2, 0);
+  v.innerHTML = `<div class="rd wide pv"><h1 class="t">Storage</h1>
+    <div class="pv-big"><b>${fmtBytes(total)}</b><span>of downloads and caches${d.free != null ? ` · ${fmtBytes(d.free)} free on this drive` : ""}</span></div>
+    <section class="pv-card">${d.parts.map(p => `<div class="pv-row"><span class="pv-size">${fmtBytes(p.bytes)}</span><div><b>${esc(p.label)}</b><span class="hint">${esc(p.note)}</span></div><button class="mini" data-stclear="${esc(p.key)}" ${p.bytes ? "" : "disabled"}>Clear</button></div>`).join("")}
+      <div class="row" style="margin-top:8px"><button id="stAll" ${total ? "" : "disabled"}><b>Clear downloads and caches</b></button><span class="hint">Your friends, chat identity, keys, Drive folders and settings are never touched here.</span></div></section>
+    <section class="pv-card"><h3>In the portal window</h3>
+      <div class="pv-row"><span class="pv-size">${fmtBytes(lsBytes)}</span><div><b>Trail, stats, tabs and listening progress</b><span class="hint">${fmt.format(trail.length)} trail pages · ${fmt.format(act.ev.length)} stats entries · ${fmt.format(Object.keys(lpos).length)} listening positions</span></div></div>
+      <div class="row"><button class="mini" data-pvclear="trail">Clear trail</button><button class="mini" data-pvclear="act">Clear stats</button><button class="mini" data-pvclear="lpos">Clear listening progress</button></div></section>
+    <p class="hint">Data folder: ${esc(d.folder)}</p></div>`;
+}
+async function storageClear(what) {
+  try { const r = await fetch("/api/app/storage-clear", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ what }) }); const d = await r.json();
+    if (d.error) throw new Error(d.error); if (/^tor:/.test((md.item || {}).id || "") && (what === "torrents" || what === "all")) stopMedia();
+    setStatus(`Cleared ${fmtBytes(d.freed || 0)}`); if (br.hist[br.idx] && br.hist[br.idx].media === "storage") storageOpen(); } catch (e) { setStatus(e.message); }
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-stclear]"); if (b) storageClear(b.dataset.stclear); if (e.target.closest("#stAll")) storageClear("all"); });
+
+/* ---------- portable mode ---------- */
+async function portableDlg() {
+  let d = {}; try { d = await lsnApi("/api/app/privacy"); } catch {}
+  hd("Portable mode", `<p>Portable mode keeps everything (friends, chat identity, keys, Drive, settings) in a <b>KHA Data</b> folder next to the app, so the whole portal runs from a USB stick and leaves nothing on the computer.</p>
+    <p>${d.frozen === false ? "You're running the portal from its source folder, which already keeps everything in that folder." : d.portable ? "Portable mode is <b>on</b>." : "Portable mode is <b>off</b>: your data lives in your user folder."}</p>
+    <p class="hint">After turning it on, restart the portal. Your current data is copied over on the first portable start.</p>
+    <div class="row">${d.frozen === false ? "" : `<button type="button" id="ptOn" data-on="${d.portable ? "" : "1"}"><b>${d.portable ? "Turn off" : "Turn on"}</b></button>`}<button type="button" data-hdclose>Close</button></div>`);
+}
+document.addEventListener("click", async (e) => { if (e.target.closest("#ptOn")) { const on = !!e.target.closest("#ptOn").dataset.on;
+  try { const r = await fetch("/api/app/portable", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ on }) }); const d = await r.json(); if (d.error) throw new Error(d.error);
+    $("hdForm").innerHTML = `<p>Done. Restart the portal to use ${esc(d.folder)}.</p><div class="row"><button type="button" data-hdclose>OK</button></div>`; } catch (err) { setStatus(err.message); } } });
+
+/* ---------- Reader extras: shield count, reading time, summary, follow ---------- */
+function rdTools(d) {
+  if (!d || d.kind !== "page") return "";
+  const words = (d.blocks || []).reduce((a, b) => a + b.segs.reduce((x, s) => x + s.t.split(/\s+/).length, 0), 0), mins = Math.max(1, Math.round(words / 230));
+  const prose = (d.blocks || []).filter(b => b.tag === "p" || b.tag === "blockquote").map(b => b.segs.map(s => s.t).join("")).filter(t => /[.!?]["'”’)]?\s*$/.test(t) && t.split(/\s+/).length >= 12);
+  const proseWords = prose.reduce((a, t) => a + t.split(/\s+/).length, 0);
+  const fd = (d.feeds || [])[0], fol = fd && feedsList().includes(fd.url);
+  return `<div class="rdtools"><span title="Ads and trackers this page tried to load that Reader left out">🛡 ${fmt.format(d.blocked || 0)} blocked</span><span>≈ ${mins} min read</span>
+    ${proseWords > 250 && prose.length >= 4 ? `<button class="mini" data-rdsum>✦ Summarise</button>` : ""}${fd ? `<button class="mini${fol ? " on" : ""}" data-rdfollow="${esc(fd.url)}" title="Show this site's newest posts on the new tab">${fol ? "✓ Following" : "+ Follow site"}</button>` : ""}</div><div id="rdSum"></div>`;
+}
+document.addEventListener("click", async (e) => {
+  if (e.target.closest("[data-rdsum]")) { const d = br.page, box = $("rdSum"); if (!d || !box) return; box.innerHTML = `<p class="hint">Summarising on this computer…</p>`;
+    const text = (d.blocks || []).filter(b => b.tag === "p" || b.tag === "blockquote").map(b => b.segs.map(s => s.t).join("")).join("\n");
+    try { const r = await fetch("/api/summarise", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, n: 5 }) }); const s = await r.json();
+      box.innerHTML = s.points && s.points.length ? `<div class="rdsum"><b>Summary</b><span class="hint"> · made on this computer from the page's key sentences</span><ul>${s.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul></div>` : `<p class="hint">This page is too short to summarise.</p>`; }
+    catch { box.innerHTML = `<p class="hint">Couldn't summarise this page.</p>`; } return; }
+  const f = e.target.closest("[data-rdfollow]"); if (f) { const u = f.dataset.rdfollow, l = feedsList(), i = l.indexOf(u); if (i >= 0) l.splice(i, 1); else l.unshift(u);
+    localStorage.setItem("kha.feeds", JSON.stringify(l.slice(0, 30))); nt.feeds = null; f.classList.toggle("on", i < 0); f.textContent = i < 0 ? "✓ Following" : "+ Follow site"; }
+});
+/* ---------- followed feeds on the new tab ---------- */
+function feedsList() { return lsGet("kha.feeds", []); }
+
+/* ---------- hubs: Browse, Watch, Listen, Chat, Drive ---------- */
+const HUBSEC = { browse: ["tab:browse"], watch: ["tab:watch", "go:tv:", "go:networks:", "tab:streams", "tab:map"], listen: ["go:podcasts:", "go:books:", "go:radio:"], chat: ["tab:chat"], drive: ["go:drive:/all", "tab:hive", "go:storage:", "go:privacy:", "tab:stats"] };
+let hubLast = lsGet("kha.hublast", {});
+function entrySec(e) { return !e ? "tab:browse" : e.media ? `go:${e.media}:` : e.drive ? "go:drive:/all" : "tab:browse"; }
+function curSection() { return tab === "browse" ? entrySec(br && br.hist[br.idx]) : "tab:" + tab; }
+function hubOf(sec) { for (const h in HUBSEC) if (HUBSEC[h].includes(sec)) return h; return ["tab:locations", "tab:worlds", "tab:random"].includes(sec) ? "watch" : "browse"; }
+function renderHub() {
+  let sec, h; try { if (!br) return; sec = curSection(); h = hubOf(sec); } catch { return; }
+  document.querySelectorAll(".tb[data-hub]").forEach(b => b.classList.toggle("on", b.dataset.hub === h));
+  document.body.dataset.hub = h; document.body.classList.toggle("drvpage", sec === "go:drive:/all");
+  const bar = $("hubBar"); bar.hidden = !bar.querySelector(`[data-h="${h}"]`);
+  bar.querySelectorAll("[data-h]").forEach(b => { b.hidden = b.dataset.h !== h; b.classList.toggle("on", b.dataset.hubgo === sec); });
+  if (hubLast[h] !== sec) { hubLast[h] = sec; lsSet("kha.hublast", hubLast); }
+}
+function goSection(c) {
+  if (c.startsWith("tab:")) { showTab(c.slice(4)); return; }
+  const input = c.slice(3), e = entryFor(input), same = (x) => x && (e.media ? x.media === e.media : e.drive ? !!x.drive : false);
+  if (!window.__bt) { showTab("browse"); browseTo(input); return; }
+  if (tab !== "browse") showTab("browse");
+  const cur = br.hist[br.idx];
+  if (same(cur) && !(e.q && e.q !== cur.q)) { renderHub(); return; }
+  const i = BT.tabs.findIndex(t => same(t.hist[t.idx]));
+  if (i >= 0 && !e.q) { switchBTab(i); renderHub(); return; }
+  if (!cur || cur.media || cur.drive) browseTo(input); else openBTab(input);
+}
+function goHub(h) {
+  if (h === "browse") {
+    showTab("browse"); const cur = br.hist[br.idx];
+    if (cur && (cur.media || cur.drive)) { const i = BT.tabs.findIndex(t => { const x = t.hist[t.idx]; return !x || !(x.media || x.drive); }); if (i >= 0) switchBTab(i); else openBTab(); }
+    renderHub(); return;
+  }
+  goSection(hubLast[h] && HUBSEC[h].includes(hubLast[h]) ? hubLast[h] : HUBSEC[h][0]);
+}
+document.querySelectorAll(".tb[data-hub]").forEach(b => b.addEventListener("click", () => goHub(b.dataset.hub)));
+$("hubBar").addEventListener("click", (e) => { const b = e.target.closest("[data-hubgo]"); if (b) goSection(b.dataset.hubgo); });
+document.addEventListener("keydown", (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+  const h = ["browse", "watch", "listen", "chat", "drive"][+e.key - 1]; if (h && /^[1-5]$/.test(e.key)) { e.preventDefault(); goHub(h); }
 });
 /* ---------- browser tabs, bookmarks, suggestions ---------- */
 function entryFor(t) {
   t = String(t || "").trim();
   if (/^drive:/i.test(t)) return { drive: t.slice(6).replace(/^\/+/, "") || "all" };
   const nm = t.match(/^networks:\/*(.*)$/i); if (nm) return { media: "networks", q: nm[1] || "" };
+  const pm = t.match(/^(podcasts|books|storage|privacy):\/*(.*)$/i); if (pm) return { media: pm[1].toLowerCase(), q: pm[2] ? decodeURIComponent(pm[2]) : "" };
   const mm = t.match(/^(radio|tv):\/*(.*)$/i); if (mm) return { media: mm[1].toLowerCase(), q: mm[2] ? decodeURIComponent(mm[2]) : "" };
   if (looksLikeUrl(t)) return { url: /^https?:\/\//i.test(t) ? t : "https://" + t };
   const n = t.replace(/^@/, "").toLowerCase(), hit = data && data.streams.find(x => [x.name, x.display, bareName(x.slug)].some(v => v && String(v).toLowerCase() === n));
@@ -3809,12 +4380,8 @@ function bChrome(entry) {
   return pl;
 }
 function syncModeBtns() { [...$("bMode").children].forEach(x => x.classList.toggle("on", x.dataset.m === br.mode)); }
-const bTitle = (t) => t.title || (t.hist[t.idx] ? (t.hist[t.idx].drive ? "Drive" : t.hist[t.idx].media ? (t.hist[t.idx].media === "tv" ? "📺 TV" : t.hist[t.idx].media === "networks" ? (t.title || "Networks") : "📻 Radio") : t.hist[t.idx].q ? `“${t.hist[t.idx].q}”` : hostOf(t.hist[t.idx].url)) : "New tab");
-function tbMediaState() {
-  const e = tab === "browse" && br.hist[br.idx], m = e && e.media;
-  $("tbRadio").classList.toggle("on", m === "radio"); $("tbTv").classList.toggle("on", m === "tv"); $("tbNet").classList.toggle("on", m === "networks");
-  const bb = document.querySelector('.tb[data-tab="browse"]'); if (bb) bb.classList.toggle("on", tab === "browse" && !m);
-}
+const bTitle = (t) => t.title || (t.hist[t.idx] ? (t.hist[t.idx].drive ? "Drive" : t.hist[t.idx].media ? (t.hist[t.idx].media === "tv" ? "📺 TV" : t.hist[t.idx].media === "networks" ? (t.title || "Networks") : t.hist[t.idx].media === "podcasts" ? "Podcasts" : t.hist[t.idx].media === "books" ? "Audiobooks" : t.hist[t.idx].media === "storage" ? "Storage" : t.hist[t.idx].media === "privacy" ? "Privacy" : "📻 Radio") : t.hist[t.idx].q ? `“${t.hist[t.idx].q}”` : hostOf(t.hist[t.idx].url)) : "New tab");
+function tbMediaState() { renderHub(); }
 function renderBTabs() {
   if (!BT.tabs.length) return;
   tbMediaState();
@@ -3923,9 +4490,6 @@ function renderDrive() {
   const all = driveAll(), cur = br.hist[br.idx] && br.hist[br.idx].drive;
   const fs = visibleFolders().slice().sort((a, b) => (a.name || "").localeCompare(b.name || ""));
   el.innerHTML = `<div class="dh"><span style="flex:1">▤ My Drive</span><button class="mini" data-dnew title="New folder">+ Folder</button></div>
-    <div class="dr" data-go="radio:"><span class="em">📻</span><span class="nm">Radio</span><span class="cnt">live</span></div>
-    <div class="dr" data-go="tv:"><span class="em">📺</span><span class="nm">TV</span><span class="cnt">live</span></div>
-    <div class="dr" data-go="networks:"><span class="em">◈</span><span class="nm">Networks</span><span class="cnt">catalogs</span></div>
     <div class="dr${cur === "all" ? " on" : ""}" data-dview="all"><span class="em">★</span><span class="nm">Everything</span><span class="cnt">${all.length || ""}</span></div>
     ${DKINDS.map(([k, ic, label]) => { const n = all.filter(i => kindOfUrl(i.url) === k).length; return `<div class="dr${cur === k ? " on" : ""}" data-dview="${k}"><span class="em">${ic}</span><span class="nm">${label}</span><span class="cnt">${n || ""}</span></div>`; }).join("")}
     <div class="dh" style="top:26px">Folders</div>
@@ -3982,10 +4546,10 @@ let mediaMeta = lsGet("kickscope.media", {});
 const aw = { kind: "radio", rows: null, tv: null, list: [], cur: null, q: "", cc: "", cat: "", rot: [-10, -25], k: 1, drag: null, idle: 0, raf: 0, hover: null, canvas: null, sel: null, busy: 0 };
 const md = { item: null, hls: null, tries: 0, timer: 0 };
 async function apiJson(url) {
-  let r; try { r = await fetch(url); } catch { throw new Error("The KHA INFOTEC PORTAL server on your computer isn't answering. Make sure the black KHA INFOTEC PORTAL window is open"); }
+  let r; try { r = await fetch(url); } catch { throw new Error("The KHA INFOTECH PORTAL server on your computer isn't answering. Make sure the black KHA INFOTECH PORTAL window is open"); }
   const t = await r.text();
   let d; try { d = JSON.parse(t); }
-  catch { throw new Error(r.status === 404 ? "Your KHA INFOTEC PORTAL server is an older version that doesn't have radio and TV yet. Copy every file from the latest zip into your KHA INFOTEC PORTAL folder (server.py and media.py too), then close the black KHA INFOTEC PORTAL window and start it again" : `The server sent something unexpected (${r.status})`); }
+  catch { throw new Error(r.status === 404 ? "Your KHA INFOTECH PORTAL server is an older version that doesn't have radio and TV yet. Copy every file from the latest zip into your KHA INFOTECH PORTAL folder (server.py and media.py too), then close the black KHA INFOTECH PORTAL window and start it again" : `The server sent something unexpected (${r.status})`); }
   if (!r.ok && d && d.error) throw new Error(d.error);
   return d;
 }
@@ -4004,7 +4568,7 @@ function awOpen(kind, q) {
     ${radio ? `<div class="awglobe" id="awGlobe"><canvas id="awCanvas"></canvas><div class="awhover" id="awHover"></div><span class="awtip">Drag to spin · scroll or pinch to zoom · click a glowing dot to tune in</span></div>`
       : `<div class="awmain"><div class="awscreen" id="awScreen">Pick a channel to start watching</div><div class="awglobe" id="awGlobe"><canvas id="awCanvas"></canvas><div class="awhover" id="awHover"></div><span class="awtip">Brighter countries have more channels. Click one to list them.</span></div></div>`}
     <div class="awside">${radio ? `<div class="chips">${genres.map(g => `<button data-awg="${g}">${g}</button>`).join("")}</div>` : ""}<div class="hint" id="awCount"></div><div class="awlist" id="awList"><p class="hint" style="padding:8px">Loading…</p></div></div></div>`;
-  if (STATIC) { $("awList").innerHTML = `<p style="padding:8px">Radio and TV play in the KHA INFOTEC PORTAL app on your computer. This hosted page isn't allowed to reach the station directories. Download the zip and run start-kha-portal.bat.</p>`; }
+  if (STATIC) { $("awList").innerHTML = `<p style="padding:8px">Radio and TV play in the KHA INFOTECH PORTAL app on your computer. This hosted page isn't allowed to reach the station directories. Download the zip and run start-kha-portal.bat.</p>`; }
   awGlobeInit();
   if (STATIC) return;
   if (radio) { awLoadRows(); if (aw.q) awSearch(); else awShowNear(); }
@@ -4144,23 +4708,27 @@ function loadHls() { return window.Hls ? Promise.resolve(window.Hls) : new Promi
 function mdMsg(t) { $("mdMsg").textContent = t || ""; }
 function stopMedia() {
   clearTimeout(md.timer); if (md.hls) { try { md.hls.destroy(); } catch {} md.hls = null; }
+  if (md.item && md.item.type === "pod") podSavePos(md.item, false);
+  const au = $("mdAudio"); au.onloadedmetadata = au.ontimeupdate = au.onpause = au.onplay = au.onended = null;
   for (const el of [$("mdVideo"), $("mdAudio")]) { try { el.pause(); } catch {} el.removeAttribute("src"); el.load(); }
   const had = md.item; md.item = null; $("mdock").hidden = true;
   if (had && screens.includes("m:" + had.id)) { screens = screens.filter(k => k !== "m:" + had.id); screensKey = ""; if (tab === "watch") renderWatch(); } document.querySelectorAll(".aw .st.on").forEach(x => x.classList.remove("on")); awKick();
 }
 async function playMedia(it) {
   if (!it) return; stopMedia(); md.item = it; md.tries = 0;
-  actLog(it.type === "radio" ? "radio" : /^tor:/.test(it.id || "") ? "torrent" : /^net:/.test(it.id || "") ? "video" : "tv", it.name, it.url || "");
-  if (it.url) { mediaMeta[it.url] = { type: it.type, id: it.id, name: it.name, cc: it.cc, place: it.place, tag: it.tag, url: it.url, logo: it.logo, play: it.play, lat: it.lat, lon: it.lon, streams: it.streams, cats: it.cats };
+  actLog(it.type === "pod" ? "listen" : it.type === "radio" ? "radio" : /^tor:/.test(it.id || "") ? "torrent" : /^net:/.test(it.id || "") ? "video" : "tv", it.name, it.type === "pod" && /^blob:/.test(it.url) ? "" : it.url || "");
+  if (it.url && it.type !== "pod") { mediaMeta[it.url] = { type: it.type, id: it.id, name: it.name, cc: it.cc, place: it.place, tag: it.tag, url: it.url, logo: it.logo, play: it.play, lat: it.lat, lon: it.lon, streams: it.streams, cats: it.cats };
     const keys = Object.keys(mediaMeta); if (keys.length > 400) keys.slice(0, keys.length - 400).forEach(k => delete mediaMeta[k]); lsSet("kickscope.media", mediaMeta); vmeta[it.url] = it.name; }
-  const dock = $("mdock"); dock.hidden = false; dock.classList.toggle("radio", it.type === "radio");
+  const dock = $("mdock"); dock.hidden = false; dock.classList.toggle("radio", it.type === "radio" || it.type === "pod"); dock.classList.toggle("pod", it.type === "pod"); partyBadge();
   $("mdName").textContent = it.name; $("mdSub").textContent = /^(tor|net):/.test(it.id || "") ? `${/^tor:/.test(it.id) ? "Torrent" : "Video"}${(it.cats || []).length ? " · " + it.cats.join(", ") : ""}` : it.type === "tv" ? `${it.cc ? flag(it.cc) + " " + ccName(it.cc) : "TV"}${(it.cats || []).length ? " · " + it.cats.join(", ") : ""}` : `${it.cc ? flag(it.cc) + " " : ""}${it.place || ""}${it.tag ? " · " + it.tag : ""}`;
   const lg = $("mdLogo"); lg.style.backgroundImage = safeUrl(it.logo) ? `url('${it.logo.replace(/'/g, "%27")}')` : ""; lg.textContent = safeUrl(it.logo) ? "" : it.type === "tv" ? "▭" : "♫";
   document.querySelectorAll(".aw .st").forEach(x => x.classList.toggle("on", aw.list[+x.dataset.awi] && aw.list[+x.dataset.awi].id === it.id));
-  mdMsg(STATIC ? "Radio and TV play in the KHA INFOTEC PORTAL app on your computer." : "Tuning in…"); dockPlace();
+  mdMsg(STATIC ? "Radio and TV play in the KHA INFOTECH PORTAL app on your computer." : "Tuning in…"); dockPlace();
   if (STATIC) return;
   if (it.type === "radio") { fetch(`/api/radio/click?id=${encodeURIComponent(it.id)}`).catch(() => {}); mdPlaySrc(it.play || it.url, !!it.play, $("mdAudio")); }
+  else if (it.type === "pod") podStart(it);
   else mdNextTv();
+  document.querySelectorAll(".lsn .ep").forEach(x => x.classList.remove("on"));
 }
 function mdNextTv() {
   const it = md.item; if (!it || it.type !== "tv") return;
@@ -4202,7 +4770,7 @@ $("mdWatch").onclick = () => { const it = md.item; if (!it || it.type !== "tv") 
   focusScreen = screens.indexOf(key); screensKey = ""; showTab("watch"); renderWatch(); dockPlace(); };
 document.addEventListener("click", (e) => { if (e.target.id !== "wVlc" || !md.item || !md.item.vlc) return; navigator.clipboard.writeText(md.item.vlc).then(() => { e.target.textContent = "Copied"; }, () => {}); });
 $("mdVol").oninput = (e) => { const v = +e.target.value; $("mdVideo").volume = $("mdAudio").volume = v; lsSet("kickscope.vol", v); };
-$("mdOpen").onclick = () => { if (md.item) browseTo(md.item.type + ":"); };
+$("mdOpen").onclick = () => { if (md.item) goSection(md.item.type === "pod" ? (md.item.book ? "go:books:" : "go:podcasts:") : `go:${md.item.type}:`); };
 $("mdSave").onclick = () => { if (md.item && md.item.url) openPicker({ url: md.item.url, title: md.item.name }); };
 $("bView").addEventListener("click", (e) => {
   const k = e.target.closest("[data-awk]"); if (k) { browseTo(k.dataset.awk + ":"); return; }
@@ -4224,7 +4792,7 @@ const netGet = (u) => apiJson("/api/addon?url=" + encodeURIComponent(u));
 const netSave = () => lsSet("kickscope.addons", netAddons);
 const netRisky = (m) => !!((m.behaviorHints || {}).p2p || /torrent/i.test(m.description || ""));
 let netTor = lsGet("kickscope.torrents", { on: false, server: "" });
-const torServer = () => (netTor.server || "/api/stremio").replace(/\/+$/, "");   // through KHA INFOTEC PORTAL's own server by default
+const torServer = () => (netTor.server || "/api/stremio").replace(/\/+$/, "");   // through KHA INFOTECH PORTAL's own server by default
 async function netEnsure() {
   if (netAddons) return netAddons;
   netAddons = [];
@@ -4263,7 +4831,7 @@ function netShell(inner, q) {
 }
 async function netOpen(path) {
   const my = ++net.busy, view = $("bView");
-  if (STATIC) { view.innerHTML = netShell(`<p>NETWORKS runs in the KHA INFOTEC PORTAL app on your computer. It reads catalogs from add-ons that speak the open Stremio add-on protocol, like Cinemeta (movies and series) and YouTube channels.</p>`); return; }
+  if (STATIC) { view.innerHTML = netShell(`<p>NETWORKS runs in the KHA INFOTECH PORTAL app on your computer. It reads catalogs from add-ons that speak the open Stremio add-on protocol, like Cinemeta (movies and series) and YouTube channels.</p>`); return; }
   view.innerHTML = netShell(`<p class="hint">Loading…</p>`);
   await netEnsure(); if (my !== net.busy) return;
   const parts = (path || "").split("/").filter(Boolean);
@@ -4418,7 +4986,7 @@ function netPlay(i) {
 async function netAddonsView(my) {
   $("bView").innerHTML = netShell(`<h3>Your add-ons</h3><div id="netMine"></div>
     <h3>Add an add-on</h3><form class="row" id="netAdd"><input id="netUrl" placeholder="Paste an add-on link ending in manifest.json (stremio:// links work too)" style="flex:1" aria-label="Add-on link"><button><b>+ Add</b></button></form>
-    <p class="hint">Add-ons are small services that speak the open Stremio add-on protocol. KHA INFOTEC PORTAL shows their catalogs and plays direct video links, YouTube and (if you switch it on below) torrents.</p>
+    <p class="hint">Add-ons are small services that speak the open Stremio add-on protocol. KHA INFOTECH PORTAL shows their catalogs and plays direct video links, YouTube and (if you switch it on below) torrents.</p>
     <h3>Torrents</h3><div class="addon" style="display:block"><label><input type="checkbox" id="netTorOn"${netTor.on ? " checked" : ""}> <b>Play torrent sources</b></label>
       <p class="hint" style="margin:6px 0">Torrents play in the portal's <b>built-in torrent engine</b>: nothing else to install. Only the file you watch is downloaded, into a temporary folder that is emptied when it hasn't been watched for 20 minutes. While you watch, it also shares pieces of the file with other people from your internet address, so your internet provider can see what you're sharing. Only play things you have the right to watch, or use a VPN.</p>
       <div class="row"><span class="hint">Use another engine (optional)</span><input id="netTorSrv" value="${esc(netTor.server || "")}" placeholder="Leave empty for the built-in engine, or give a Stremio Service address" style="flex:1"><button type="button" id="netTorTest">Test</button><span class="hint" id="netTorMsg"></span></div></div>
@@ -4476,7 +5044,7 @@ $("bView").addEventListener("submit", async (e) => {
   if (e.target.id === "netForm") { e.preventDefault(); const q = $("netQ").value.trim(); browseTo(netHref(q ? "search/" + encodeURIComponent(q) : "")); }
   if (e.target.id === "netAdd") { e.preventDefault(); try { await netInstall($("netUrl").value); $("netUrl").value = ""; netRenderMine(); setStatus("Add-on added."); } catch (err) { setStatus(err.message || String(err)); } }
 });
-let bLiveOn = lsGet("kickscope.blive", true), bLiveMode = lsGet("kickscope.blivemode", "all");
+let bLiveOn = false, bLiveMode = lsGet("kickscope.blivemode", "all");
 function renderBLive() {
   const el = $("bLive"); el.hidden = !bLiveOn; $("bLiveBtn").classList.toggle("on", bLiveOn); if (!bLiveOn) return;
   const all = data ? data.streams : [], bud = all.filter(x => buddies.has(x.slug)).sort((a, b) => b.viewers - a.viewers);

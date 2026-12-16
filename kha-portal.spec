@@ -1,10 +1,10 @@
-# PyInstaller build for KHA INFOTEC PORTAL.  pyinstaller kha-portal.spec
-# Windows: dist/KHA INFOTEC PORTAL/KHA INFOTEC PORTAL.exe   macOS: dist/KHA INFOTEC PORTAL.app
+# PyInstaller build for KHA INFOTECH PORTAL.  pyinstaller kha-portal.spec
+# Windows: dist/KHA INFOTECH PORTAL/KHA INFOTECH PORTAL.exe   macOS: dist/KHA INFOTECH PORTAL.app
 import sys
 from PyInstaller.utils.hooks import collect_submodules
 
-name = "KHA INFOTEC PORTAL"
-hidden = ["server", "auth", "media", "torrent", "p2pchat", "providers", "reader", "kickchat", "locations", "trends", "ytfeed", "paths", "version", "news"]
+name = "KHA INFOTECH PORTAL"
+hidden = ["server", "auth", "media", "torrent", "p2pchat", "providers", "reader", "kickchat", "locations", "trends", "ytfeed", "paths", "version", "news", "listen", "shield"]
 for opt in ("libtorrent", "cryptography", "webview"):
     try:
         __import__(opt)

@@ -1,6 +1,6 @@
 """Spot streams that are suddenly picking up, measured against their own recent numbers.
 
-Every sweep (about once a minute) KHA INFOTEC PORTAL notes each stream's viewer count.
+Every sweep (about once a minute) KHA INFOTECH PORTAL notes each stream's viewer count.
 A stream is "hot" when it's well above where it sat 10-30 minutes ago, or has
 jumped in the last few minutes. Growth is measured relative to the stream's
 own size, so 12 -> 40 viewers counts as much as 2,000 -> 6,500.

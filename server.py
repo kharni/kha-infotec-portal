@@ -57,6 +57,15 @@ try:
     import news
 except Exception:
     news = None
+try:
+    import listen
+except Exception:
+    listen = None
+try:
+    import shield
+except Exception:
+    shield = None
+FLAGS = {}  # which feeds and features are switched on, for the privacy panel
 CHAT = None  # the peer-to-peer chat node, made in main()
 import reader
 from trends import Trends
@@ -221,7 +230,7 @@ class LiveData:
                 "errors": errors,
                 "platforms": self.platforms(),
                 "coverage_note": (
-                    "Each platform returns at most 100 streams per request. KHA INFOTEC PORTAL "
+                    "Each platform returns at most 100 streams per request. KHA INFOTECH PORTAL "
                     "sweeps the top streams plus the top 100 for each of "
                     f"{len(SWEEP_LANGUAGES)} languages (YouTube: top 50 live, refreshed "
                     "every 20 minutes), so very small streams can be missing."),
@@ -288,7 +297,7 @@ class LiveData:
             for k, v in extra["streams"].items():
                 seen.setdefault(k, v)
             if slow:
-                errors.append(f"Kick asked KHA INFOTEC PORTAL to slow down, so {len(slow)} of its lists will catch up on the next refresh.")
+                errors.append(f"Kick asked KHA INFOTECH PORTAL to slow down, so {len(slow)} of its lists will catch up on the next refresh.")
             return list(seen.values()), errors
         main_ids = set(seen)
         collect([{"category_id": c} for c in top])
@@ -307,7 +316,7 @@ class LiveData:
                 NEW_SWEEP = False
         self._kick_extra = {"at": time.time(), "streams": {k: v for k, v in seen.items() if k not in main_ids}}
         if slow:
-            errors.append(f"Kick asked KHA INFOTEC PORTAL to slow down, so {len(slow)} of its lists will catch up in a few minutes.")
+            errors.append(f"Kick asked KHA INFOTECH PORTAL to slow down, so {len(slow)} of its lists will catch up in a few minutes.")
         return list(seen.values()), errors
 
 
@@ -777,7 +786,7 @@ def demo_youtube(q):
 def _probe(url, timeout=8, method="GET", data=None, headers=None):
     t0 = time.time()
     try:
-        req = urllib.request.Request(url, data=data, method=method, headers={"User-Agent": "KHA-Infotec-Portal/1.0", **(headers or {})})
+        req = urllib.request.Request(url, data=data, method=method, headers={"User-Agent": "KHA-Infotech-Portal/1.0", **(headers or {})})
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return True, f"HTTP {r.status} in {int((time.time() - t0) * 1000)} ms"
     except urllib.error.HTTPError as e:
@@ -788,7 +797,7 @@ def _probe(url, timeout=8, method="GET", data=None, headers=None):
 
 
 def diagnose(live):
-    """Check each piece KHA INFOTEC PORTAL needs, in plain words. Shown by Help > Connection check and at startup."""
+    """Check each piece KHA INFOTECH PORTAL needs, in plain words. Shown by Help > Connection check and at startup."""
     out = []
     def add(name, ok, detail, fix=""):
         out.append({"name": name, "ok": ok, "detail": detail, "fix": "" if ok else fix})
@@ -822,9 +831,9 @@ def diagnose(live):
         except Exception as e:
             add("Kick chat key", False, str(e)[:200], "")
     else:
-        add("Kick chat", False, "kickchat.py is missing", "Copy every file from the latest zip into the KHA INFOTEC PORTAL folder.")
+        add("Kick chat", False, "kickchat.py is missing", "Copy every file from the latest zip into the KHA INFOTECH PORTAL folder.")
     if not ytfeed:
-        add("YouTube feeds module", False, "ytfeed.py is missing", "Copy every file from the latest zip into the KHA INFOTEC PORTAL folder.")
+        add("YouTube feeds module", False, "ytfeed.py is missing", "Copy every file from the latest zip into the KHA INFOTECH PORTAL folder.")
     snap = live._cache
     if snap and snap.get("errors"):
         add("Last refresh", False, f"{len(snap['errors'])} requests failed, e.g. {snap['errors'][0][:160]}", "See the details above; most often keys or a blocked network.")
@@ -890,7 +899,7 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
             cookies = dict(c.strip().split("=", 1) for c in (self.headers.get("Cookie") or "").split(";") if "=" in c)
             if cookies.get("ks_key") == phone_key:
                 if path.path.startswith("/auth/"):
-                    self._page("Sign in on the computer", "Sign-in only works on the computer running KHA INFOTEC PORTAL. "
+                    self._page("Sign in on the computer", "Sign-in only works on the computer running KHA INFOTECH PORTAL. "
                                "Your phone uses the same accounts once you've signed in there.", 403)
                     return False
                 return True
@@ -900,7 +909,7 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                 self.send_header("Location", "/")
                 self.end_headers()
                 return False
-            self._page("Ask for the phone link", "Open the phone link shown in the KHA INFOTEC PORTAL window on your computer "
+            self._page("Ask for the phone link", "Open the phone link shown in the KHA INFOTECH PORTAL window on your computer "
                        "(it ends in ?key=...). You only need it once on each device.", 403)
             return False
 
@@ -926,8 +935,8 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
             self.end_headers()
 
         def _page(self, title, msg, code=200):
-            body = ("<!doctype html><meta charset=utf-8><title>KHA INFOTEC PORTAL</title><body style='background:#000;color:#ddd;font:14px Tahoma,sans-serif;padding:30px'>"
-                    f"<h2 style='color:#53fc18'>{html_escape(title)}</h2><p>{html_escape(msg)}</p><p><a style='color:#53fc18' href='/'>Back to KHA INFOTEC PORTAL</a></p>").encode()
+            body = ("<!doctype html><meta charset=utf-8><title>KHA INFOTECH PORTAL</title><body style='background:#000;color:#ddd;font:14px Tahoma,sans-serif;padding:30px'>"
+                    f"<h2 style='color:#53fc18'>{html_escape(title)}</h2><p>{html_escape(msg)}</p><p><a style='color:#53fc18' href='/'>Back to KHA INFOTECH PORTAL</a></p>").encode()
             self.send_response(code)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
@@ -943,6 +952,19 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                                    "platform": sys.platform, "repo": GITHUB_REPO, "keys": sorted(k for k in KEY_NAMES if os.environ.get(k))}, 200)
             if method == "GET" and what == "update":
                 return self._json(check_update(force="force=1" in (u.query or "")), 200)
+            if method == "GET" and what == "privacy":
+                chat = None
+                if CHAT is not None:
+                    try:
+                        st = CHAT.status()
+                        chat = {k: st.get(k) for k in ("mode", "tor", "torReady", "peers", "signedIn", "nick") if k in st}
+                    except Exception:
+                        chat = None
+                import paths
+                return self._json({"flags": FLAGS, "shield": shield.summary() if shield else {"on": False}, "chat": chat,
+                                   "portable": paths.PORTABLE, "frozen": FROZEN}, 200)
+            if method == "GET" and what == "storage":
+                return self._json(storage_report(), 200)
             if method != "POST" or not self._local():
                 return self._json({"error": "Only on the computer running the portal"}, 403)
             n = int(self.headers.get("Content-Length") or 0)
@@ -955,6 +977,20 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                 self._json({"ok": True, "restarting": True}, 200)
                 restart_soon()
                 return
+            if what == "storage-clear":
+                return self._json({"ok": True, "freed": storage_clear(str(b.get("what", ""))), **storage_report()}, 200)
+            if what == "shield-reset" and shield:
+                shield.reset()
+                return self._json({"ok": True}, 200)
+            if what == "portable":
+                import paths
+                if not FROZEN:
+                    return self._json({"error": "Running from the source folder already keeps everything in that folder."}, 400)
+                try:
+                    folder = paths.set_portable(bool(b.get("on")))
+                except OSError as e:
+                    return self._json({"error": f"Couldn't change it here ({e.strerror}). Is the app on a read-only drive?"}, 400)
+                return self._json({"ok": True, "folder": folder}, 200)
             if what == "open":
                 url = str(b.get("url", ""))
                 if not re.match(r"^https://", url):
@@ -1003,6 +1039,8 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                     CHAT.part(str(b.get("ch", "")))
                 elif what == "say":
                     CHAT.say(str(b.get("ch", "")), str(b.get("text", "")), str(b.get("kind", "say")))
+                elif what == "party":
+                    CHAT.party(str(b.get("pub", "")), b.get("party"))
                 elif what == "peer":
                     CHAT.peer(str(b.get("addr", "")))
                 elif what == "friend-add":
@@ -1063,6 +1101,10 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                 return self._p2p("POST")
             if self.path.startswith("/api/app"):
                 return self._app("POST")
+            if self.path.startswith("/api/summarise"):
+                n = int(self.headers.get("Content-Length") or 0)
+                b = json.loads(self.rfile.read(min(n, 400_000)) or b"{}") if n else {}
+                return self._json(reader.summarise(str(b.get("text", "")), int(b.get("n") or 5)), 200)
             if self.path.startswith("/api/stremio/") and media:
                 n = int(self.headers.get("Content-Length") or 0)
                 p_ = urllib.parse.urlparse(self.path)
@@ -1083,6 +1125,27 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                 return self._p2p("GET")
             if self.path.startswith("/api/app"):
                 return self._app("GET")
+            if self.path.startswith(("/api/podcasts", "/api/feed", "/api/books", "/api/book?")):
+                if not listen:
+                    return self._json({"error": "listen.py is missing. Copy every file from the latest zip, then restart."}, 500)
+                u = urllib.parse.urlparse(self.path)
+                qs = urllib.parse.parse_qs(u.query)
+                g = lambda k: (qs.get(k) or [""])[0]
+                try:
+                    if u.path == "/api/podcasts":
+                        return self._json(listen.podcast_search(g("q"), g("cc") or "AU") if g("q") else listen.podcast_top(g("cc") or "AU", g("genre")), 200)
+                    if u.path == "/api/feed":
+                        return self._json(listen.feed(g("u")), 200)
+                    if u.path == "/api/feeds":
+                        return self._json(listen.feeds(qs.get("u") or []), 200)
+                    if u.path == "/api/books":
+                        return self._json(listen.books(g("q"), g("genre")), 200)
+                    if u.path == "/api/book":
+                        return self._json(listen.book(g("id")), 200)
+                except Exception as e:
+                    msg = str(e) if e.__class__.__name__ in ("Blocked", "ValueError") else f"Couldn't load that ({e.__class__.__name__})"
+                    return self._json({"error": msg}, 502)
+                return self._json({"error": "not found"}, 404)
             if self.path.startswith(("/api/news", "/api/quotes")):
                 if not news or os.environ.get("KHA_NO_NEWS"):
                     return self._json({"error": "News is switched off (--no-news)"}, 501)
@@ -1102,10 +1165,10 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                 p, step = m.groups()
                 label = PROVIDERS[p]["label"]
                 if live.demo or not accounts:
-                    return self._page("Sign-in is off in demo mode", "Run KHA INFOTEC PORTAL without --demo to sign in.", 400)
+                    return self._page("Sign-in is off in demo mode", "Run KHA INFOTECH PORTAL without --demo to sign in.", 400)
                 if not accounts.available(p):
                     need = " and ".join(PROVIDERS[p]["env"])
-                    return self._page(f"{label} sign-in isn't set up", f"Add {need} to keys.env, then restart KHA INFOTEC PORTAL.", 400)
+                    return self._page(f"{label} sign-in isn't set up", f"Add {need} to keys.env, then restart KHA INFOTECH PORTAL.", 400)
                 if step == "login":
                     return self._redirect(accounts.login_url(p))
                 qs = urllib.parse.parse_qs(path.query or "")
@@ -1160,10 +1223,10 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
             if path.path in ("/api/yt/resolve", "/api/yt/feeds", "/api/kickchat", "/api/kickchat/key") and \
                     not (ytfeed if path.path.startswith("/api/yt") else kickchat):
                 missing = "ytfeed.py" if path.path.startswith("/api/yt") else "kickchat.py"
-                return self._json({"error": f"{missing} is missing from the KHA INFOTEC PORTAL folder. Copy every file from the latest zip, then restart."}, 500)
+                return self._json({"error": f"{missing} is missing from the KHA INFOTECH PORTAL folder. Copy every file from the latest zip, then restart."}, 500)
             if path.path.startswith(("/api/radio", "/api/tv", "/api/relay", "/api/addon")):
                 if not media:
-                    return self._json({"error": "media.py is missing from the KHA INFOTEC PORTAL folder. Copy every file from the latest zip, then restart."}, 500)
+                    return self._json({"error": "media.py is missing from the KHA INFOTECH PORTAL folder. Copy every file from the latest zip, then restart."}, 500)
                 qs = urllib.parse.parse_qs(path.query or "")
                 one = lambda k, n=200: qs.get(k, [""])[0][:n]
                 if path.path == "/api/relay":
@@ -1355,6 +1418,75 @@ def _vt(v):
     return tuple(int(x) for x in re.findall(r"\d+", v or "0")[:3]) or (0,)
 
 
+STORE_PARTS = [  # what the portal keeps on this computer, and what can safely be cleared
+    ("torrents", "Torrent downloads", "torrent-cache", "Videos streamed from torrents. Also cleared on each start and after 20 idle minutes."),
+    ("caches", "Radio and TV lists", ("radio-globe.json", "tv-cache.json", "seen.json"), "Station and channel lists, fetched again when needed."),
+    ("logs", "Logs", ("app.log",), "What the app printed while running. Useful when something breaks."),
+    ("shield", "Shield counts", ("shield.json",), "How many ads and trackers were stopped (host names only)."),
+]
+
+
+def _size(p):
+    if os.path.isfile(p):
+        return os.path.getsize(p)
+    tot = 0
+    for d, _, fs in os.walk(p):
+        for f in fs:
+            try:
+                tot += os.path.getsize(os.path.join(d, f))
+            except OSError:
+                pass
+    return tot
+
+
+def storage_report():
+    out = []
+    for key, label, names, note in STORE_PARTS:
+        names = (names,) if isinstance(names, str) else names
+        out.append({"key": key, "label": label, "note": note, "bytes": sum(_size(_data(n)) for n in names if os.path.exists(_data(n)))})
+    keep = sum(_size(_data(n)) for n in os.listdir(DATA_DIR) if n.startswith("chat") or n in ("accounts.json", "keys.env", "phone.key")) if FROZEN or os.path.isdir(DATA_DIR) else 0
+    import shutil as _sh
+    try:
+        free = _sh.disk_usage(DATA_DIR).free
+    except OSError:
+        free = None
+    return {"parts": out, "kept": keep, "folder": DATA_DIR, "free": free}
+
+
+def storage_clear(what):
+    import shutil as _sh
+    freed = 0
+    for key, _, names, _ in STORE_PARTS:
+        if what not in (key, "all") or (what == "all" and key == "shield"):
+            continue
+        if key == "torrents" and torrent:
+            try:
+                freed += _size(_data("torrent-cache"))
+                torrent.clear_all()
+            except Exception:
+                pass
+            continue
+        if key == "shield" and shield:
+            freed += _size(_data("shield.json")) if os.path.exists(_data("shield.json")) else 0
+            shield.reset()
+            continue
+        for n in ((names,) if isinstance(names, str) else names):
+            p = _data(n)
+            if not os.path.exists(p):
+                continue
+            freed += _size(p)
+            try:
+                if key == "logs":
+                    open(p, "w").close()   # the app may still be writing to it
+                elif os.path.isdir(p):
+                    _sh.rmtree(p, ignore_errors=True)
+                else:
+                    os.remove(p)
+            except OSError:
+                pass
+    return freed
+
+
 def check_update(force=False):
     """Ask GitHub for the latest published release. Cached for 3 hours. Switch off with --no-update-check."""
     if os.environ.get("KHA_NO_UPDATE_CHECK"):
@@ -1363,7 +1495,7 @@ def check_update(force=False):
         return _UPD["d"]
     url = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
     try:
-        req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": f"KHA-Infotec-Portal/{__version__}"})
+        req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": f"KHA-Infotech-Portal/{__version__}"})
         with urllib.request.urlopen(req, timeout=12) as r:
             j = json.load(r)
         latest = str(j.get("tag_name", "")).lstrip("vV")
@@ -1389,7 +1521,7 @@ def main(argv=None):
     ap.add_argument("--port", type=int, default=8787)
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--phone", action="store_true",
-                    help="let phones and tablets on your Wi-Fi open KHA INFOTEC PORTAL (they need the key link it prints)")
+                    help="let phones and tablets on your Wi-Fi open KHA INFOTECH PORTAL (they need the key link it prints)")
     ap.add_argument("--demo", action="store_true", help="use sample data, no credentials")
     ap.add_argument("--no-picarto", action="store_true", help=argparse.SUPPRESS)  # Picarto was removed; kept so old shortcuts still start
     ap.add_argument("--no-tiktok", action="store_true", help="don't check TikTok LIVE for the TikTok names you add")
@@ -1400,7 +1532,14 @@ def main(argv=None):
     ap.add_argument("--no-torrents", action="store_true", help="switch off the built-in torrent engine in Networks")
     ap.add_argument("--no-update-check", action="store_true", help="don't check GitHub for new versions")
     ap.add_argument("--no-news", action="store_true", help="don't fetch headlines and prices for the new-tab page")
+    ap.add_argument("--no-shield", action="store_true", help="switch off the ad and tracker shield")
     args = ap.parse_args(argv)
+    if args.no_shield:
+        os.environ["KHA_NO_SHIELD"] = "1"
+        if shield:
+            shield.OFF = True
+    FLAGS.update(news=not args.no_news, update_check=not args.no_update_check, torrents=not args.no_torrents, p2p=not args.no_p2p,
+                 tiktok=not (args.no_tiktok or args.official_only), official_only=args.official_only, shield=not args.no_shield, phone=args.phone)
     if args.no_news:
         os.environ["KHA_NO_NEWS"] = "1"
     if args.no_update_check:
@@ -1465,15 +1604,15 @@ def main(argv=None):
     if srv is None:
         e = err
         raise SystemExit(f"Can't start on port {args.port}: {e}\n"
-                         "KHA INFOTEC PORTAL may already be running (close the other black window), or try --port 8788.")
+                         "KHA INFOTECH PORTAL may already be running (close the other black window), or try --port 8788.")
     mode = "DEMO data" if args.demo else "live Kick data"
-    print(f"KHA INFOTEC PORTAL ({mode}) on http://localhost:{args.port}  (Ctrl+C to stop)")
+    print(f"KHA INFOTECH PORTAL ({mode}) on http://localhost:{args.port}  (Ctrl+C to stop)")
     if phone_key:
         ip = lan_ip()
         print("\n  ON YOUR PHONE (same Wi-Fi), open:\n"
               f"     http://{ip}:{args.port}/?key={phone_key}\n"
               "  If Windows asks, tick 'Private networks' and click Allow.\n"
-              "  Keep this link to yourself: anyone on your Wi-Fi with it can use KHA INFOTEC PORTAL.\n", flush=True)
+              "  Keep this link to yourself: anyone on your Wi-Fi with it can use KHA INFOTECH PORTAL.\n", flush=True)
     if not args.demo:
         def startup_check():
             try:

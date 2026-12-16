@@ -1,10 +1,10 @@
-"""KHA INFOTEC PORTAL's built-in torrent streaming engine.
+"""KHA INFOTECH PORTAL's built-in torrent streaming engine.
 
 Uses libtorrent (BSD licence, `pip install libtorrent`). A torrent is added by its
 info-hash, only the file you watch is downloaded, and the pieces just ahead of what
 the player asks for are fetched first, so playback can start (and seek) before the
 whole file is there. Files go in the `torrent-cache` folder and are deleted when
-they haven't been watched for a while and when KHA INFOTEC PORTAL starts.
+they haven't been watched for a while and when KHA INFOTECH PORTAL starts.
 
 While a torrent plays, it also uploads pieces to other people, as all BitTorrent does.
 """
@@ -53,7 +53,7 @@ def _session():
             shutil.rmtree(CACHE, ignore_errors=True)
             os.makedirs(CACHE, exist_ok=True)
             _ses = lt.session({
-                "user_agent": "KHA-Infotec-Portal/1.0 libtorrent/" + lt.__version__,
+                "user_agent": "KHA-Infotech-Portal/1.0 libtorrent/" + lt.__version__,
                 "listen_interfaces": "0.0.0.0:6881,[::]:6881",
                 "enable_dht": True, "enable_lsd": True, "enable_upnp": True, "enable_natpmp": True,
                 "alert_mask": 0, "connections_limit": 200,
@@ -244,3 +244,16 @@ def _read(path, pos, n):
             pass
         time.sleep(0.05)
     return data if "data" in locals() else b""
+
+
+def clear_all():
+    """Stop every torrent and delete everything downloaded (Drive → Storage → Clear)."""
+    with _lock:
+        for ih, t in list(_torrents.items()):
+            try:
+                _ses.remove_torrent(t["h"], lt.options_t.delete_files)
+            except Exception:
+                pass
+            _torrents.pop(ih, None)
+        shutil.rmtree(CACHE, ignore_errors=True)
+        os.makedirs(CACHE, exist_ok=True)

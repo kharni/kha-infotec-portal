@@ -2,7 +2,7 @@
 
 The page's own scripts never run: the browser panel only gets text, links,
 images and media embeds, which it renders itself. Requests to your own
-machine or local network are refused, so a page can't make KHA INFOTEC PORTAL poke
+machine or local network are refused, so a page can't make KHA INFOTECH PORTAL poke
 at your router or other local services.
 """
 import ipaddress
@@ -14,8 +14,13 @@ import urllib.parse
 import urllib.request
 from html.parser import HTMLParser
 
+try:
+    import shield
+except Exception:
+    shield = None
+
 MAX_BYTES = 3 * 1024 * 1024
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 KHA-Infotec-Portal/1.0"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 KHA-Infotech-Portal/1.0"
 _cache = {}
 
 
@@ -60,6 +65,7 @@ class _Page(HTMLParser):
         self.base = base
         self.title, self.meta, self.icon = "", {}, None
         self.blocks, self.links, self.images, self.frames = [], [], [], []
+        self.blocked, self.feeds = [], []
         self._skip = 0
         self._notext = 0
         self._in_title = False
@@ -101,11 +107,20 @@ class _Page(HTMLParser):
             return
         if tag == "link":
             rel = (a.get("rel") or "").lower()
+            if "alternate" in rel and (a.get("type") or "").lower() in ("application/rss+xml", "application/atom+xml") and len(self.feeds) < 5:
+                fu = self._abs(a.get("href"))
+                if fu:
+                    self.feeds.append({"url": fu, "title": (a.get("title") or "")[:120]})
             if "icon" in rel and not self.icon:
                 self.icon = self._abs(a.get("href"))
             return
         if tag == "title":
             self._in_title = True
+        if shield and tag in ("script", "img", "iframe", "embed", "link"):
+            src = self._abs(a.get("src") or a.get("data-src") or (a.get("href") if tag == "link" else None))
+            if src and shield.is_blocked(src):
+                self.blocked.append(urllib.parse.urlsplit(src).hostname)
+                return
         if tag in ("iframe", "embed") and len(self.frames) < 20:
             s = self._abs(a.get("src") or a.get("data-src"))
             if s:
@@ -260,13 +275,56 @@ def read(url):
         "video": meta.get("og:video:secure_url") or meta.get("og:video:url") or meta.get("og:video"),
         "icon": p.icon or urllib.parse.urljoin(final, "/favicon.ico"),
         "blocks": p.blocks,
-        "links": p.links,
+        "links": [l for l in p.links if not (shield and shield.is_blocked(l["url"]))],
         "images": p.images,
         "frames": p.frames,
+        "feeds": p.feeds,
+        "blocked": len(p.blocked),
         "truncated": len(body) > MAX_BYTES,
     })
+    if shield and p.blocked:
+        shield.record([h for h in p.blocked if h], "reader")
     _cache[url] = (time.time(), out)
     if len(_cache) > 200:
         for k in sorted(_cache, key=lambda k: _cache[k][0])[:50]:
             _cache.pop(k, None)
     return out
+
+
+STOP = set("""a about above after again against all am an and any are as at be because been before being below between both but by can
+could did do does doing down during each few for from further had has have having he her here hers herself him himself his how i if in into
+is it its itself just like me more most my myself no nor not now of off on once only or other our ours ourselves out over own same she
+should so some such than that the their theirs them themselves then there these they this those through to too under until up very was we
+were what when where which while who whom why will with would you your yours yourself yourselves also said says one two new may might
+must much many make made get got really still even well back way us them it's i'm don't can't""".split())
+
+
+def summarise(text, n=5):
+    """A short summary made on this computer: picks the sentences that carry the page's most used words.
+    Nothing is sent anywhere."""
+    text = (text or "")[:200_000]
+    sents = []
+    for line in text.splitlines():   # one paragraph per line; headings, menus and bylines don't end like sentences
+        line = re.sub(r"\s+", " ", line).strip()
+        for x in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'“‘(])", line):
+            x = x.strip()
+            if 40 <= len(x) <= 600 and len(x.split()) >= 8 and re.search(r"[.!?][\"'”’)]?$", x):
+                sents.append(x)
+    text = re.sub(r"\s+", " ", text)
+    if len(sents) <= n:
+        return {"points": sents, "words": len(text.split()), "minutes": max(1, round(len(text.split()) / 230))}
+    words = lambda x: [w for w in re.findall(r"[a-z][a-z'\-]{2,}", x.lower()) if w not in STOP]
+    freq = {}
+    for w in words(text):
+        freq[w] = freq.get(w, 0) + 1
+    top = max(freq.values()) if freq else 1
+    scored = []
+    for i, x in enumerate(sents):
+        ws = words(x)
+        if not ws:
+            continue
+        sc = sum(freq[w] / top for w in ws) / (len(ws) ** 0.6)
+        sc *= 1.25 if i < 3 else 1.0          # opening sentences usually set the scene
+        scored.append((sc, i))
+    keep = sorted(i for _, i in sorted(scored, reverse=True)[:n])
+    return {"points": [sents[i] for i in keep], "words": len(text.split()), "minutes": max(1, round(len(text.split()) / 230))}

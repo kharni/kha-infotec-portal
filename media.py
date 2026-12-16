@@ -1,8 +1,8 @@
-"""Live radio and TV for KHA INFOTEC PORTAL.
+"""Live radio and TV for KHA INFOTECH PORTAL.
 
 Radio comes from Radio Browser (radio-browser.info), a free, community-run directory
 with an open API. TV comes from iptv-org (github.com/iptv-org), an open list of
-publicly available TV streams. Neither needs a key. KHA INFOTEC PORTAL only lists and plays
+publicly available TV streams. Neither needs a key. KHA INFOTECH PORTAL only lists and plays
 what these directories already publish.
 """
 import hashlib
@@ -20,7 +20,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 from paths import data as _data
-UA = "KHA-Infotec-Portal/1.0 (+local app)"
+UA = "KHA-Infotech-Portal/1.0 (+local app)"
 BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 RB_HOSTS = ["de1.api.radio-browser.info", "de2.api.radio-browser.info", "fi1.api.radio-browser.info", "nl1.api.radio-browser.info", "at1.api.radio-browser.info"]
 IPTV = "https://iptv-org.github.io/api/"
@@ -205,7 +205,7 @@ def tv_countries():
 
 
 # ---------------- stream relay ----------------
-# Many TV streams don't allow other websites to play them, or need a referrer. KHA INFOTEC PORTAL
+# Many TV streams don't allow other websites to play them, or need a referrer. KHA INFOTECH PORTAL
 # relays them through this computer. Only addresses this server handed out (signed) are
 # relayed, and never addresses on your own network.
 def _sig(u, ref="", ua=""):
@@ -259,7 +259,7 @@ def relay(handler, qs):
     u, s, ref, ua = qs.get("u", [""])[0], qs.get("s", [""])[0], qs.get("r", [""])[0], qs.get("a", [""])[0]
     p = urllib.parse.urlparse(u)
     if p.scheme not in ("http", "https") or not hmac.compare_digest(s, _sig(u, ref, ua)):
-        handler.send_error(403, "Not a link KHA INFOTEC PORTAL handed out")
+        handler.send_error(403, "Not a link KHA INFOTECH PORTAL handed out")
         return
     if not _public_host(p.hostname or ""):
         handler.send_error(403, "Won't relay addresses on your own network")
@@ -337,7 +337,7 @@ def demo_radio():
 
 # ---------------- NETWORKS: Stremio-style add-ons ----------------
 # Add-ons are small web services that speak an open JSON protocol (manifest, catalog,
-# meta, stream). KHA INFOTEC PORTAL fetches them through this computer so any add-on works,
+# meta, stream). KHA INFOTECH PORTAL fetches them through this computer so any add-on works,
 # whatever its CORS settings. Torrent (P2P) streams are not played.
 ADDON_MAX = 6 * 1024 * 1024
 
@@ -355,7 +355,7 @@ def addon_get(u):
     if p.scheme not in ("http", "https") or not p.path.endswith(".json"):
         raise ValueError("Add-on addresses end in .json, like https://example.com/manifest.json")
     if not _public_host(p.hostname or ""):
-        raise ValueError("That add-on is on your own network, which KHA INFOTEC PORTAL won't reach from here")
+        raise ValueError("That add-on is on your own network, which KHA INFOTECH PORTAL won't reach from here")
 
     def run():
         req = urllib.request.Request(u, headers={"User-Agent": BROWSER_UA, "Accept": "application/json"})
@@ -375,7 +375,7 @@ def addon_get(u):
 
 
 # ---------------- Stremio Service (optional torrent engine) ----------------
-# The browser talks to Stremio Service through KHA INFOTEC PORTAL's own server, so browser
+# The browser talks to Stremio Service through KHA INFOTECH PORTAL's own server, so browser
 # security rules about other local ports can't get in the way.
 STREMIO = os.environ.get("STREMIO_SERVER", "http://127.0.0.1:11470").rstrip("/")
 _direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -393,7 +393,7 @@ def stremio_status():
 
 def stremio_proxy(handler, method, sub, query, body=None):
     url = f"{STREMIO}/{sub}" + (f"?{query}" if query else "")
-    hdr = {"User-Agent": "KHA INFOTEC PORTAL"}
+    hdr = {"User-Agent": "KHA INFOTECH PORTAL"}
     for h in ("Range", "Content-Type", "Accept"):
         if handler.headers.get(h):
             hdr[h] = handler.headers[h]

@@ -1,7 +1,7 @@
 """Read-only relay for Kick chat.
 
 Kick chat runs on Pusher. Browsers connecting straight from a localhost page
-can be turned away, so KHA INFOTEC PORTAL's server connects instead (as a plain client,
+can be turned away, so KHA INFOTECH PORTAL's server connects instead (as a plain client,
 the way chat tools and bots do) and passes the chat events to the page as
 Server-Sent Events on /api/kickchat?room=<chatroom id>.
 
@@ -20,7 +20,7 @@ import re
 import urllib.request
 
 # Kick rotates its Pusher key now and then (32cbd69e… stopped working in October 2026).
-# KHA INFOTEC PORTAL asks Kick's own negotiation endpoint for the current key and cluster,
+# KHA INFOTECH PORTAL asks Kick's own negotiation endpoint for the current key and cluster,
 # the way the kick.com site does, and falls back to the last known one.
 FALLBACK_KEY, FALLBACK_CLUSTER = "34bf7a0ff419a2a775b9", "us2"
 NEGOTIATE = "https://web.kick.com/api/v1/realtime/connection"
@@ -90,7 +90,7 @@ class MiniWS:
         self.sock = ssl.create_default_context().wrap_socket(raw, server_hostname=host)
         key = base64.b64encode(os.urandom(16)).decode()
         req = (f"GET {path} HTTP/1.1\r\nHost: {host}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
-               f"Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\nUser-Agent: KHA-Infotec-Portal/1.0\r\n\r\n")
+               f"Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\nUser-Agent: KHA-Infotech-Portal/1.0\r\n\r\n")
         self.sock.sendall(req.encode())
         head = b""
         while b"\r\n\r\n" not in head:

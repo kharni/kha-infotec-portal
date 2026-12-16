@@ -1,6 +1,44 @@
-# KHA INFOTEC PORTAL
+# KHA INFOTECH PORTAL
 
-Live streams, radio, TV, catalogs and the web in one place, with no ads.
+The web, TV, podcasts, audiobooks, radio, catalogs, live streams and private chat in one place, with no ads.
+
+## Five hubs
+
+The top bar has five hubs. Each one has its own row of sections under it.
+
+- **Browse** (Ctrl+1): the web in tabs, with Reader view, Drive and Trail.
+- **Watch** (Ctrl+2): Screens, TV, Networks, live Streams and the Map.
+- **Listen** (Ctrl+3): Podcasts, Audiobooks and Radio.
+- **Chat** (Ctrl+4): the portal chat, Friends and private messages.
+- **Drive** (Ctrl+5): My Drive, Hive folders, Storage, Privacy and Your stats.
+
+**Find** (Ctrl+K) opens the command bar. Type anything to search pages you've visited, your Drive, bookmarks, your shows, friends, podcasts, audiobooks and radio at once, or run a command: `/radio jazz`, `/tv news`, `/pod history`, `/book holmes`, `/net`, `/w` (web search), `/dm name`. Press **?** for every keyboard shortcut.
+
+## Podcasts and audiobooks
+
+**Listen → Podcasts** shows the top shows (by genre) and searches every podcast in Apple's public directory. Episodes come straight from each show's own RSS feed. You can also paste any podcast's RSS link. **Follow** a show and its new episodes show up at the top of Podcasts. The player in the corner has −15 / +30 second skips, a speed control (0.8× to 2×) and a sleep timer (15, 30 or 60 minutes, or the end of the episode). The portal remembers where you stopped in every episode, and **Continue** picks up from there.
+
+**Listen → Audiobooks** has thousands of free, public-domain books read by LibriVox volunteers, served by the Internet Archive, searchable by title or author, with chapters that play one after another. **Open a file…** plays an audiobook or any audio file from your computer; it never leaves your computer.
+
+## Watch together
+
+Press **👥** on the player to invite a friend to what you're watching or listening to: a podcast, an audiobook, a radio station, a TV channel or a video. When they join, play, pause and skips stay in sync both ways. It goes over the same end-to-end encrypted link as your private messages. Torrents can't be shared in a party yet.
+
+## Shield and privacy
+
+The shield keeps ads and trackers out. Reader view never runs a page's scripts, and it leaves out pictures, frames and links from about 150 known ad and tracker networks. Pages opened in their own portal window get ads hidden and requests to those networks stopped; anything a page loads before its first script runs can still get through. **Drive → Privacy** shows how many were stopped (only host names are counted, on your computer), what reaches the internet and what stays on your computer, with buttons to clear your trail, stats and listening progress. Start with `--no-shield` to switch the shield off.
+
+## Reader extras
+
+Reader view shows how many ads and trackers the page tried to load and how long it takes to read. **✦ Summarise** picks the key sentences of an article on your computer: nothing is sent anywhere. **+ Follow site** adds the site's feed to a **Following** column on the new tab (or press ✎ there to paste feed links yourself).
+
+## Storage and clearing the cache
+
+**Drive → Storage** shows how much space torrent downloads, the radio and TV lists, logs and the shield counts take, and how much is free on the drive. **Clear** frees it. Friends, your chat identity, keys, Drive folders and settings are never touched there. Torrent downloads are also cleared each time the portal starts and after 20 minutes without being watched.
+
+## Portable mode
+
+**Options → Portable mode** (in the app) keeps everything in a **KHA Data** folder next to the app, so the whole portal runs from a USB stick. You can also turn it on by putting an empty file called `portable.txt` next to the app (next to the `.exe`, or next to the `.app` on a Mac). On the first portable start, your data is copied over from your user folder.
 
 ## Kick live streams by location
 
@@ -18,25 +56,25 @@ Open http://localhost:8787. Demo mode shows made-up streams, clearly labelled.
 
 ## Quick start on Windows
 
-Unzip, then double-click `start-kha-portal.bat`. The first time, it installs what the portal needs and puts a **KHA INFOTEC PORTAL** shortcut on your desktop. After that, start it from the shortcut like any other program. The portal opens in its own window, not in your web browser. The first time it starts, Options → Setup asks for your Kick and Twitch keys, which are saved in `keys.env` in that folder, on your computer only. If the window doesn't appear, run `python app.py` in that folder to see why.
+Unzip, then double-click `start-kha-portal.bat`. The first time, it installs what the portal needs and puts a **KHA INFOTECH PORTAL** shortcut on your desktop. After that, start it from the shortcut like any other program. The portal opens in its own window, not in your web browser. The first time it starts, Options → Setup asks for your Kick and Twitch keys, which are saved in `keys.env` in that folder, on your computer only. If the window doesn't appear, run `python app.py` in that folder to see why.
 
 
 ## The browser (start screen)
 
-KHA INFOTEC PORTAL opens on its own browser. Open several pages in tabs (Ctrl+click a link for a background tab, Alt+N new tab, Alt+W close, Alt+← / Alt+→ back and forward, Ctrl+L or / to type an address). Type a streamer's name in the address bar and it suggests them with a LIVE badge. Press ☆ to put a page on the bookmarks bar; right-click a bookmark to remove it.
+KHA INFOTECH PORTAL opens on its own browser. Open several pages in tabs (Ctrl+click a link for a background tab, Alt+N new tab, Alt+W close, Alt+← / Alt+→ back and forward, Ctrl+L or / to type an address). Type a streamer's name in the address bar and it suggests them with a LIVE badge. Press ☆ to put a page on the bookmarks bar; right-click a bookmark to remove it.
 
-**Reader** shows only the content of a page (text, pictures, videos and the people it links to), with no ads or scripts. **Live page** shows the real page, but sites like YouTube, Twitch, Kick, Google and Instagram refuse to be shown inside other apps (you'd see "refused to connect"), so for those KHA INFOTEC PORTAL uses Reader and ↗ opens the real page in your normal browser.
+**Reader** shows only the content of a page (text, pictures, videos and the people it links to), with no ads or scripts. **Live page** shows the real page, but sites like YouTube, Twitch, Kick, Google and Instagram refuse to be shown inside other apps (you'd see "refused to connect"), so for those KHA INFOTECH PORTAL uses Reader and ↗ opens the real page in your normal browser.
 
-**My Drive** (left) is everything you've saved, as folders. It's sorted for you into Videos, Streams & people, Radio, TV channels, Pictures and Pages. Drag any link, tab, station or live stream onto a folder to save it. **Live now** (right) lists who's live; click one and it keeps playing in the corner while you browse.
+**My Drive** (left) is everything you've saved, as folders. It's sorted for you into Videos, Streams & people, Radio, TV channels, Pictures and Pages. Drag any link, tab, station or live stream onto a folder to save it. Live streams are in **Watch → Streams**.
 
 ## Radio and TV
 
 Open 📻 Radio or 📺 TV from My Drive, the new-tab page, or the View menu (or type `radio:` or `tv:` in the address bar).
 
 - **Radio** shows thousands of live stations on a globe. Drag to spin, scroll or pinch to zoom, and click a green dot to tune in. Search by name, city or genre. Stations come from the free, community-run Radio Browser directory (radio-browser.info).
-- **TV** lists free live TV channels from every country, from the open iptv-org list. Click a country on the globe, or search. Some channels only play in their home country or at certain times; KHA INFOTEC PORTAL tries each source and tells you if none work.
+- **TV** lists free live TV channels from every country, from the open iptv-org list. Click a country on the globe, or search. Some channels only play in their home country or at certain times; KHA INFOTECH PORTAL tries each source and tells you if none work.
 
-Both keep playing while you browse. Press + to save a station or channel into a folder. TV streams are relayed through KHA INFOTEC PORTAL on your computer so they can play here; it only relays addresses it handed out itself, and never addresses on your own network. The video player uses hls.js (Apache 2.0 licence, in static/vendor). Station lists are cached in `radio-globe.json` and `tv-cache.json`.
+Both keep playing while you browse. Press + to save a station or channel into a folder. TV streams are relayed through KHA INFOTECH PORTAL on your computer so they can play here; it only relays addresses it handed out itself, and never addresses on your own network. The video player uses hls.js (Apache 2.0 licence, in static/vendor). Station lists are cached in `radio-globe.json` and `tv-cache.json`.
 
 ## Networks (Stremio-style add-ons)
 
@@ -44,7 +82,7 @@ Press **Networks** in the toolbar (or type `networks:` in the address bar) to se
 
 - It starts with two official add-ons: **Cinemeta** (movie and series catalogs) and **WatchHub** (where to stream something legally, such as Netflix, Prime Video and Google Play).
 - **Add-ons** lists yours and lets you remove them, add one by pasting its `manifest.json` link (`stremio://` links work too), or pick from the official and community lists under Discover. Add-ons that need setting up have a Configure button. Set them up on their own page, then paste the link they give you.
-- Open a title for its details, trailer, seasons and episodes, plus the sources your add-ons offer. Direct video links and YouTube play inside KHA INFOTEC PORTAL, and links to other services open in your browser.
+- Open a title for its details, trailer, seasons and episodes, plus the sources your add-ons offer. Direct video links and YouTube play inside KHA INFOTECH PORTAL, and links to other services open in your browser.
 - **Torrents (optional):** switch them on under Networks → Add-ons → Torrents. They play in the portal's own built-in torrent engine (libtorrent), so there's nothing else to install: `start-kha-portal.bat` installs it the first time (`python -m pip install libtorrent` does the same by hand; Python 3.9 to 3.13). Only the file you watch is downloaded, the part you're watching first, into the `torrent-cache` folder, which is emptied after 20 minutes without watching and each time the portal starts. While a torrent plays it also shares pieces with other people from your internet address, as all BitTorrent does, so only play what you have the right to watch, or use a VPN. Formats browsers can't play (some .mkv and .avi files) show a link to open in VLC instead. You can still point it at Stremio Service under "Use another engine", and `python server.py --no-torrents` switches the engine off.
 
 ## Portal chat (peer to peer)
@@ -86,7 +124,7 @@ Your portal fetches these itself, keeps headlines for 10 minutes and prices for 
 
 ## Your stats
 
-**Options → Your stats** counts what you do in the portal: pages you read and the sites they're on, streams, videos, TV and torrents you watch, radio you listen to, your searches, and how long you watch and listen each day. It's kept in the portal on your computer only and never sent anywhere. **Clear history** wipes it.
+**Drive → Your stats** counts what you do in the portal: pages you read and the sites they're on, streams, videos, TV and torrents you watch, radio, podcasts and audiobooks you listen to, your searches, and how long you watch and listen each day. It's kept in the portal on your computer only and never sent anywhere. **Clear history** wipes it.
 
 ## Sounds and layout
 
@@ -99,20 +137,20 @@ The intro plays the startup sound; private messages, and channel lines that ment
 3. The black window prints a link like `http://192.168.1.23:8787/?key=...`. Type it into Safari on your iPhone. The phone and the computer must be on the same Wi-Fi, and the computer must stay on with the black window open.
 4. After the first visit the phone remembers the key, so you can add it to your Home Screen (Share → Add to Home Screen) and open `http://192.168.1.23:8787` from then on.
 
-The key stops other people on your Wi-Fi from using KHA INFOTEC PORTAL, so keep the link to yourself. Delete `phone.key` to make a new one. Sign in to Kick, Twitch or YouTube on the computer; the phone uses those accounts too. Phone access only works at home on your own network, not over mobile data.
+The key stops other people on your Wi-Fi from using KHA INFOTECH PORTAL, so keep the link to yourself. Delete `phone.key` to make a new one. Sign in to Kick, Twitch or YouTube on the computer; the phone uses those accounts too. Phone access only works at home on your own network, not over mobile data.
 
 ## Install the app (Windows or Mac)
 
-Download the latest **KHA-INFOTEC-PORTAL-windows.zip**, **KHA-INFOTEC-PORTAL-mac.zip** (Apple-chip Macs, M1 and later) or **KHA-INFOTEC-PORTAL-mac-intel.zip** (Intel Macs) from the repository's **Releases** page, unzip it, and open **KHA INFOTEC PORTAL**. It opens in its own window. The first time, it asks for your platform keys (you can look around with sample data first). Change them any time under **Options → Setup**, which has the steps for Kick, Twitch and YouTube.
+Download the latest **KHA-INFOTECH-PORTAL-windows.zip**, **KHA-INFOTECH-PORTAL-mac.zip** (Apple-chip Macs, M1 and later) or **KHA-INFOTECH-PORTAL-mac-intel.zip** (Intel Macs) from the repository's **Releases** page, unzip it, and open **KHA INFOTECH PORTAL**. It opens in its own window. The first time, it asks for your platform keys (you can look around with sample data first). Change them any time under **Options → Setup**, which has the steps for Kick, Twitch and YouTube.
 
-- **Windows:** unzip the folder anywhere (for example Documents) and run `KHA INFOTEC PORTAL.exe`. If SmartScreen says "Windows protected your PC", click **More info → Run anyway** (the app isn't code-signed). If the window doesn't open, `app.log` in the data folder below says why.
-- **Mac:** unzip, drag **KHA INFOTEC PORTAL.app** to Applications, then right-click it → **Open** the first time (the app isn't notarised by Apple). On newer macOS, if it says it can't be opened, go to **System Settings → Privacy & Security** and press **Open Anyway**. If it says the app is damaged, run `xattr -dr com.apple.quarantine "/Applications/KHA INFOTEC PORTAL.app"` in Terminal once. If it still doesn't start, `app.log` in the data folder below says why.
-- Your keys, accounts, chat identity, friends and caches live in your user folder, not in the app, so updating never loses them: `%APPDATA%\KHA INFOTEC PORTAL` on Windows, `~/Library/Application Support/KHA INFOTEC PORTAL` on Mac.
+- **Windows:** unzip the folder anywhere (for example Documents) and run `KHA INFOTECH PORTAL.exe`. If SmartScreen says "Windows protected your PC", click **More info → Run anyway** (the app isn't code-signed). If the window doesn't open, `app.log` in the data folder below says why.
+- **Mac:** unzip, drag **KHA INFOTECH PORTAL.app** to Applications, then right-click it → **Open** the first time (the app isn't notarised by Apple). On newer macOS, if it says it can't be opened, go to **System Settings → Privacy & Security** and press **Open Anyway**. If it says the app is damaged, run `xattr -dr com.apple.quarantine "/Applications/KHA INFOTECH PORTAL.app"` in Terminal once. If it still doesn't start, `app.log` in the data folder below says why.
+- Your keys, accounts, chat identity, friends and caches live in your user folder, not in the app, so updating never loses them: `%APPDATA%\KHA INFOTEC PORTAL` on Windows, `~/Library/Application Support/KHA INFOTEC PORTAL` on Mac. The folder keeps the old INFOTEC spelling, so nothing is lost when you update.
 - **Updates:** the app checks the Releases page now and then. When there's a newer version, a dialog and a glowing **⬆ Update** button in the status bar say so, with the release notes and a Download button. Help → Check for updates asks straight away. `--no-update-check` switches it off.
 
 Running from the source folder works too: `start-kha-portal.bat` or `python app.py` opens the portal window, and `python server.py` runs it for a web browser at http://localhost:8787.
 
-In the app, a page that refuses to show inside the portal (Live page stays blank) opens with **Open ↗** in a portal window of its own: a full web page, still inside KHA INFOTEC PORTAL, not your other browser.
+In the app, a page that refuses to show inside the portal (Live page stays blank) opens with **Open ↗** in a portal window of its own: a full web page, still inside KHA INFOTECH PORTAL, not your other browser.
 
 ## Publishing a new version (for the maintainer)
 
@@ -151,7 +189,7 @@ Your secret stays on your computer. It is only sent to Kick's token endpoint
 Needs Python 3.9 or newer; no packages to install.
 
 
-**"Too Many Requests" (429):** Kick limits how fast apps may ask. KHA INFOTEC PORTAL spaces its requests out (0.35 s apart, slowing down by itself when Kick complains) and runs the big category and newest-stream passes every 5 minutes instead of every refresh. You can tune this in keys.env with `KICK_REQUEST_GAP=0.5` (seconds between requests) or `KICK_EXTRA_EVERY=600` (seconds between the big passes).
+**"Too Many Requests" (429):** Kick limits how fast apps may ask. KHA INFOTECH PORTAL spaces its requests out (0.35 s apart, slowing down by itself when Kick complains) and runs the big category and newest-stream passes every 5 minutes instead of every refresh. You can tune this in keys.env with `KICK_REQUEST_GAP=0.5` (seconds between requests) or `KICK_EXTRA_EVERY=600` (seconds between the big passes).
 
 ## Add Twitch and YouTube (optional)
 
@@ -164,7 +202,7 @@ YouTube's free quota allows about 100 searches a day, so the live list refreshes
 
 ## HOT NOW and small streamers
 
-KHA INFOTEC PORTAL leans towards smaller streamers. The **size** filter next to Min starts at "Under 1,000" (pick "Any size" to see everyone), and the stream list sorts by **Rising**.
+KHA INFOTECH PORTAL leans towards smaller streamers. The **size** filter next to Min starts at "Under 1,000" (pick "Any size" to see everyone), and the stream list sorts by **Rising**.
 
 - **Rising:** every minute the app notes each stream's viewers. The Rising column compares now with 10–30 minutes ago, so 12 → 40 viewers counts as much as 2,000 → 6,500. Streams well above their own usual numbers, or jumping in the last 5 minutes, get 🔥 and a little trend line.
 - **HOT NOW ticker:** the hottest of those scroll across the top. Hover to pause, click one for their profile and a live preview. New ones are announced in the chat log too.
@@ -205,11 +243,11 @@ Click **Find anyone…** next to the search box, or the "Not live?" link under t
 ## More platforms: Trovo, Vaughn Live
 
 - **Trovo:** a full network, with its top live channels from Trovo's official API. Get a free Client ID at developer.trovo.live and add `TROVO_CLIENT_ID=` to keys.env. Trovo only lets approved websites show its player, so if the video stays blank, use "Open on Trovo".
-- **Vaughn Live:** its API can only check one named channel at a time and has no "who's live" list. Star Vaughn channels from Find anyone, add them under Sign in → "Add favourites by name", or list them in keys.env as `VAUGHN_CHANNELS=name1,name2`. KHA INFOTEC PORTAL then shows them when they're live. Vaughn has no player or chat other apps can show, so those open on vaughn.live.
+- **Vaughn Live:** its API can only check one named channel at a time and has no "who's live" list. Star Vaughn channels from Find anyone, add them under Sign in → "Add favourites by name", or list them in keys.env as `VAUGHN_CHANNELS=name1,name2`. KHA INFOTECH PORTAL then shows them when they're live. Vaughn has no player or chat other apps can show, so those open on vaughn.live.
 
 ### TikTok LIVE
 
-TikTok has no public API for live streams and no list of who's live, so KHA INFOTEC PORTAL can't discover TikTok streamers on its own. It checks the TikTok usernames **you** add, one by one:
+TikTok has no public API for live streams and no list of who's live, so KHA INFOTECH PORTAL can't discover TikTok streamers on its own. It checks the TikTok usernames **you** add, one by one:
 
 - Stream List: *Sign in… → Add favourites by name*, pick **TikTok**, and paste names, `@names` or `tiktok.com/@name` links.
 - Worlds: pick **TikTok** next to the name box, or type `name@tt`.
@@ -217,7 +255,7 @@ TikTok has no public API for live streams and no list of who's live, so KHA INFO
 
 Live names get the red LIVE badge with the viewer count, show up in the Streams list, and work with HOT NOW. TikTok doesn't let other sites show its live player or chat, so ▶ Watch gives you a button that opens the stream on TikTok.
 
-This uses the same web endpoint the TikTok site uses, so it's **unofficial** and best effort. KHA INFOTEC PORTAL sends at most one request a second, checks 8 new names per round (`TIKTOK_PER_CALL`), caches each answer for 2 minutes, and backs off if TikTok starts refusing. Turn it off with `--no-tiktok` (or `--official-only`).
+This uses the same web endpoint the TikTok site uses, so it's **unofficial** and best effort. KHA INFOTECH PORTAL sends at most one request a second, checks 8 new names per round (`TIKTOK_PER_CALL`), caches each answer for 2 minutes, and backs off if TikTok starts refusing. Turn it off with `--no-tiktok` (or `--official-only`).
 
 Not added: **Rumble**, **DLive** and **Facebook Gaming** have no public way for apps to list who's live. You can still paste their links into Hive folders and the Hive browser.
 
@@ -255,11 +293,11 @@ The **Random** tab shows one random live stream at a time. **Next ▶** (or →)
 
 ## Seeing every stream
 
-The Streams list loads more rows as you scroll, all the way down to 0-viewer streams (or press **Show all**). Kick's API returns at most 100 streams per request and has no paging, so KHA INFOTEC PORTAL asks in several ways: the biggest streams overall, per language and per busy category, and the 100 that **started most recently** overall, per language and per category, which is where most tiny streams turn up. Set `KICK_NEW_SWEEP=0` to skip that last pass. The **size** filter ("Under 1,000" and so on) hides bigger streams, so pick **Any size** to see the whole range.
+The Streams list loads more rows as you scroll, all the way down to 0-viewer streams (or press **Show all**). Kick's API returns at most 100 streams per request and has no paging, so KHA INFOTECH PORTAL asks in several ways: the biggest streams overall, per language and per busy category, and the 100 that **started most recently** overall, per language and per category, which is where most tiny streams turn up. Set `KICK_NEW_SWEEP=0` to skip that last pass. The **size** filter ("Under 1,000" and so on) hides bigger streams, so pick **Any size** to see the whole range.
 
 ## Channel chat
 
-Kick chat is read through KHA INFOTEC PORTAL's own server (`/api/kickchat`), which passes the messages on to the page and reconnects by itself if Kick drops the connection. If that fails it falls back to connecting straight from the browser, and the chat panel shows Kick's close code if it still can't connect.
+Kick chat is read through KHA INFOTECH PORTAL's own server (`/api/kickchat`), which passes the messages on to the page and reconnects by itself if Kick drops the connection. If that fails it falls back to connecting straight from the browser, and the chat panel shows Kick's close code if it still can't connect.
 
 In the Chat tab, click a streamer in the list on the right to open their live chat in the main window, IRC-style. Each one gets a tab, and Status goes back to the overview. Twitch chat is read through Twitch's public chat server. Kick chat uses the same feed kick.com's own page uses (unofficial; off with --official-only). YouTube chat shows Google's chat panel. The Watch tab's Chat panel shows the same live Kick chat. It's read-only here: use "Pop out chat" to talk.
 

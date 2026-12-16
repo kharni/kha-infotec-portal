@@ -65,14 +65,14 @@ jobs:
       - name: Package (Windows)
         if: matrix.label == 'windows'
         shell: pwsh
-        run: Compress-Archive -Path "dist/KHA INFOTEC PORTAL" -DestinationPath "KHA-INFOTEC-PORTAL-windows.zip"
+        run: Compress-Archive -Path "dist/KHA INFOTECH PORTAL" -DestinationPath "KHA-INFOTECH-PORTAL-windows.zip"
       - name: Package (macOS)
         if: startsWith(matrix.label, 'mac')
-        run: ditto -c -k --keepParent "dist/KHA INFOTEC PORTAL.app" "KHA-INFOTEC-PORTAL-${{ matrix.label }}.zip"
+        run: ditto -c -k --keepParent "dist/KHA INFOTECH PORTAL.app" "KHA-INFOTECH-PORTAL-${{ matrix.label }}.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.label }}
-          path: KHA-INFOTEC-PORTAL-*.zip
+          path: KHA-INFOTECH-PORTAL-*.zip
   release:
     needs: [version, build]
     runs-on: ubuntu-latest
@@ -83,7 +83,7 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ needs.version.outputs.v }}
-          name: KHA INFOTEC PORTAL ${{ needs.version.outputs.v }}
+          name: KHA INFOTECH PORTAL ${{ needs.version.outputs.v }}
           target_commitish: ${{ github.sha }}
-          files: KHA-INFOTEC-PORTAL-*.zip
+          files: KHA-INFOTECH-PORTAL-*.zip
           generate_release_notes: true
