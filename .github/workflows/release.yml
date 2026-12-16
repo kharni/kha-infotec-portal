@@ -40,7 +40,10 @@ jobs:
             label: windows
           - os: macos-latest
             label: mac
+          - os: macos-15-intel
+            label: mac-intel
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.label == 'mac-intel' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -64,8 +67,8 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path "dist/KHA INFOTEC PORTAL" -DestinationPath "KHA-INFOTEC-PORTAL-windows.zip"
       - name: Package (macOS)
-        if: matrix.label == 'mac'
-        run: ditto -c -k --keepParent "dist/KHA INFOTEC PORTAL.app" "KHA-INFOTEC-PORTAL-mac.zip"
+        if: startsWith(matrix.label, 'mac')
+        run: ditto -c -k --keepParent "dist/KHA INFOTEC PORTAL.app" "KHA-INFOTEC-PORTAL-${{ matrix.label }}.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.label }}

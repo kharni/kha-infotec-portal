@@ -1368,8 +1368,11 @@ def check_update(force=False):
         with urllib.request.urlopen(req, timeout=12) as r:
             j = json.load(r)
         latest = str(j.get("tag_name", "")).lstrip("vV")
-        want = "windows" if sys.platform == "win32" else "mac" if sys.platform == "darwin" else "linux"
-        asset = next((a.get("browser_download_url") for a in j.get("assets", []) if want in a.get("name", "").lower()), None)
+        import platform
+        intel = sys.platform == "darwin" and platform.machine() == "x86_64"
+        want = "windows" if sys.platform == "win32" else "mac-intel" if intel else "mac" if sys.platform == "darwin" else "linux"
+        names = [(x.get("name", "").lower(), x.get("browser_download_url")) for x in j.get("assets", [])]
+        asset = next((u for n, u in names if want in n and (intel or "intel" not in n)), None)
         d = {"ok": True, "current": __version__, "latest": latest, "newer": _vt(latest) > _vt(__version__), "name": j.get("name") or f"v{latest}",
              "notes": (j.get("body") or "")[:3000], "url": j.get("html_url"), "download": asset or j.get("html_url"), "published": j.get("published_at")}
     except urllib.error.HTTPError as e:

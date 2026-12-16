@@ -849,9 +849,7 @@ window.ksTheme = (() => {
   <div class="sp-scan"></div>
   <div class="sp-stage">
     <div class="sp-ring"></div><div class="sp-ring r2"></div>
-    <div class="sp-kha"><span data-l="K">K</span><span data-l="H">H</span><span data-l="A">A</span></div>
-    <div class="sp-bar"><i></i></div>
-    <div class="sp-sub" data-t="INFOTEC PORTAL"></div>
+    <div class="sp-logo"><img src="kha-logo.png" alt="" draggable="false"><img class="ca r" src="kha-logo.png" alt=""><img class="ca c" src="kha-logo.png" alt=""></div>
   </div>
   <div class="sp-flash"></div>
   <div class="sp-skip">click or press any key</div>
@@ -864,16 +862,14 @@ window.ksTheme = (() => {
 #khaSplash .sp-stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 3; }
 #khaSplash.on .sp-stage { animation: spTurnOn .5s cubic-bezier(.2,.9,.3,1) both; }
 @keyframes spTurnOn { 0% { transform: scale(1, .004); filter: brightness(6); } 45% { transform: scale(1, .004); filter: brightness(6); } 100% { transform: none; filter: none; } }
-#khaSplash .sp-kha { display: flex; gap: 0; font-size: min(26vw, 300px); line-height: .9; font-weight: 900; }
-#khaSplash .sp-kha span + span { margin-left: -.045em; }
-#khaSplash .sp-kha span { position: relative; display: inline-block; opacity: 0; color: transparent;
-  background: linear-gradient(180deg, #ffffff 0%, #e8fbff 28%, rgb(var(--a2-rgb, 98,243,255)) 46%, #0b2b55 50%, rgb(var(--a-rgb, 98,243,255)) 62%, #ffffff 92%);
-  -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 2px rgba(255,255,255,.85);
-  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 18px rgba(var(--a-rgb, 98,243,255), .95)) drop-shadow(0 0 60px rgba(var(--a-rgb, 98,243,255), .6)); }
-#khaSplash .sp-kha span::before, #khaSplash .sp-kha span::after { content: attr(data-l); position: absolute; inset: 0; -webkit-text-stroke: 0; mix-blend-mode: screen; opacity: 0; }
-#khaSplash .sp-kha span::before { color: #ff2a6d; } #khaSplash .sp-kha span::after { color: #05d9e8; }
-#khaSplash .sp-kha span.hit { animation: spSlam .42s cubic-bezier(.15,1.6,.4,1) both; }
-#khaSplash .sp-kha span.hit::before { animation: spSplitL .5s ease-out both; } #khaSplash .sp-kha span.hit::after { animation: spSplitR .5s ease-out both; }
+#khaSplash .sp-logo { position: relative; width: min(62vw, 560px); opacity: 0; }
+#khaSplash .sp-logo img { display: block; width: 100%; height: auto; filter: drop-shadow(0 0 18px rgba(var(--a-rgb, 98,243,255), .55)) drop-shadow(0 10px 30px rgba(0,0,0,.8)); }
+#khaSplash .sp-logo .ca { position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen; filter: none; }
+#khaSplash .sp-logo .ca.r { filter: sepia(1) saturate(9) hue-rotate(-50deg); } #khaSplash .sp-logo .ca.c { filter: sepia(1) saturate(9) hue-rotate(150deg); }
+#khaSplash .sp-logo.hit { animation: spSlam .5s cubic-bezier(.15,1.5,.4,1) both; }
+#khaSplash .sp-logo.hit .ca.r { animation: spSplitL .55s ease-out both; } #khaSplash .sp-logo.hit .ca.c { animation: spSplitR .55s ease-out both; }
+#khaSplash .sp-logo.glow img:first-child { animation: spGlow 2.4s ease-in-out infinite; }
+@keyframes spGlow { 50% { filter: drop-shadow(0 0 30px rgba(var(--a-rgb, 98,243,255), .8)) drop-shadow(0 10px 30px rgba(0,0,0,.8)) brightness(1.08); } }
 @keyframes spSlam { 0% { opacity: 0; transform: translateZ(0) scale(5.5) rotate(-8deg); filter: blur(14px) brightness(3); } 55% { opacity: 1; transform: scale(.88); filter: blur(0) brightness(2.2) drop-shadow(0 0 40px #fff); } 100% { opacity: 1; transform: none; } }
 @keyframes spSplitL { 0% { opacity: .9; transform: translate(-28px, 4px); } 100% { opacity: 0; transform: none; } }
 @keyframes spSplitR { 0% { opacity: .9; transform: translate(28px, -4px); } 100% { opacity: 0; transform: none; } }
@@ -886,18 +882,11 @@ window.ksTheme = (() => {
   background: linear-gradient(90deg, transparent, rgba(var(--a-rgb, 98,243,255), .6) 25%, #fff 50%, rgba(var(--a-rgb, 98,243,255), .6) 75%, transparent); box-shadow: 0 0 18px rgba(var(--a-rgb, 98,243,255), .9); }
 #khaSplash .sp-ring.go { animation: spRing .7s ease-out forwards; }
 @keyframes spRing { 0% { opacity: 1; transform: scaleX(.05); } 30% { opacity: .9; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1.2); } }
-#khaSplash .sp-bar { width: min(70vw, 820px); height: 3px; margin: 2.2vh 0 1.6vh; background: rgba(255,255,255,.08); overflow: hidden; opacity: 0; }
-#khaSplash .sp-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, transparent, #fff, rgb(var(--a-rgb, 98,243,255)), transparent); box-shadow: 0 0 14px rgb(var(--a-rgb, 98,243,255)); }
-#khaSplash .sp-bar.go { opacity: 1; } #khaSplash .sp-bar.go i { animation: spBar .7s cubic-bezier(.6,0,.2,1) forwards; }
-@keyframes spBar { to { width: 100%; } }
-#khaSplash .sp-sub { font-family: "Lucida Console", Consolas, "Courier New", monospace; font-weight: 700; font-size: min(4.4vw, 46px); letter-spacing: .55em; padding-left: .55em; color: #eaffff; min-height: 1.2em; white-space: pre;
-  text-shadow: 0 0 6px #fff, 0 0 18px rgba(var(--a-rgb, 98,243,255), .95), 0 0 40px rgba(var(--a-rgb, 98,243,255), .6); }
-#khaSplash .sp-sub.lock { animation: spLock .5s ease-out; }
-@keyframes spLock { 0% { letter-spacing: 1.1em; filter: brightness(3); } 100% { letter-spacing: .55em; filter: none; } }
 #khaSplash .sp-skip { position: absolute; bottom: 18px; width: 100%; text-align: center; z-index: 6; font: 11px "Lucida Console", Consolas, monospace; letter-spacing: .3em; text-transform: uppercase; color: rgba(255,255,255,.28); }
 #khaSplash.out { animation: spOut .55s cubic-bezier(.7,0,.9,.4) forwards; pointer-events: none; }
 @keyframes spOut { 0% { transform: none; filter: none; opacity: 1; } 60% { transform: scale(1, .006); filter: brightness(5); opacity: 1; } 100% { transform: scale(0, .006); filter: brightness(8); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { #khaSplash .sp-kha span, #khaSplash .sp-kha span.hit { animation: none; opacity: 1; } #khaSplash.shake .sp-stage, #khaSplash.on .sp-stage { animation: none; } #khaSplash .sp-ring { display: none; } }
+
+@media (prefers-reduced-motion: reduce) { #khaSplash .sp-logo.hit, #khaSplash.shake .sp-stage, #khaSplash.on .sp-stage { animation: none; } #khaSplash .sp-ring { display: none; } }
 </style>
 <script>
 (function () {
@@ -917,17 +906,8 @@ window.ksTheme = (() => {
       if (!done) raf = requestAnimationFrame(frame);
     })(t0);
   }
-  function decode(node, text, ms) { // scrambles through glyphs, then locks each letter in place
-    var glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@$/<>=+*", start = performance.now();
-    (function tick(now) {
-      var p = Math.min(1, (now - start) / ms), out = "";
-      for (var i = 0; i < text.length; i++) out += text[i] === " " ? " " : i / text.length < p ? text[i] : glyphs[(Math.random() * glyphs.length) | 0];
-      node.textContent = out;
-      if (p < 1 && !done) requestAnimationFrame(tick); else { node.textContent = text; node.classList.add("lock"); }
-    })(start);
-  }
   function hit(i) {
-    var sp = el.querySelectorAll(".sp-kha span")[i]; sp.classList.add("hit");
+    var sp = el.querySelector(".sp-logo"); sp.classList.add("hit");
     var f = el.querySelector(".sp-flash"), r = el.querySelectorAll(".sp-ring")[i % 2];
     f.classList.remove("go"); r.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); r.classList.add("go");
     el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
@@ -939,12 +919,10 @@ window.ksTheme = (() => {
   }
   function play() {
     el.classList.add("on");
-    if (reduce) { el.querySelectorAll(".sp-kha span").forEach(function (s) { s.style.opacity = 1; }); el.querySelector(".sp-sub").textContent = "INFOTEC PORTAL"; T(1400, finish); return; }
+    if (reduce) { el.querySelector(".sp-logo").style.opacity = 1; T(1400, finish); return; }
     glow();
-    T(650, function () { hit(0); }); T(1000, function () { hit(1); }); T(1350, function () { hit(2); });
-    T(1750, function () { el.querySelector(".sp-bar").classList.add("go"); });
-    T(1900, function () { decode(el.querySelector(".sp-sub"), "INFOTEC PORTAL", 900); });
-    T(3700, finish);
+    T(600, function () { hit(0); }); T(1150, function () { el.querySelector(".sp-logo").classList.add("glow"); });
+    T(3300, finish);
   }
   if (off) { el.remove(); window.khaSplash = function () {}; }
   else { el.addEventListener("click", finish); addEventListener("keydown", finish, true); play(); }

@@ -93,5 +93,25 @@ def main():
     os._exit(0)  # window closed: stop the portal too
 
 
+def _log_to_file():
+    """A packaged app has no console: keep what it prints in app.log in the portal's data folder."""
+    if not getattr(sys, "frozen", False):
+        return
+    try:
+        from paths import DATA_DIR
+        os.makedirs(DATA_DIR, exist_ok=True)
+        f = open(os.path.join(DATA_DIR, "app.log"), "a", buffering=1, encoding="utf-8")
+        f.write(f"\n--- started {time.strftime('%Y-%m-%d %H:%M:%S')} on {sys.platform} ---\n")
+        sys.stdout = sys.stderr = f
+    except Exception:
+        pass
+
+
 if __name__ == "__main__":
-    main()
+    _log_to_file()
+    try:
+        main()
+    except Exception:
+        import traceback
+        traceback.print_exc()
+        raise

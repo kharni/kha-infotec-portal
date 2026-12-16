@@ -95,10 +95,10 @@ The key stops other people on your Wi-Fi from using KHA INFOTEC PORTAL, so keep 
 
 ## Install the app (Windows or Mac)
 
-Download the latest **KHA-INFOTEC-PORTAL-windows.zip** or **KHA-INFOTEC-PORTAL-mac.zip** from the repository's **Releases** page, unzip it, and open **KHA INFOTEC PORTAL**. It opens in its own window. The first time, it asks for your platform keys (you can look around with sample data first). Change them any time under **Options → Setup**, which has the steps for Kick, Twitch and YouTube.
+Download the latest **KHA-INFOTEC-PORTAL-windows.zip**, **KHA-INFOTEC-PORTAL-mac.zip** (Apple-chip Macs, M1 and later) or **KHA-INFOTEC-PORTAL-mac-intel.zip** (Intel Macs) from the repository's **Releases** page, unzip it, and open **KHA INFOTEC PORTAL**. It opens in its own window. The first time, it asks for your platform keys (you can look around with sample data first). Change them any time under **Options → Setup**, which has the steps for Kick, Twitch and YouTube.
 
-- **Windows:** unzip the folder anywhere (for example Documents) and run `KHA INFOTEC PORTAL.exe`. If SmartScreen says "Windows protected your PC", click **More info → Run anyway** (the app isn't code-signed).
-- **Mac:** unzip, drag **KHA INFOTEC PORTAL.app** to Applications, then right-click it → **Open** the first time (the app isn't notarised by Apple).
+- **Windows:** unzip the folder anywhere (for example Documents) and run `KHA INFOTEC PORTAL.exe`. If SmartScreen says "Windows protected your PC", click **More info → Run anyway** (the app isn't code-signed). If the window doesn't open, `app.log` in the data folder below says why.
+- **Mac:** unzip, drag **KHA INFOTEC PORTAL.app** to Applications, then right-click it → **Open** the first time (the app isn't notarised by Apple). On newer macOS, if it says it can't be opened, go to **System Settings → Privacy & Security** and press **Open Anyway**. If it says the app is damaged, run `xattr -dr com.apple.quarantine "/Applications/KHA INFOTEC PORTAL.app"` in Terminal once. If it still doesn't start, `app.log` in the data folder below says why.
 - Your keys, accounts, chat identity, friends and caches live in your user folder, not in the app, so updating never loses them: `%APPDATA%\KHA INFOTEC PORTAL` on Windows, `~/Library/Application Support/KHA INFOTEC PORTAL` on Mac.
 - **Updates:** the app checks the Releases page now and then. When there's a newer version, a dialog and a glowing **⬆ Update** button in the status bar say so, with the release notes and a Download button. Help → Check for updates asks straight away. `--no-update-check` switches it off.
 
