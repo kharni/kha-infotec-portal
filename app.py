@@ -43,7 +43,31 @@ class Api:
         return True
 
 
+def _unblock():
+    """Windows marks files from a downloaded zip as 'from the internet', and .NET then refuses to load the
+    window's DLL (Python.Runtime.dll). Clear that mark on our own files before the window starts."""
+    if sys.platform != "win32" or not getattr(sys, "frozen", False):
+        return
+    roots = {os.path.dirname(sys.executable), getattr(sys, "_MEIPASS", "")}
+    for root in filter(None, roots):
+        for d, _, files in os.walk(root):
+            for f in files:
+                if f.lower().endswith((".dll", ".exe", ".pyd")):
+                    try:
+                        os.remove(os.path.join(d, f) + ":Zone.Identifier")
+                    except OSError:
+                        pass
+
+
+def _browser():
+    import webbrowser
+    webbrowser.open(URL)
+    while True:  # keep the portal running until this program is closed
+        time.sleep(3600)
+
+
 def main():
+    _unblock()
     if not _up():  # not already running
         threading.Thread(target=_serve, daemon=True).start()
         for _ in range(100):
@@ -55,16 +79,17 @@ def main():
     except Exception:
         webview = None
     if webview is None or os.environ.get("KHA_BROWSER"):
-        import webbrowser
-        webbrowser.open(URL)
-        while True:  # keep the portal running until this program is closed
-            time.sleep(3600)
+        _browser()
     try:  # links in page windows stay in the portal instead of jumping to another browser
         webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = False
     except Exception:
         pass
     webview.create_window("KHA INFOTEC PORTAL", URL, width=1440, height=900, min_size=(900, 600), background_color="#021018", js_api=Api())
-    webview.start(private_mode=False)
+    try:
+        webview.start(private_mode=False)
+    except Exception as e:  # the window couldn't start: keep the portal usable in the web browser
+        print(f"The portal window couldn't start ({e}). Opening it in your web browser instead.", file=sys.stderr)
+        _browser()
     os._exit(0)  # window closed: stop the portal too
 
 

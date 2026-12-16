@@ -1,4 +1,4 @@
 # The app's version. Raise it and push to main to publish a release (see README).
-__version__ = "1.0.7"
+__version__ = "1.0.8"
 # Where releases are published. Update checks read this repository's latest release.
 GITHUB_REPO = "kharni/kha-infotec-portal"
