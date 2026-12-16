@@ -85,7 +85,7 @@ The key stops other people on your Wi-Fi from using KHA INFOTEC PORTAL, so keep 
 
 ## Install the app (Windows or Mac)
 
-Download the latest **KHA-INFOTEC-PORTAL-windows.zip** or **KHA-INFOTEC-PORTAL-mac.zip** from the repository's **Releases** page, unzip it, and open **KHA INFOTEC PORTAL**. It opens in its own window. The first time, it asks for your platform keys (you can look around with sample data first).
+Download the latest **KHA-INFOTEC-PORTAL-windows.zip** or **KHA-INFOTEC-PORTAL-mac.zip** from the repository's **Releases** page, unzip it, and open **KHA INFOTEC PORTAL**. It opens in its own window. The first time, it asks for your platform keys (you can look around with sample data first). Change them any time under **Options → Setup**, which has the steps for Kick, Twitch and YouTube.
 
 - **Windows:** unzip the folder anywhere (for example Documents) and run `KHA INFOTEC PORTAL.exe`. If SmartScreen says "Windows protected your PC", click **More info → Run anyway** (the app isn't code-signed).
 - **Mac:** unzip, drag **KHA INFOTEC PORTAL.app** to Applications, then right-click it → **Open** the first time (the app isn't notarised by Apple).
