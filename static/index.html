@@ -3609,6 +3609,7 @@ async function ntLoad(force) {
     if (n.status === 501 || n.status === 404) { nt.off = true; return ntDraw(); }
     nt.news = n.ok ? await n.json() : nt.news; nt.quotes = q.ok ? await q.json() : nt.quotes;
   } catch { }
+  nt.news = nt.news || { tech: [], markets: [] }; nt.quotes = nt.quotes || { quotes: [] };
   ntDraw();
   clearTimeout(nt.timer); nt.timer = setTimeout(() => { if ($("ntDeck")) ntLoad(true); }, 180000);
 }
