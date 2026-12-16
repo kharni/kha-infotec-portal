@@ -291,14 +291,14 @@ The Hive tab keeps folders of links to streams, videos, VODs, clips and channels
   `/lang es`, `/cat just chatting`, `/min 500`, `/top 10`, `/list`, `/sure`,
   `/search words`, `/clear`, `/reset`. Up and down arrows recall commands.
 - Watch tab: one big screen, two side by side, or a 2×2 wall. Press ▶ on any
-  stream (or click an online buddy). Live video uses Kick's official embed
+  stream (or click a live streamer). Live video uses Kick's official embed
   player (player.kick.com); extra screens start muted. Beside the screens:
   Info, Socials, Chat (Kick has no chat embed, so chat pops out in its own
   window, plus private notes kept in your browser) and Also live
   (same category or country).
 - Stream List: press ★ on a streamer to add them. The sidebar shows who's
-  online and offline, and the chat log tells you when a buddy goes live or
-  ends. Buddies, screens, notes and folder states are kept in your browser.
+  online and offline, and the chat log tells you when a streamer goes live or
+  ends. Your Stream List, screens, notes and folder states are kept in your browser.
 - Channel folders open and close with the +/− boxes (View menu: expand or
   collapse all).
 - Search box syntax (or use the Search button for an Advanced Search form):

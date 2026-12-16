@@ -1896,7 +1896,7 @@ function rndShow() {
   $("rInfo").innerHTML = `<h2>${nm(x)}${x.mature ? ' <span class="badge">18+</span>' : ""}${x.new ? ' <span class="badge new">NEW</span>' : ""}</h2><div class="ttl">${esc(x.title)}</div>
     <dl><dt>Watching</dt><dd>${fmt.format(x.viewers)} ${riseHtml(x)}</dd><dt>Category</dt><dd>${esc(x.category)}</dd><dt>From</dt><dd>${flag(x.country)} ${esc(x.country ? x.country_name : x.region)}</dd>
     <dt>Language</dt><dd>${esc(x.language_name)}</dd><dt>Live for</dt><dd>${ago(x.started_at)}</dd><dt>Platform</dt><dd>${esc(PLAT[platOf(x)].label)}</dd></dl>
-    <div class="row"><button data-rw="${esc(x.slug)}">▶ Watch</button><button data-star="${esc(x.slug)}">${buddies.has(x.slug) ? "★ Buddy" : "☆ Add buddy"}</button><button data-save="${esc(x.slug)}">+ Save to Hive</button><button data-props="${esc(x.slug)}">Profile</button><a class="btn" href="${esc(urlOf(x))}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open ↗</a></div>
+    <div class="row"><button data-rw="${esc(x.slug)}">▶ Watch</button><button data-star="${esc(x.slug)}">${buddies.has(x.slug) ? "★ In Stream List" : "☆ Add to Stream List"}</button><button data-save="${esc(x.slug)}">+ Save to Hive</button><button data-props="${esc(x.slug)}">Profile</button><a class="btn" href="${esc(urlOf(x))}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open ↗</a></div>
     <div class="hist"><b>Seen this session</b>${rnd.hist.slice().reverse().slice(0, 30).map((k, j) => { const idx = rnd.hist.length - 1 - j, y = live(k); return `<div data-rh="${idx}" class="${idx === rnd.i ? "cur" : ""}">${y ? nm(y) + ` <span class="hint">${fmt.format(y.viewers)}</span>` : esc(k) + ' <span class="hint">offline</span>'}</div>`; }).join("")}</div>`;
 }
 function rndAuto() { clearInterval(rnd.timer); rnd.timer = null; if ($("rAuto").checked) rnd.timer = setInterval(() => { if (tab === "random") rndNext(); }, +$("rAutoSec").value * 1000); }
@@ -2720,8 +2720,8 @@ function ircDiff(prev, next) {
     if (!o) { if (j++ < 8) say("j", `* ${nk(x.slug)} has joined ${chanOf(x)} (${esc(x.category)}, ${fmt.format(x.viewers)} viewers)`); }
     else if (x.viewers >= 200 && Math.abs(x.viewers - o.viewers) / Math.max(1, o.viewers) > .25)
       say("n", `* ${nk(x.slug)} ${x.viewers > o.viewers ? "▲" : "▼"} ${fmt.format(o.viewers)} → ${fmt.format(x.viewers)} viewers`); });
-  next.streams.forEach(x => { if (!old.has(x.slug) && buddies.has(x.slug)) { say("j b", `*** Your buddy ${nk(x.slug)} just went live: ${esc(x.title)}`); $("sbCount").textContent = `★ ${x.slug} is live`; } });
-  prev.streams.forEach(x => { if (!now.has(x.slug) && buddies.has(x.slug)) say("q b", `*** Your buddy ${esc(x.slug)} went offline`); });
+  next.streams.forEach(x => { if (!old.has(x.slug) && buddies.has(x.slug)) { say("j b", `*** ${nk(x.slug)} just went live: ${esc(x.title)}`); $("sbCount").textContent = `★ ${x.slug} is live`; } });
+  prev.streams.forEach(x => { if (!now.has(x.slug) && buddies.has(x.slug)) say("q b", `*** ${esc(x.slug)} went offline`); });
   prev.streams.forEach(x => { if (!now.has(x.slug) && q++ < 8) say("q", `* ${esc(x.slug)} has quit ${chanOf(x)} (stream ended)`); });
   if (j > 8 || q > 8) say("n", `* …and ${Math.max(0, j - 8) + Math.max(0, q - 8)} more joins/quits`);
 }
@@ -2904,7 +2904,7 @@ function sbarHtml(x, i) {
   if (x && x.isLink) return `<span>${i + 1}</span><b>${pb(x.platform)}${esc(x.title)}</b><button class="pipOnly" data-pip="size" title="Bigger / smaller">⇲</button><button class="pipOnly" data-pip="expand" title="Back to Watch">⤢</button><button class="pipOnly" data-pip="close" title="Close the mini player">×</button><button data-savelink="${esc(x.url)}" data-title="${esc(x.title)}" title="Save to Hive">+</button><button data-close="${i}" title="Close">×</button>`;
   const pipBtns = `<button class="pipOnly" data-pip="size" title="Bigger / smaller">⇲</button><button class="pipOnly" data-pip="expand" title="Back to Watch">⤢</button><button class="pipOnly" data-pip="close" title="Close the mini player (the stream stops)">×</button>`;
   return `<span>${i + 1}</span><b>${x ? nm(x) + " · " + fmt.format(x.viewers) + " · " + esc(x.category) : "Empty"}</b>${pipBtns}` +
-    (x ? `<button data-save="${esc(x.slug)}" title="Save to Hive">+</button><button data-star="${esc(x.slug)}" title="Buddy">${buddies.has(x.slug) ? "★" : "☆"}</button><button data-props="${esc(x.slug)}" title="Properties">i</button><button data-close="${i}" title="Close">×</button>` : "");
+    (x ? `<button data-save="${esc(x.slug)}" title="Save to Hive">+</button><button data-star="${esc(x.slug)}" title="Add to Stream List">${buddies.has(x.slug) ? "★" : "☆"}</button><button data-props="${esc(x.slug)}" title="Properties">i</button><button data-close="${i}" title="Close">×</button>` : "");
 }
 function renderWatch() {
   if (!data) return;
@@ -2971,7 +2971,7 @@ async function renderWatchSide() {
   if (x && x.isLink) { pane.innerHTML = `<div class="prof"><div class="avatar sunken">${pb(x.platform)}</div><div><b>${esc(x.title)}</b><div class="hint">${esc(x.kindLabel)} · ${esc(x.host)}</div></div></div>
     <div class="row"><a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open ↗</a><button data-savelink="${esc(x.url)}" data-title="${esc(x.title)}">+ Save to Hive</button></div>
     ${!x.embed ? `<p class="hint" style="margin-top:8px">This link can't play inside KHA INFOTEC PORTAL, so it opens on its own site.</p>` : ""}`; return; }
-  if (!x) { pane.innerHTML = `<div class="empty">Nothing on screen yet.<br><br>Press ▶ next to a stream in the Streams list or the Stream List, or click a buddy who's online.</div>`; return; }
+  if (!x) { pane.innerHTML = `<div class="empty">Nothing on screen yet.<br><br>Press ▶ next to a stream in the Streams list or the Stream List, or click a streamer who's live.</div>`; return; }
   if (wTab === "yt") { renderYT(x, pane); return; }
   if (wTab === "related") {
     const mates = new Set(worldsOf(x.slug).flatMap(w => w.members.map(normKey)));
@@ -2997,7 +2997,7 @@ async function renderWatchSide() {
     return;
   }
   const head = `<div class="prof"><div class="avatar sunken">${safeUrl(x.avatar) ? `<img src="${esc(x.avatar)}" alt="">` : esc(x.slug[0].toUpperCase())}</div><div><b style="font-size:14px">${esc(x.slug)}</b><div class="hint">${fmt.format(x.viewers)} watching · live ${ago(x.started_at)}</div>
-    <div class="row" style="margin-top:4px"><button class="mini star${buddies.has(x.slug) ? " on" : ""}" data-star="${esc(x.slug)}">★ ${buddies.has(x.slug) ? "Buddy" : "Add buddy"}</button><button class="mini" data-props="${esc(x.slug)}">Properties</button></div></div></div>`;
+    <div class="row" style="margin-top:4px"><button class="mini star${buddies.has(x.slug) ? " on" : ""}" data-star="${esc(x.slug)}">★ ${buddies.has(x.slug) ? "In Stream List" : "Add to Stream List"}</button><button class="mini" data-props="${esc(x.slug)}">Properties</button></div></div></div>`;
   if (wTab === "info") {
     pane.innerHTML = head + `<dl class="kv"><dt>Title</dt><dd>${esc(x.title)}</dd><dt>Category</dt><dd>${esc(x.category)}</dd><dt>Location</dt><dd>${flag(x.country)} ${esc(x.country ? x.country_name : x.region)}</dd><dt>Language</dt><dd>${esc(x.language_name)}</dd><dt>Tags</dt><dd>${x.tags.map(t => `<span class="badge">${esc(t)}</span>`).join(" ") || "None"}</dd></dl>`;
     return;
@@ -3713,13 +3713,10 @@ function browserHome() {
   const starters = [["Random Wikipedia article", "https://en.wikipedia.org/wiki/Special:Random", "Start anywhere and follow the links"], ["Hacker News", "https://news.ycombinator.com/", "Tech and internet rabbit holes"],
     ["Wikipedia: Internet culture", "https://en.wikipedia.org/wiki/Internet_culture", "Memes, forums, streaming history"], ["Wikipedia: Live streaming", "https://en.wikipedia.org/wiki/Live_streaming", "Where all this came from"],
     ["Know Your Meme", "https://knowyourmeme.com/", "Meme history and lore"], ["The Internet Archive", "https://archive.org/", "Old web pages, videos, software"]];
-  const all = data ? data.streams : [], liveBud = all.filter(x => buddies.has(x.slug)).sort((a, b) => b.viewers - a.viewers);
-  const tile = (x) => `<div data-watch="${esc(x.slug)}" title="Watch ${esc(x.display || x.name)}"><b>${pb(platOf(x))} ${esc(x.display || x.name)}${liveDot(x.slug)}</b><span class="hint">${fmt.format(x.viewers)} watching · ${esc(x.category || "")}</span><span class="hint">${esc(x.title || "")}</span></div>`;
   $("bView").innerHTML = `<div class="rd"><div class="core" aria-hidden="true"></div><h1 class="t vh">New tab</h1>
     <form class="bigq" id="bHomeQ"><input id="bHomeIn" placeholder="Search the web, type an address, or a streamer's name" aria-label="Search or address" list="bSuggest"><button><b>Go</b></button></form>
     ${bms.length ? `<h3>Bookmarks</h3><div class="start">${bms.slice(0, 12).map(b => `<a data-go="${esc(b.url)}" href="${esc(b.url)}"><b>${esc(b.title)}</b>${liveDot(keyFromUrl(b.url))}<br><span class="hint">${esc(hostOf(b.url))}</span></a>`).join("")}</div>` : ""}
     <div id="ntDeck"></div>
-    ${liveBud.length ? `<h3>Stream List live now</h3><div class="livegrid">${liveBud.slice(0, 12).map(tile).join("")}</div>` : ""}
     <h3>Tune in</h3><div class="start"><a data-go="radio:" href="#"><b>📻 Radio</b><br><span class="hint">Thousands of live stations on a globe you can spin</span></a><a data-go="tv:" href="#"><b>📺 TV</b><br><span class="hint">Free live TV channels from every country</span></a><a data-go="networks:" href="#"><b>◈ Networks</b><br><span class="hint">Search open catalogs of movies, series and channels</span></a></div>
     <h3>Places to start</h3><div class="start">${starters.map(([t, u, h]) => `<a data-go="${esc(u)}" href="${esc(u)}"><b>${esc(t)}</b><br><span class="hint">${esc(h)}</span></a>`).join("")}</div>
     ${trail.length ? `<h3>Pick up where you left off</h3>${trail.slice(0, 8).map(t => `<div class="lk"><div><a data-go="${esc(t.url)}" href="${esc(t.url)}">${esc(t.title)}</a>${liveDot(keyFromUrl(t.url))}<div class="h">${esc(t.url)}</div></div><span></span></div>`).join("")}` : ""}
@@ -4459,7 +4456,7 @@ function renderBLive() {
   const all = data ? data.streams : [], bud = all.filter(x => buddies.has(x.slug)).sort((a, b) => b.viewers - a.viewers);
   const list = bLiveMode === "small" ? all.filter(x => x.viewers < 200).sort((a, b) => b.viewers - a.viewers).slice(0, 60) : all.slice().sort((a, b) => b.viewers - a.viewers).slice(0, 60);
   const row = (x) => `<div class="lv" draggable="true" data-watch="${esc(x.slug)}" title="Watch ${esc(x.display || x.name)} (it keeps playing in the corner while you browse)"><b>${pb(platOf(x))} ${esc(x.display || x.name)}${liveDot(x.slug)}</b><span class="hint">${fmt.format(x.viewers)} · ${esc(x.category || "")}</span></div>`;
-  el.innerHTML = (bud.length ? `<div class="cap2">★ Buddies live (${bud.length})</div>${bud.map(row).join("")}` : "") +
+  el.innerHTML = (bud.length ? `<div class="cap2">★ Streamers live (${bud.length})</div>${bud.map(row).join("")}` : "") +
     `<div class="cap2"><span style="flex:1">● Live now</span><select id="bLiveMode" aria-label="Which streams"><option value="all"${bLiveMode === "all" ? " selected" : ""}>Biggest</option><option value="small"${bLiveMode === "small" ? " selected" : ""}>Small</option></select></div>` +
     (list.map(row).join("") || `<p class="hint" style="padding:8px">${data ? "Nobody live right now." : "Loading…"}</p>`);
 }
