@@ -841,6 +841,137 @@ window.ksTheme = (() => {
 
 </head>
 <body>
+<div id="khaSplash" aria-hidden="true">
+  <canvas id="khaSpCv"></canvas>
+  <div class="sp-scan"></div>
+  <div class="sp-stage">
+    <div class="sp-ring"></div><div class="sp-ring r2"></div>
+    <div class="sp-kha"><span data-l="K">K</span><span data-l="H">H</span><span data-l="A">A</span></div>
+    <div class="sp-bar"><i></i></div>
+    <div class="sp-sub" data-t="INFOTEC PORTAL"></div>
+  </div>
+  <div class="sp-flash"></div>
+  <div class="sp-skip">click or press any key</div>
+</div>
+<style>
+#khaSplash { position: fixed; inset: 0; z-index: 99999; background: #000; overflow: hidden; cursor: pointer; font-family: "Arial Black", Impact, "Segoe UI", sans-serif; }
+#khaSplash canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#khaSplash .sp-scan { position: absolute; inset: 0; pointer-events: none; z-index: 5;
+  background: repeating-linear-gradient(180deg, rgba(0,0,0,.0) 0 2px, rgba(0,0,0,.35) 2px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.85) 100%); }
+#khaSplash .sp-stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 3; }
+#khaSplash.on .sp-stage { animation: spTurnOn .5s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes spTurnOn { 0% { transform: scale(1, .004); filter: brightness(6); } 45% { transform: scale(1, .004); filter: brightness(6); } 100% { transform: none; filter: none; } }
+#khaSplash .sp-kha { display: flex; gap: .18em; font-size: min(26vw, 300px); line-height: .9; letter-spacing: 0; }
+#khaSplash .sp-kha span { position: relative; display: inline-block; opacity: 0; color: transparent;
+  background: linear-gradient(180deg, #ffffff 0%, #e8fbff 28%, rgb(var(--a2-rgb, 98,243,255)) 46%, #0b2b55 50%, rgb(var(--a-rgb, 98,243,255)) 62%, #ffffff 92%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 2px rgba(255,255,255,.85);
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 18px rgba(var(--a-rgb, 98,243,255), .95)) drop-shadow(0 0 60px rgba(var(--a-rgb, 98,243,255), .6)); }
+#khaSplash .sp-kha span::before, #khaSplash .sp-kha span::after { content: attr(data-l); position: absolute; inset: 0; -webkit-text-stroke: 0; mix-blend-mode: screen; opacity: 0; }
+#khaSplash .sp-kha span::before { color: #ff2a6d; } #khaSplash .sp-kha span::after { color: #05d9e8; }
+#khaSplash .sp-kha span.hit { animation: spSlam .42s cubic-bezier(.15,1.6,.4,1) both; }
+#khaSplash .sp-kha span.hit::before { animation: spSplitL .5s ease-out both; } #khaSplash .sp-kha span.hit::after { animation: spSplitR .5s ease-out both; }
+@keyframes spSlam { 0% { opacity: 0; transform: translateZ(0) scale(5.5) rotate(-8deg); filter: blur(14px) brightness(3); } 55% { opacity: 1; transform: scale(.88); filter: blur(0) brightness(2.2) drop-shadow(0 0 40px #fff); } 100% { opacity: 1; transform: none; } }
+@keyframes spSplitL { 0% { opacity: .9; transform: translate(-28px, 4px); } 100% { opacity: 0; transform: none; } }
+@keyframes spSplitR { 0% { opacity: .9; transform: translate(28px, -4px); } 100% { opacity: 0; transform: none; } }
+#khaSplash.shake .sp-stage { animation: spShake .32s linear; }
+@keyframes spShake { 0%,100% { transform: none; } 15% { transform: translate(-14px, 9px); } 30% { transform: translate(12px, -10px); } 45% { transform: translate(-8px, -6px); } 60% { transform: translate(7px, 6px); } 80% { transform: translate(-3px, 2px); } }
+#khaSplash .sp-flash { position: absolute; inset: 0; background: radial-gradient(circle, #fff 0, rgba(var(--a-rgb, 98,243,255), .7) 35%, transparent 70%); opacity: 0; pointer-events: none; z-index: 4; }
+#khaSplash .sp-flash.go { animation: spFlash .35s ease-out; }
+@keyframes spFlash { 0% { opacity: .95; } 100% { opacity: 0; } }
+#khaSplash .sp-ring { position: absolute; width: 40px; height: 40px; border-radius: 50%; border: 3px solid rgba(var(--a2-rgb, 98,243,255), .9); box-shadow: 0 0 30px rgba(var(--a-rgb, 98,243,255), .9), inset 0 0 30px rgba(var(--a-rgb, 98,243,255), .6); opacity: 0; }
+#khaSplash .sp-ring.go { animation: spRing .8s cubic-bezier(.1,.8,.3,1) forwards; }
+@keyframes spRing { 0% { opacity: 1; transform: scale(.2); } 100% { opacity: 0; transform: scale(40); border-width: 1px; } }
+#khaSplash .sp-bar { width: min(70vw, 820px); height: 3px; margin: 2.2vh 0 1.6vh; background: rgba(255,255,255,.08); overflow: hidden; opacity: 0; }
+#khaSplash .sp-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, transparent, #fff, rgb(var(--a-rgb, 98,243,255)), transparent); box-shadow: 0 0 14px rgb(var(--a-rgb, 98,243,255)); }
+#khaSplash .sp-bar.go { opacity: 1; } #khaSplash .sp-bar.go i { animation: spBar .7s cubic-bezier(.6,0,.2,1) forwards; }
+@keyframes spBar { to { width: 100%; } }
+#khaSplash .sp-sub { font-family: "Lucida Console", Consolas, "Courier New", monospace; font-weight: 700; font-size: min(4.4vw, 46px); letter-spacing: .55em; padding-left: .55em; color: #eaffff; min-height: 1.2em; white-space: pre;
+  text-shadow: 0 0 6px #fff, 0 0 18px rgba(var(--a-rgb, 98,243,255), .95), 0 0 40px rgba(var(--a-rgb, 98,243,255), .6); }
+#khaSplash .sp-sub.lock { animation: spLock .5s ease-out; }
+@keyframes spLock { 0% { letter-spacing: 1.1em; filter: brightness(3); } 100% { letter-spacing: .55em; filter: none; } }
+#khaSplash .sp-skip { position: absolute; bottom: 18px; width: 100%; text-align: center; z-index: 6; font: 11px "Lucida Console", Consolas, monospace; letter-spacing: .3em; text-transform: uppercase; color: rgba(255,255,255,.28); }
+#khaSplash.out { animation: spOut .55s cubic-bezier(.7,0,.9,.4) forwards; pointer-events: none; }
+@keyframes spOut { 0% { transform: none; filter: none; opacity: 1; } 60% { transform: scale(1, .006); filter: brightness(5); opacity: 1; } 100% { transform: scale(0, .006); filter: brightness(8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #khaSplash .sp-kha span, #khaSplash .sp-kha span.hit { animation: none; opacity: 1; } #khaSplash.shake .sp-stage, #khaSplash.on .sp-stage { animation: none; } #khaSplash .sp-ring { display: none; } }
+</style>
+<script>
+(function () {
+  var el = document.getElementById("khaSplash");
+  var off = false; try { off = localStorage.getItem("kha.splash") === "off"; } catch (e) {}
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var timers = [], raf = 0, done = false, audio = null;
+  function T(ms, f) { timers.push(setTimeout(f, ms)); }
+  function boom(pitch) { // a synthesized hit; browsers that block sound before a click just stay silent
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state !== "running") return;
+      var t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain(), n = audio.createBufferSource(), ng = audio.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(pitch, t); o.frequency.exponentialRampToValueAtTime(28, t + .45);
+      g.gain.setValueAtTime(.32, t); g.gain.exponentialRampToValueAtTime(.001, t + .5);
+      var b = audio.createBuffer(1, audio.sampleRate * .3, audio.sampleRate), d = b.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+      n.buffer = b; ng.gain.value = .22;
+      o.connect(g).connect(audio.destination); n.connect(ng).connect(audio.destination); o.start(t); o.stop(t + .5); n.start(t);
+    } catch (e) {}
+  }
+  function stars() { // warp-speed starfield and a perspective grid floor
+    var cv = document.getElementById("khaSpCv"), c = cv.getContext("2d"), W, H, S = [], t0 = performance.now();
+    function size() { W = cv.width = innerWidth * (devicePixelRatio || 1); H = cv.height = innerHeight * (devicePixelRatio || 1); }
+    size(); addEventListener("resize", size);
+    for (var i = 0; i < 420; i++) S.push({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() });
+    var acc = getComputedStyle(document.documentElement).getPropertyValue("--a-rgb").trim() || "98,243,255";
+    (function frame(now) {
+      var k = (now - t0) / 1000, sp = k < 2.2 ? .004 + k * .012 : .03;
+      c.fillStyle = "rgba(0,0,0,.35)"; c.fillRect(0, 0, W, H);
+      var hz = H * .62;
+      c.strokeStyle = "rgba(" + acc + ",.35)"; c.lineWidth = 1;
+      for (var g = 0; g < 18; g++) { var p = (g + (k * 1.4) % 1) / 18, y = hz + Math.pow(p, 2.2) * (H - hz); c.globalAlpha = p; c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+      for (var v = -14; v <= 14; v++) { c.globalAlpha = .5; c.beginPath(); c.moveTo(W / 2 + v * W * .012, hz); c.lineTo(W / 2 + v * W * .2, H); c.stroke(); }
+      c.globalAlpha = 1;
+      for (var j = 0; j < S.length; j++) {
+        var s = S[j], pz = s.z; s.z -= sp; if (s.z <= .02) { s.x = Math.random() * 2 - 1; s.y = Math.random() * 2 - 1; s.z = 1; pz = 1; }
+        var x = W / 2 + s.x / s.z * W * .5, y2 = H / 2 + s.y / s.z * H * .5, px = W / 2 + s.x / pz * W * .5, py = H / 2 + s.y / pz * H * .5;
+        c.strokeStyle = j % 5 ? "rgba(255,255,255," + (1 - s.z) + ")" : "rgba(" + acc + "," + (1 - s.z) + ")"; c.lineWidth = (1 - s.z) * 3;
+        c.beginPath(); c.moveTo(px, py); c.lineTo(x, y2); c.stroke();
+      }
+      if (!done) raf = requestAnimationFrame(frame);
+    })(t0);
+  }
+  function decode(node, text, ms) { // scrambles through glyphs, then locks each letter in place
+    var glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@$/<>=+*", start = performance.now();
+    (function tick(now) {
+      var p = Math.min(1, (now - start) / ms), out = "";
+      for (var i = 0; i < text.length; i++) out += text[i] === " " ? " " : i / text.length < p ? text[i] : glyphs[(Math.random() * glyphs.length) | 0];
+      node.textContent = out;
+      if (p < 1 && !done) requestAnimationFrame(tick); else { node.textContent = text; node.classList.add("lock"); }
+    })(start);
+  }
+  function hit(i, pitch) {
+    var sp = el.querySelectorAll(".sp-kha span")[i]; sp.classList.add("hit");
+    var f = el.querySelector(".sp-flash"), r = el.querySelectorAll(".sp-ring")[i % 2];
+    f.classList.remove("go"); r.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); r.classList.add("go");
+    el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); boom(pitch);
+  }
+  function finish() {
+    if (done) return; done = true; timers.forEach(clearTimeout); cancelAnimationFrame(raf);
+    el.classList.add("out"); setTimeout(function () { el.remove(); }, 600);
+    removeEventListener("keydown", finish, true);
+  }
+  function play() {
+    el.classList.add("on");
+    if (reduce) { el.querySelectorAll(".sp-kha span").forEach(function (s) { s.style.opacity = 1; }); el.querySelector(".sp-sub").textContent = "INFOTEC PORTAL"; T(1400, finish); return; }
+    stars();
+    T(650, function () { hit(0, 110); }); T(1000, function () { hit(1, 92); }); T(1350, function () { hit(2, 72); });
+    T(1750, function () { el.querySelector(".sp-bar").classList.add("go"); });
+    T(1900, function () { decode(el.querySelector(".sp-sub"), "INFOTEC PORTAL", 900); });
+    T(3700, finish);
+  }
+  if (off) { el.remove(); window.khaSplash = function () {}; }
+  else { el.addEventListener("click", finish); addEventListener("keydown", finish, true); play(); }
+  window.khaSplashOff = function (v) { try { v ? localStorage.setItem("kha.splash", "off") : localStorage.removeItem("kha.splash"); } catch (e) {} };
+})();
+</script>
+
 <div class="app">
   <div class="tbar"><svg class="ico" viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" fill="#0a246a" stroke="#fff"/><path d="M5 4v10M5 9l6-5M5 9l6 5" stroke="#4dff6a" stroke-width="2.4" fill="none"/></svg>
     <span class="t" id="ircTitle">KHA INFOTEC PORTAL</span></div>
@@ -850,7 +981,7 @@ window.ksTheme = (() => {
   <div class="menu" id="mFile" hidden><button data-cmd="accounts">Sign in / accounts…</button><hr><button data-cmd="refresh" data-live>Refresh now</button><button data-cmd="/clear">Clear chat log</button><hr><button data-cmd="/reset">Reset everything</button></div>
   <div class="menu" id="mView" hidden><button data-cmd="tab:browse">Browser</button><button data-cmd="go:radio:">Radio</button><button data-cmd="go:tv:">TV</button><button data-cmd="go:networks:">Networks</button><button data-cmd="tab:chat">Chat</button><button data-cmd="tab:streams">Streams</button><button data-cmd="tab:map">World map</button><button data-cmd="tab:stats">Stats &amp; charts</button><button data-cmd="tab:locations">Locations</button><button data-cmd="tab:watch">Watch</button><button data-cmd="tab:hive">Hive</button><button data-cmd="tab:random">Random stream</button><button data-cmd="filters">Show/hide filters</button><hr><button data-cmd="expand">Expand all folders</button><button data-cmd="collapse">Collapse all folders</button></div>
   <div class="menu" id="mFilter" hidden><button data-cmd="adv">Advanced search…</button><hr><button data-cmd="/sure">Toggle: only sure locations</button><button data-cmd="/min 100">Only 100+ viewers</button><button data-cmd="/min 1000">Only 1,000+ viewers</button><button data-cmd="/min 0">Any viewers</button><hr><button data-cmd="/part">Leave channel</button><button data-cmd="/reset">Clear all filters</button></div>
-  <div class="menu" id="mOpt" hidden><button data-cmd="themes">Themes…</button><button data-cmd="keys">Setup (Kick &amp; Twitch keys)…</button><button data-cmd="pxacct">Portal chat account…</button></div>
+  <div class="menu" id="mOpt" hidden><button data-cmd="themes">Themes…</button><button data-cmd="keys">Setup (Kick &amp; Twitch keys)…</button><button data-cmd="pxacct">Portal chat account…</button><button data-cmd="splash" id="mSplash">Intro on start: On</button></div>
   <div class="menu" id="mHelp" hidden><button data-cmd="/help">Chat commands</button><button data-cmd="/syntax">Search syntax</button><button data-cmd="diag">Connection check</button><button data-cmd="checkupd">Check for updates…</button><button data-cmd="about">About KHA INFOTEC PORTAL</button></div>
 
   <div class="toolbar" role="tablist">
@@ -1224,6 +1355,7 @@ document.addEventListener("click", (e) => {
     else if (c === "keys") { if (STATIC) say("n", "* Keys are set in the app on your computer."); else keysDialog(false); }
     else if (c === "checkupd") { if (STATIC) say("n", "* Update checks run in the app on your computer."); else (APP.check ? APP.check(true) : Promise.resolve()).then(() => updateDialog(true)); }
     else if (c === "pxacct") { showTab("chat"); pxAccount(); }
+    else if (c === "splash") { const off = localStorage.getItem("kha.splash") !== "off"; window.khaSplashOff(off); splashLabel(); say("n", `* Intro animation ${off ? "switched off" : "switched on: you'll see it next time the portal starts"}.`); }
     else if (c === "about") { showTab("chat"); say("n", `*** KHA INFOTEC PORTAL ${APP.info ? "v" + esc(APP.info.version) + " " : ""}— live Kick streams by location. Data from Kick's official API; locations are estimates. Not affiliated with Kick.`); }
     return; }
   if (!e.target.closest(".menu")) closeMenus();
@@ -3595,6 +3727,8 @@ function browserHome() {
   $("bTrailBtn").textContent = `Trail (${trail.length})`;
   ntDraw(); ntLoad();
 }
+function splashLabel() { const b = $("mSplash"); if (b) b.textContent = "Intro on start: " + (localStorage.getItem("kha.splash") === "off" ? "Off" : "On"); }
+splashLabel();
 /* ---------- new-tab news and prices ---------- */
 const NT_DEFAULT = "^GSPC,^IXIC,^DJI,^AXJO,NVDA,AAPL,TSLA,MSFT,GC=F,CL=F,AUDUSD=X,BTC,ETH,SOL";
 const nt = { news: null, quotes: null, at: 0, off: false, edit: false, timer: 0 };
