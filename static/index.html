@@ -854,14 +854,15 @@ window.ksTheme = (() => {
   <div class="sp-skip">click or press any key</div>
 </div>
 <style>
-#khaSplash { position: fixed; inset: 0; z-index: 99999; background: #000; overflow: hidden; cursor: pointer; font-family: "Arial Black", Impact, "Segoe UI", sans-serif; }
+#khaSplash { position: fixed; inset: 0; z-index: 99999; background: radial-gradient(ellipse at 50% 46%, #07162a 0%, #02060d 55%, #000 100%); overflow: hidden; cursor: pointer; font-family: "Arial Black", Impact, "Segoe UI", sans-serif; }
 #khaSplash canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #khaSplash .sp-scan { position: absolute; inset: 0; pointer-events: none; z-index: 5;
   background: repeating-linear-gradient(180deg, rgba(0,0,0,.0) 0 2px, rgba(0,0,0,.35) 2px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.85) 100%); }
 #khaSplash .sp-stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 3; }
 #khaSplash.on .sp-stage { animation: spTurnOn .5s cubic-bezier(.2,.9,.3,1) both; }
 @keyframes spTurnOn { 0% { transform: scale(1, .004); filter: brightness(6); } 45% { transform: scale(1, .004); filter: brightness(6); } 100% { transform: none; filter: none; } }
-#khaSplash .sp-kha { display: flex; gap: .18em; font-size: min(26vw, 300px); line-height: .9; letter-spacing: 0; }
+#khaSplash .sp-kha { display: flex; gap: 0; font-size: min(26vw, 300px); line-height: .9; font-weight: 900; }
+#khaSplash .sp-kha span + span { margin-left: -.045em; }
 #khaSplash .sp-kha span { position: relative; display: inline-block; opacity: 0; color: transparent;
   background: linear-gradient(180deg, #ffffff 0%, #e8fbff 28%, rgb(var(--a2-rgb, 98,243,255)) 46%, #0b2b55 50%, rgb(var(--a-rgb, 98,243,255)) 62%, #ffffff 92%);
   -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 2px rgba(255,255,255,.85);
@@ -878,9 +879,10 @@ window.ksTheme = (() => {
 #khaSplash .sp-flash { position: absolute; inset: 0; background: radial-gradient(circle, #fff 0, rgba(var(--a-rgb, 98,243,255), .7) 35%, transparent 70%); opacity: 0; pointer-events: none; z-index: 4; }
 #khaSplash .sp-flash.go { animation: spFlash .35s ease-out; }
 @keyframes spFlash { 0% { opacity: .95; } 100% { opacity: 0; } }
-#khaSplash .sp-ring { position: absolute; width: 40px; height: 40px; border-radius: 50%; border: 3px solid rgba(var(--a2-rgb, 98,243,255), .9); box-shadow: 0 0 30px rgba(var(--a-rgb, 98,243,255), .9), inset 0 0 30px rgba(var(--a-rgb, 98,243,255), .6); opacity: 0; }
-#khaSplash .sp-ring.go { animation: spRing .8s cubic-bezier(.1,.8,.3,1) forwards; }
-@keyframes spRing { 0% { opacity: 1; transform: scale(.2); } 100% { opacity: 0; transform: scale(40); border-width: 1px; } }
+#khaSplash .sp-ring { position: absolute; left: 0; right: 0; top: calc(50% - 4vh); height: 2px; opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(var(--a-rgb, 98,243,255), .6) 25%, #fff 50%, rgba(var(--a-rgb, 98,243,255), .6) 75%, transparent); box-shadow: 0 0 18px rgba(var(--a-rgb, 98,243,255), .9); }
+#khaSplash .sp-ring.go { animation: spRing .7s ease-out forwards; }
+@keyframes spRing { 0% { opacity: 1; transform: scaleX(.05); } 30% { opacity: .9; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1.2); } }
 #khaSplash .sp-bar { width: min(70vw, 820px); height: 3px; margin: 2.2vh 0 1.6vh; background: rgba(255,255,255,.08); overflow: hidden; opacity: 0; }
 #khaSplash .sp-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, transparent, #fff, rgb(var(--a-rgb, 98,243,255)), transparent); box-shadow: 0 0 14px rgb(var(--a-rgb, 98,243,255)); }
 #khaSplash .sp-bar.go { opacity: 1; } #khaSplash .sp-bar.go i { animation: spBar .7s cubic-bezier(.6,0,.2,1) forwards; }
@@ -899,41 +901,16 @@ window.ksTheme = (() => {
   var el = document.getElementById("khaSplash");
   var off = false; try { off = localStorage.getItem("kha.splash") === "off"; } catch (e) {}
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var timers = [], raf = 0, done = false, audio = null;
+  var timers = [], raf = 0, done = false;
   function T(ms, f) { timers.push(setTimeout(f, ms)); }
-  function boom(pitch) { // a synthesized hit; browsers that block sound before a click just stay silent
-    try {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      if (audio.state !== "running") return;
-      var t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain(), n = audio.createBufferSource(), ng = audio.createGain();
-      o.type = "sawtooth"; o.frequency.setValueAtTime(pitch, t); o.frequency.exponentialRampToValueAtTime(28, t + .45);
-      g.gain.setValueAtTime(.32, t); g.gain.exponentialRampToValueAtTime(.001, t + .5);
-      var b = audio.createBuffer(1, audio.sampleRate * .3, audio.sampleRate), d = b.getChannelData(0);
-      for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
-      n.buffer = b; ng.gain.value = .22;
-      o.connect(g).connect(audio.destination); n.connect(ng).connect(audio.destination); o.start(t); o.stop(t + .5); n.start(t);
-    } catch (e) {}
-  }
-  function stars() { // warp-speed starfield and a perspective grid floor
-    var cv = document.getElementById("khaSpCv"), c = cv.getContext("2d"), W, H, S = [], t0 = performance.now();
+  function glow() { // a slow, faint dust field: no grid, no warp lines
+    var cv = document.getElementById("khaSpCv"), c = cv.getContext("2d"), W, H, D = [], t0 = performance.now();
     function size() { W = cv.width = innerWidth * (devicePixelRatio || 1); H = cv.height = innerHeight * (devicePixelRatio || 1); }
     size(); addEventListener("resize", size);
-    for (var i = 0; i < 420; i++) S.push({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() });
-    var acc = getComputedStyle(document.documentElement).getPropertyValue("--a-rgb").trim() || "98,243,255";
+    for (var i = 0; i < 90; i++) D.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.4 + .3, v: Math.random() * .012 + .004, a: Math.random() * .5 + .1 });
     (function frame(now) {
-      var k = (now - t0) / 1000, sp = k < 2.2 ? .004 + k * .012 : .03;
-      c.fillStyle = "rgba(0,0,0,.35)"; c.fillRect(0, 0, W, H);
-      var hz = H * .62;
-      c.strokeStyle = "rgba(" + acc + ",.35)"; c.lineWidth = 1;
-      for (var g = 0; g < 18; g++) { var p = (g + (k * 1.4) % 1) / 18, y = hz + Math.pow(p, 2.2) * (H - hz); c.globalAlpha = p; c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
-      for (var v = -14; v <= 14; v++) { c.globalAlpha = .5; c.beginPath(); c.moveTo(W / 2 + v * W * .012, hz); c.lineTo(W / 2 + v * W * .2, H); c.stroke(); }
-      c.globalAlpha = 1;
-      for (var j = 0; j < S.length; j++) {
-        var s = S[j], pz = s.z; s.z -= sp; if (s.z <= .02) { s.x = Math.random() * 2 - 1; s.y = Math.random() * 2 - 1; s.z = 1; pz = 1; }
-        var x = W / 2 + s.x / s.z * W * .5, y2 = H / 2 + s.y / s.z * H * .5, px = W / 2 + s.x / pz * W * .5, py = H / 2 + s.y / pz * H * .5;
-        c.strokeStyle = j % 5 ? "rgba(255,255,255," + (1 - s.z) + ")" : "rgba(" + acc + "," + (1 - s.z) + ")"; c.lineWidth = (1 - s.z) * 3;
-        c.beginPath(); c.moveTo(px, py); c.lineTo(x, y2); c.stroke();
-      }
+      var k = (now - t0) / 1000; c.clearRect(0, 0, W, H);
+      for (var j = 0; j < D.length; j++) { var d = D[j], y = ((d.y - k * d.v) % 1 + 1) % 1; c.globalAlpha = d.a * Math.min(1, k); c.fillStyle = "#cfe9ff"; c.beginPath(); c.arc(d.x * W, y * H, d.r * (devicePixelRatio || 1), 0, 6.283); c.fill(); }
       if (!done) raf = requestAnimationFrame(frame);
     })(t0);
   }
@@ -946,11 +923,11 @@ window.ksTheme = (() => {
       if (p < 1 && !done) requestAnimationFrame(tick); else { node.textContent = text; node.classList.add("lock"); }
     })(start);
   }
-  function hit(i, pitch) {
+  function hit(i) {
     var sp = el.querySelectorAll(".sp-kha span")[i]; sp.classList.add("hit");
     var f = el.querySelector(".sp-flash"), r = el.querySelectorAll(".sp-ring")[i % 2];
     f.classList.remove("go"); r.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); r.classList.add("go");
-    el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); boom(pitch);
+    el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
   }
   function finish() {
     if (done) return; done = true; timers.forEach(clearTimeout); cancelAnimationFrame(raf);
@@ -960,8 +937,8 @@ window.ksTheme = (() => {
   function play() {
     el.classList.add("on");
     if (reduce) { el.querySelectorAll(".sp-kha span").forEach(function (s) { s.style.opacity = 1; }); el.querySelector(".sp-sub").textContent = "INFOTEC PORTAL"; T(1400, finish); return; }
-    stars();
-    T(650, function () { hit(0, 110); }); T(1000, function () { hit(1, 92); }); T(1350, function () { hit(2, 72); });
+    glow();
+    T(650, function () { hit(0); }); T(1000, function () { hit(1); }); T(1350, function () { hit(2); });
     T(1750, function () { el.querySelector(".sp-bar").classList.add("go"); });
     T(1900, function () { decode(el.querySelector(".sp-sub"), "INFOTEC PORTAL", 900); });
     T(3700, finish);
