@@ -71,6 +71,15 @@ def _claim_port():
             return
 
 
+def _start_url():
+    """The portal's address with this version in it, so the window can never show screens an older version left in its cache."""
+    try:
+        from version import __version__ as v
+    except Exception:
+        v = str(int(time.time()))
+    return f"{URL}?v={v}"
+
+
 def _serve():
     import server
     try:
@@ -312,9 +321,9 @@ def main():
     global MAIN
     opts = dict(width=1440, height=900, min_size=(300, 110), background_color="#021018", js_api=Api())
     try:  # no system title bar: the portal's own bar has the window buttons (KHA_FRAME=1 brings the system one back)
-        MAIN = webview.create_window("KHA INFOTECH PORTAL", URL, frameless=not os.environ.get("KHA_FRAME"), easy_drag=False, shadow=True, **opts)
+        MAIN = webview.create_window("KHA INFOTECH PORTAL", _start_url(), frameless=not os.environ.get("KHA_FRAME"), easy_drag=False, shadow=True, **opts)
     except TypeError:  # older pywebview
-        MAIN = webview.create_window("KHA INFOTECH PORTAL", URL, frameless=not os.environ.get("KHA_FRAME"), easy_drag=False, **opts)
+        MAIN = webview.create_window("KHA INFOTECH PORTAL", _start_url(), frameless=not os.environ.get("KHA_FRAME"), easy_drag=False, **opts)
     try:
         webview.start(private_mode=False)
     except Exception as e:  # the window couldn't start: keep the portal usable in the web browser

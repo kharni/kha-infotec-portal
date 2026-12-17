@@ -145,6 +145,8 @@ def install():
         bundle = os.path.abspath(os.path.join(os.path.dirname(sys.executable), "..", ".."))
         if not bundle.endswith(".app"):
             raise ValueError("Couldn't find the app to replace")
+        if "/AppTranslocation/" in bundle:  # macOS runs a downloaded app from a hidden read-only copy until it's moved
+            raise ValueError("Drag KHA INFOTECH PORTAL into your Applications folder and open it from there, then update again.")
         subprocess.run(["ditto", "-x", "-k", f, new], check=True, timeout=300)
         src = next((os.path.join(new, d) for d in os.listdir(new) if d.endswith(".app")), None)
         if not src:
