@@ -933,6 +933,18 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
         def log_message(self, fmt, *args):
             pass
 
+        def send_head(self):  # the app's own pages are always fetched fresh, so an update never shows old screens
+            self._fresh = True
+            try:
+                return super().send_head()
+            finally:
+                self._fresh = False
+
+        def end_headers(self):
+            if getattr(self, "_fresh", False):
+                self.send_header("Cache-Control", "no-cache")
+            super().end_headers()
+
         def _json(self, payload, code):
             body = json.dumps(payload).encode()
             self.send_response(code)
@@ -1030,6 +1042,17 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
             if what == "restart":
                 self._json({"ok": True}, 200)
                 restart_soon()
+                return
+            if what == "quit":  # a newer copy of the app is starting and needs this port
+                if not self._local():
+                    return self._json({"error": "local only"}, 403)
+                self._json({"ok": True}, 200)
+
+                def bye():
+                    time.sleep(0.3)
+                    stop_children()
+                    os._exit(0)
+                threading.Thread(target=bye, daemon=True).start()
                 return
             return self._json({"error": "not found"}, 404)
 

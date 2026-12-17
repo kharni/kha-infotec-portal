@@ -14,12 +14,61 @@ URL = f"http://localhost:{PORT}/"
 MAIN = None  # the portal's main window
 
 
-def _up():
+def _info(port=None):
+    """What portal answers on the port, or None if nothing does."""
     try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/api/app", timeout=2) as r:
-            return r.status == 200
+        import json
+        with urllib.request.urlopen(f"http://127.0.0.1:{port or PORT}/api/app", timeout=2) as r:
+            return json.loads(r.read() or b"{}") if r.status == 200 else None
     except Exception:
+        return None
+
+
+def _up():
+    return _info() is not None
+
+
+def _free(port):
+    import socket
+    s = socket.socket()
+    try:
+        if sys.platform != "win32":  # same as the portal's own server, so a just-closed copy doesn't count
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        s.bind(("127.0.0.1", port))
+        return True
+    except OSError:
         return False
+    finally:
+        s.close()
+
+
+def _claim_port():
+    """A different version of the portal already on our port (an old copy left running) would show its old
+    screens in this window, without the window buttons. Ask it to quit; if it won't, use the next free port."""
+    global PORT, URL
+    try:
+        from version import __version__ as mine
+    except Exception:
+        return
+    info = _info()
+    if info is None or info.get("version") == mine:
+        return
+    print(f"An older portal ({info.get('version')}) is running on port {PORT}. Asking it to close.", file=sys.stderr)
+    try:
+        req = urllib.request.Request(f"http://127.0.0.1:{PORT}/api/app/quit", data=b"{}", method="POST",
+                                     headers={"Content-Type": "application/json", "Origin": f"http://localhost:{PORT}"})
+        urllib.request.urlopen(req, timeout=3).read()
+    except Exception:
+        pass
+    for _ in range(40):
+        if _info() is None and _free(PORT):
+            return
+        time.sleep(0.15)
+    for p in range(PORT + 1, PORT + 30):
+        if _info(p) is None and _free(p):
+            print(f"It's still running, so this one uses port {p}. Close the old copy in Task Manager / Activity Monitor.", file=sys.stderr)
+            PORT, URL = p, f"http://localhost:{p}/"
+            return
 
 
 def _serve():
@@ -215,6 +264,7 @@ def _browser():
 
 def main():
     _unblock()
+    _claim_port()
     if not _up():  # not already running
         threading.Thread(target=_serve, daemon=True).start()
         for _ in range(100):
