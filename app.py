@@ -11,6 +11,7 @@ import urllib.request
 
 PORT = int(os.environ.get("KHA_PORT") or 8787)
 URL = f"http://localhost:{PORT}/"
+MAIN = None  # the portal's main window
 
 
 def _up():
@@ -68,6 +69,41 @@ class Api:
                 Api._snd.terminate()
         except Exception:
             pass
+        return True
+
+    # The portal draws its own title bar, so the main window has no Windows or Mac frame.
+    def win_frameless(self):
+        return bool(MAIN and getattr(MAIN, "frameless", False))
+
+    def win_min(self):
+        MAIN and MAIN.minimize()
+        return True
+
+    def win_max(self):
+        if not MAIN:
+            return False
+        Api._maxed = not getattr(Api, "_maxed", False)
+        MAIN.maximize() if Api._maxed else MAIN.restore()
+        return Api._maxed
+
+    def win_full(self):
+        MAIN and MAIN.toggle_fullscreen()
+        return True
+
+    def win_close(self):
+        MAIN and MAIN.destroy()
+        return True
+
+    def win_geom(self, x, y, w, h):
+        """Move and resize together, for dragging the window's edges."""
+        if not MAIN:
+            return False
+        try:
+            w, h = max(900, int(w)), max(600, int(h))
+            MAIN.move(int(x), int(y))
+            MAIN.resize(w, h)
+        except Exception:
+            return False
         return True
 
     def open(self, url):
@@ -152,7 +188,12 @@ def main():
         webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = False
     except Exception:
         pass
-    webview.create_window("KHA INFOTECH PORTAL", URL, width=1440, height=900, min_size=(900, 600), background_color="#021018", js_api=Api())
+    global MAIN
+    opts = dict(width=1440, height=900, min_size=(900, 600), background_color="#021018", js_api=Api())
+    try:  # no system title bar: the portal's own bar has the window buttons (KHA_FRAME=1 brings the system one back)
+        MAIN = webview.create_window("KHA INFOTECH PORTAL", URL, frameless=not os.environ.get("KHA_FRAME"), easy_drag=False, shadow=True, **opts)
+    except TypeError:  # older pywebview
+        MAIN = webview.create_window("KHA INFOTECH PORTAL", URL, frameless=not os.environ.get("KHA_FRAME"), easy_drag=False, **opts)
     try:
         webview.start(private_mode=False)
     except Exception as e:  # the window couldn't start: keep the portal usable in the web browser

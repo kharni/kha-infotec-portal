@@ -876,6 +876,22 @@ kbd { font: 12px/1.4 ui-monospace, Consolas, monospace; padding: 1px 6px; border
 .nt-cols.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .nt-edit textarea { width: 100%; box-sizing: border-box; }
 @media (max-width: 1100px) { .nt-cols.three { grid-template-columns: 1fr 1fr; } }
+/* the app window draws its own frame: no Windows or Mac title bar */
+html.native body { padding: 0 !important; }
+html.native .app { inset: 0 !important; border-radius: 0; }
+html.native .tbar { cursor: default; }
+.wctl { display: flex; gap: 2px; margin-left: 8px; -webkit-app-region: no-drag; }
+.wctl[hidden] { display: none; }
+.wctl button { min-height: 0; width: 40px; height: 24px; padding: 0; border-radius: 5px; font-size: 13px; line-height: 1; display: grid; place-items: center; background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); }
+.wctl button:hover { background: rgba(var(--a-rgb),.35); }
+.wctl button.x:hover { background: #d0213a; border-color: #ff6a7f; color: #fff; }
+.wrs[hidden] { display: none; }
+.wrs i { position: fixed; z-index: 9999; }
+.wrs [data-e=n] { top: 0; left: 8px; right: 8px; height: 5px; cursor: ns-resize; } .wrs [data-e=s] { bottom: 0; left: 8px; right: 8px; height: 5px; cursor: ns-resize; }
+.wrs [data-e=w] { left: 0; top: 8px; bottom: 8px; width: 5px; cursor: ew-resize; } .wrs [data-e=e] { right: 0; top: 8px; bottom: 8px; width: 5px; cursor: ew-resize; }
+.wrs [data-e=nw] { left: 0; top: 0; width: 9px; height: 9px; cursor: nwse-resize; } .wrs [data-e=se] { right: 0; bottom: 0; width: 9px; height: 9px; cursor: nwse-resize; }
+.wrs [data-e=ne] { right: 0; top: 0; width: 9px; height: 9px; cursor: nesw-resize; } .wrs [data-e=sw] { left: 0; bottom: 0; width: 9px; height: 9px; cursor: nesw-resize; }
+html.native.maxed .wrs { display: none; }
 /* hubs */
 body[data-hub="listen"] #bDrive, body[data-hub="watch"] #bDrive, body[data-hub="drive"]:not(.drvpage) #bDrive { display: none !important; }
 #mdock.radio #mdWatch { display: none; }
@@ -1011,7 +1027,8 @@ html .app { transition: opacity .9s ease; }
 </script>
 <div class="app">
   <div class="tbar"><svg class="ico" viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" fill="#0a246a" stroke="#fff"/><path d="M5 4v10M5 9l6-5M5 9l6 5" stroke="#4dff6a" stroke-width="2.4" fill="none"/></svg>
-    <span class="t" id="ircTitle">KHA INFOTECH PORTAL</span></div>
+    <span class="t" id="ircTitle">KHA INFOTECH PORTAL</span><span class="wctl" id="wctl" hidden><button id="wMin" title="Minimise" aria-label="Minimise">&#8212;</button><button id="wMax" title="Maximise" aria-label="Maximise">&#9634;</button><button id="wX" class="x" title="Close" aria-label="Close">&#10005;</button></span></div>
+  <div class="wrs" id="wrs" hidden><i data-e="n"></i><i data-e="s"></i><i data-e="w"></i><i data-e="e"></i><i data-e="nw"></i><i data-e="ne"></i><i data-e="sw"></i><i data-e="se"></i></div>
   <div class="menubar">
     <button data-menu="mFile">File</button><button data-menu="mView">View</button><button data-menu="mFilter">Filters</button><button data-menu="mOpt">Options</button><button data-menu="mHelp">Help</button>
     <span style="flex:1"></span><button id="topToggle" title="Hide or show the top panel (Ctrl+Shift+T)">▴ Hide top panel</button>
@@ -4217,7 +4234,7 @@ document.addEventListener("keydown", (e) => {
 
 /* ---------- keyboard shortcuts ---------- */
 function showKeys() {
-  const K = [["Ctrl+K", "Find anything or run a command"], ["Ctrl+1 … Ctrl+5", "Browse, Watch, Listen, Chat, Drive"], ["?", "This list"], ["Ctrl+Shift+T", "Show or hide the top panel"],
+  const K = [["Ctrl+K", "Find anything or run a command"], ["Ctrl+1 … Ctrl+5", "Browse, Watch, Listen, Chat, Drive"], ["?", "This list"], ["Ctrl+Shift+T", "Show or hide the top panel"], ["F11", "Full screen (in the app)"],
     ["Alt+N / Alt+W", "New tab / close tab"], ["Alt+← / Alt+→", "Back / forward"], ["Alt+1 … Alt+9", "Go to a tab"], ["Ctrl+L or /", "Type an address"], ["Ctrl+click", "Open a link in a background tab"],
     ["Space", "Play or pause (on Podcasts and Audiobooks)"], ["In the command bar", "/radio jazz · /tv news · /pod history · /book holmes · /net · /w web search · /dm name"]];
   hd("Keyboard shortcuts", `<table class="keys">${K.map(([k, d]) => `<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(d)}</td></tr>`).join("")}</table><div class="row"><button type="button" data-hdclose><b>Close</b></button></div>`);
@@ -4322,6 +4339,37 @@ document.addEventListener("click", async (e) => {
 /* ---------- followed feeds on the new tab ---------- */
 function feedsList() { return lsGet("kha.feeds", []); }
 
+
+/* ---------- the app's own window frame (desktop app only) ---------- */
+(function () {
+  let api = null, maxed = false;
+  function setup() {
+    api = window.pywebview && window.pywebview.api; if (!api || !api.win_frameless) return;
+    api.win_frameless().then((on) => { if (!on) return;
+      document.documentElement.classList.add("native");
+      const bar = document.querySelector(".app > .tbar"); bar.classList.add("pywebview-drag-region"); bar.querySelectorAll("svg, .t").forEach(x => x.classList.add("pywebview-drag-region"));
+      $("wctl").hidden = false; $("wrs").hidden = false;
+      $("wMin").onclick = () => api.win_min();
+      const mx = () => api.win_max().then((m) => { maxed = !!m; document.documentElement.classList.toggle("maxed", maxed); $("wMax").innerHTML = maxed ? "&#10697;" : "&#9634;"; $("wMax").title = maxed ? "Restore" : "Maximise"; });
+      $("wMax").onclick = mx; bar.addEventListener("dblclick", (e) => { if (!e.target.closest("button")) mx(); });
+      $("wX").onclick = () => api.win_close();
+      addEventListener("keydown", (e) => { if (e.key === "F11") { e.preventDefault(); api.win_full(); } });
+      $("wrs").addEventListener("pointerdown", (e) => {
+        const ed = e.target.dataset && e.target.dataset.e; if (!ed || maxed) return; e.preventDefault(); e.target.setPointerCapture(e.pointerId);
+        const s0 = { x: e.screenX, y: e.screenY, l: window.screenX, t: window.screenY, w: window.outerWidth, h: window.outerHeight }; let pend = null, busy = false;
+        const go = () => { if (!pend || busy) return; const g = pend; pend = null; busy = true; api.win_geom(g.x, g.y, g.w, g.h).finally(() => { busy = false; go(); }); };
+        const mv = (ev) => { let { l: x, t: y, w, h } = s0; const dx = ev.screenX - s0.x, dy = ev.screenY - s0.y;
+          if (ed.includes("e")) w = s0.w + dx; if (ed.includes("s")) h = s0.h + dy;
+          if (ed.includes("w")) { w = s0.w - dx; x = s0.l + dx; } if (ed.includes("n")) { h = s0.h - dy; y = s0.t + dy; }
+          if (w < 900) { if (ed.includes("w")) x -= 900 - w; w = 900; } if (h < 600) { if (ed.includes("n")) y -= 600 - h; h = 600; }
+          pend = { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) }; go(); };
+        const up = () => { e.target.removeEventListener("pointermove", mv); e.target.removeEventListener("pointerup", up); };
+        e.target.addEventListener("pointermove", mv); e.target.addEventListener("pointerup", up);
+      });
+    });
+  }
+  if (window.pywebview && window.pywebview.api) setup(); else addEventListener("pywebviewready", setup);
+})();
 /* ---------- hubs: Browse, Watch, Listen, Chat, Drive ---------- */
 const HUBSEC = { browse: ["tab:browse"], watch: ["tab:watch", "go:tv:", "go:networks:", "tab:streams", "tab:map"], listen: ["go:podcasts:", "go:books:", "go:radio:"], chat: ["tab:chat"], drive: ["go:drive:/all", "tab:hive", "go:storage:", "go:privacy:", "tab:stats"] };
 let hubLast = lsGet("kha.hublast", {});
