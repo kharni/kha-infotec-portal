@@ -178,6 +178,34 @@ class Api:
         MAIN and MAIN.destroy()
         return True
 
+    def win_drag(self):
+        """Windows: hand the drag to Windows itself (like holding a normal title bar), so the window follows the
+        mouse smoothly, snaps to screen edges and never gets left behind or stuck to the pointer."""
+        if sys.platform != "win32" or not MAIN or getattr(Api, "_maxed", False):
+            return False
+        try:
+            import ctypes
+            from ctypes import wintypes
+            u = ctypes.windll.user32
+            if not (u.GetAsyncKeyState(0x01) & 0x8000):  # the button was already let go
+                return True
+            form = MAIN.native
+            hwnd = form.Handle.ToInt64()
+            pt = wintypes.POINT()
+            u.GetCursorPos(ctypes.byref(pt))
+            lp = ((pt.y & 0xFFFF) << 16) | (pt.x & 0xFFFF)
+            u.PostMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t]
+
+            def go():
+                u.ReleaseCapture()
+                u.PostMessageW(ctypes.c_void_p(hwnd), 0x00A1, 2, lp)  # WM_NCLBUTTONDOWN on HTCAPTION
+            from System import Action
+            form.BeginInvoke(Action(go))  # on the window's own thread, which owns the mouse capture
+            return True
+        except Exception as e:
+            print(f"window drag: {e}", file=sys.stderr)
+            return False
+
     def win_move(self, x, y):
         """Move the window, for dragging the mini player."""
         try:

@@ -4480,13 +4480,24 @@ function feedsList() { return lsGet("kha.feeds", []); }
 
 
 /* ---------- the app's own window frame (desktop app only) ---------- */
+const WIN_DRAG = /Windows/.test(navigator.userAgent);
 (function () {
   let api = null, maxed = false;
   function setup() {
     api = window.pywebview && window.pywebview.api; if (!api || !api.win_frameless) return;
     api.win_frameless().then((on) => { if (!on) return;
       document.documentElement.classList.add("native");
-      const bar = document.querySelector(".app > .tbar"); bar.classList.add("pywebview-drag-region"); bar.querySelectorAll("svg, .t").forEach(x => x.classList.add("pywebview-drag-region"));
+      const bar = document.querySelector(".app > .tbar");
+      if (WIN_DRAG) {  /* Windows: Windows itself moves the window while the top bar is held */
+        let last = 0, lx = 0, ly = 0;
+        bar.addEventListener("mousedown", (e) => {
+          if (e.button !== 0 || e.target.closest("button, input, select, textarea, a, .menu, [contenteditable]")) return;
+          const now = Date.now(), dbl = now - last < 400 && Math.abs(e.screenX - lx) < 6 && Math.abs(e.screenY - ly) < 6;
+          last = dbl ? 0 : now; lx = e.screenX; ly = e.screenY;
+          if (dbl) { e.preventDefault(); mx(); return; }
+          if (maxed) return; e.preventDefault(); api.win_drag();
+        });
+      } else { bar.classList.add("pywebview-drag-region"); bar.querySelectorAll("svg, .t").forEach(x => x.classList.add("pywebview-drag-region")); }
       $("wctl").hidden = false; $("wrs").hidden = false;
       $("wMin").onclick = () => { if (!$("mdock").hidden && md.item) miniOn(); else api.win_min(); };
       let back = null;
@@ -4501,7 +4512,7 @@ function feedsList() { return lsGet("kha.feeds", []); }
       $("mdHide").onclick = () => api.win_min();
       $("mdock").addEventListener("dblclick", (e) => { if (document.documentElement.classList.contains("mini") && e.target.closest(".mdtx")) miniOff(); });
       const mx = () => api.win_max().then((m) => { maxed = !!m; document.documentElement.classList.toggle("maxed", maxed); $("wMax").innerHTML = maxed ? "&#10697;" : "&#9634;"; $("wMax").title = maxed ? "Restore" : "Maximise"; });
-      $("wMax").onclick = mx; bar.addEventListener("dblclick", (e) => { if (!e.target.closest("button")) mx(); });
+      $("wMax").onclick = mx; if (!WIN_DRAG) bar.addEventListener("dblclick", (e) => { if (!e.target.closest("button")) mx(); });
       $("wX").onclick = () => api.win_close();
       addEventListener("keydown", (e) => { if (e.key === "F11") { e.preventDefault(); api.win_full(); } });
       $("wrs").addEventListener("pointerdown", (e) => {
@@ -4855,7 +4866,9 @@ $("miniMin").onclick = () => { const a = window.pywebview && window.pywebview.ap
     if (!document.documentElement.classList.contains("mini") || e.button !== 0) return;
     const api = window.pywebview && window.pywebview.api; if (!api || !api.win_move) return;
     const grip = e.target.closest("#mdock .mdbar, #mdViz, #miniIdle"); if (!grip || e.target.closest("button, input, select, a, video")) return;
-    d = { sx: e.screenX, sy: e.screenY, x: window.screenX, y: window.screenY, busy: false, pend: null }; e.preventDefault();
+    e.preventDefault();
+    if (WIN_DRAG && api.win_drag) { api.win_drag(); return; }
+    d = { sx: e.screenX, sy: e.screenY, x: window.screenX, y: window.screenY, busy: false, pend: null };
   });
   addEventListener("pointermove", (e) => { if (!d) return; d.pend = [d.x + e.screenX - d.sx, d.y + e.screenY - d.sy];
     const go = () => { if (!d || d.busy || !d.pend) return; const [x, y] = d.pend; d.pend = null; d.busy = true; window.pywebview.api.win_move(Math.round(x), Math.round(y)).finally(() => { if (d) { d.busy = false; go(); } }); }; go(); });
