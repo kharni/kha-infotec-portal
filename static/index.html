@@ -1032,6 +1032,14 @@ body:not([data-tab="streams"]):not([data-tab="map"]) #filterbar, body:not([data-
 body.notop .hubbar { display: none !important; }
 </style>
 <script>
+/* for older Macs (Safari before 15.4), and a visible note if anything still fails to start */
+(function () { const at = function (i) { i = Math.trunc(i) || 0; if (i < 0) i += this.length; return i < 0 || i >= this.length ? undefined : this[i]; };
+  for (const C of [Array, String]) if (!C.prototype.at) Object.defineProperty(C.prototype, "at", { value: at, writable: true, configurable: true });
+  if (!Object.hasOwn) Object.hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  addEventListener("error", (e) => { const t = document.getElementById("trayText"); if (t && /Connecting/.test(t.textContent)) t.textContent = "Start-up error: " + (e.message || "unknown") + (e.lineno ? " (line " + e.lineno + ")" : ""); });
+})();
+</script>
+<script>
 /* themes: every colour in the Aero layer comes from these few, so a theme is four colours */
 window.ksTheme = (() => {
   const PRESETS = [
@@ -2346,7 +2354,7 @@ function say(cls, html, when) {
   if (atEnd) log.scrollTop = log.scrollHeight;
 }
 const AU_CITIES = ["Sydney", "Melbourne", "Brisbane", "Perth", "Adelaide", "Gold Coast", "Canberra", "Hobart", "Darwin", "Newcastle", "Cairns", "Townsville", "Geelong", "Wollongong", "Sunshine Coast"];
-const AU_CITY_RE = new RegExp("(?<![\\w])(" + AU_CITIES.map(c => c.replace(" ", "\\s?")).join("|") + ")(?![\\w])", "i");
+const AU_CITY_RE = new RegExp("(?:^|[^\\w])(" + AU_CITIES.map(c => c.replace(" ", "\\s?")).join("|") + ")(?![\\w])", "i");  /* no lookbehind: older Macs can't read it */
 function cityOf(x) { if (x.country !== "AU") return null; const m = (x.title + " " + x.tags.join(" ")).match(AU_CITY_RE); if (!m) return null; const t = m[1].toLowerCase().replace(/\s/g, ""); return AU_CITIES.find(c => c.toLowerCase().replace(" ", "") === t) || null; }
 const subChanOf = (x) => { const c = cityOf(x); return c ? "#" + c.toLowerCase().replace(/\s+/g, "-") : chanOf(x); };
 const CAT_GROUPS = [
