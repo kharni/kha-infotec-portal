@@ -103,6 +103,9 @@ input[type=checkbox] { min-height: 0; }
 .tree div.cur { background: var(--sel); color: #fff; }
 .tree .cnt { color: #808080; } .tree div.cur .cnt { color: #c8d0ff; }
 
+/* chat: the line under the pointer lights up */
+#ircLog > p, #chanLog > p, #wChatLog > p { border-radius: 4px; transition: background .08s; }
+#ircLog > p:hover, #chanLog > p:hover, #wChatLog > p:hover { background: rgba(var(--a-rgb),.14); box-shadow: inset 2px 0 var(--accent); }
 .ctabs { display: flex; gap: 2px; flex-wrap: wrap; flex: none; }
 .ctabs button { font-size: 12px; padding: 1px 8px; display: inline-flex; gap: 5px; align-items: center; }
 .ctabs button.on { color: var(--accent); border-color: var(--accent); }
