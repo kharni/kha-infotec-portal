@@ -1122,6 +1122,15 @@ html.mini .fxp { display: none; }
 .ask .bg-b .meta { font-size: 11px; opacity: .7; }
 .ask-busy { display: flex; align-items: center; gap: 10px; padding: 30px 4px; }
 /* hubs */
+.btabsrow { display: flex; align-items: flex-end; gap: 8px; min-width: 0; }
+.btabsrow #bTabs { flex: 1; min-width: 0; }
+#bStatus { flex: 0 1 auto; max-width: 40%; font-size: 11px; padding: 0 8px 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#bMarks[hidden] { display: none !important; }
+/* the browser's own bars only where there's browsing to do: sections like Ask, TV or Archive get the whole panel */
+body[data-hub="watch"] #hBrowse > .btabsrow, body[data-hub="watch"] #bForm, body[data-hub="watch"] #bMarks,
+body[data-hub="listen"] #hBrowse > .btabsrow, body[data-hub="listen"] #bForm, body[data-hub="listen"] #bMarks,
+body[data-hub="archive"] #hBrowse > .btabsrow, body[data-hub="archive"] #bForm, body[data-hub="archive"] #bMarks,
+body[data-hub="github"] #hBrowse > .btabsrow, body[data-hub="github"] #bForm, body[data-hub="github"] #bMarks { display: none !important; }
 body[data-hub="listen"] #bDrive, body[data-hub="watch"] #bDrive, body[data-hub="archive"] #bDrive, body[data-hub="github"] #bDrive, body[data-hub="drive"]:not(.drvpage) #bDrive { display: none !important; }
 #mdock.radio #mdWatch { display: none; }
 
@@ -1393,11 +1402,9 @@ html .app { transition: opacity .9s ease; }
     <div class="content">
       <section class="pane-tab" id="pane-browse">
       <div class="hbrowse" id="hBrowse">
-        <div class="btabs" id="bTabs" role="tablist" aria-label="Browser tabs"></div>
+        <div class="btabsrow"><div class="btabs" id="bTabs" role="tablist" aria-label="Browser tabs"></div><span class="hint" id="bStatus"></span></div>
         <form class="row bnav" id="bForm" autocomplete="off"><button type="button" id="bBack" title="Back">◀</button><button type="button" id="bFwd" title="Forward">▶</button><button type="button" id="bReload" title="Reload">⟳</button><button type="button" id="bHome" title="Start page">⌂</button>
-          <input id="bAddr" placeholder="Type an address, or anything to search the web" aria-label="Address" list="bSuggest" style="flex:1 1 200px"><datalist id="bSuggest"></datalist><button type="button" id="bStar" title="Bookmark this page">☆</button><button><b>Go</b></button></form>
-        <div class="row bnav"><button id="bMenuBtn" class="bmenubtn" title="Page options: view mode, Drive, save, send, Trail" aria-haspopup="true" aria-expanded="false">☰ Page <span id="bModeTag" class="bmode-tag">Auto</span> ▾</button>
-          <span class="hint" id="bStatus" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span></div>
+          <input id="bAddr" placeholder="Type an address, or anything to search the web" aria-label="Address" list="bSuggest" style="flex:1 1 200px"><datalist id="bSuggest"></datalist><button type="button" id="bStar" title="Bookmark this page">☆</button><button><b>Go</b></button><button type="button" id="bMenuBtn" class="bmenubtn" title="Page options: view mode, Drive, save, send, Trail" aria-haspopup="true" aria-expanded="false">☰ <span id="bModeTag" class="bmode-tag">Auto</span> ▾</button></form>
         <div class="bpop" id="bPop" hidden><div class="bpop-h">View</div><span class="seg" id="bMode"><button data-m="web" class="on" title="A real browser: every site works, YouTube included">Browser</button><button data-m="auto" title="Videos play, pages open in Reader">Auto</button><button data-m="reader" title="Text, links, pictures and videos, no ads or scripts">Reader</button><button data-m="live" title="The real page. Many sites refuse to show inside another app">Live page</button></span><div class="bpop-h">Page</div><button id="bSave" title="Save this page to a Hive folder"><b>★ Save page</b></button><button id="bFriend" title="Send this page to a friend, privately">✉ Send</button><button id="bWatch" title="Play in the Watch tab" hidden>▶ To Watch</button><button id="bTrailBtn" title="Every page you've opened">Trail</button><button hidden id="bLiveBtn" title="Show or hide who's live">● Live</button><a id="bOpen" class="btn" target="_blank" rel="noopener" title="Open in your normal browser" style="text-decoration:none;display:inline-flex;align-items:center">↗</a><hr><button id="bDriveBtn" title="Your Drive: everything you've saved, as folders">▤ Drive</button></div>
         <div class="bmarks" id="bMarks"></div>
         <div class="bbody"><div class="sunken bdrive" id="bDrive"></div><div class="sunken bview" id="bView"></div><div class="sunken btrail" id="bTrail" hidden></div><div class="sunken blive" id="bLive"></div></div>
@@ -5544,7 +5551,9 @@ function goSection(c) {
   if (same(cur) && !(e.q && e.q !== cur.q)) { renderHub(); return; }
   const i = BT.tabs.findIndex(t => same(t.hist[t.idx]));
   if (i >= 0 && !e.q) { switchBTab(i); renderHub(); return; }
-  if (!cur || cur.media || cur.drive) browseTo(input); else openBTab(input);
+  if (!cur || cur.media || cur.drive) { browseTo(input); return; }
+  const j = BT.tabs.findIndex(t => { const x = t.hist[t.idx]; return x && (x.media || x.drive); });   // reuse the one section tab
+  if (j >= 0) { switchBTab(j); browseTo(input); } else openBTab(input);
 }
 function goHub(h) {
   if (h === "browse") {
@@ -5590,7 +5599,8 @@ function tbMediaState() { renderHub(); }
 function renderBTabs() {
   if (!BT.tabs.length) return;
   tbMediaState();
-  $("bTabs").innerHTML = BT.tabs.map((t, i) => `<div class="bt${t === br ? " on" : ""}" draggable="true" role="tab" aria-selected="${t === br}" data-bt="${i}" title="${esc(bTitle(t))}"><span>${t.busy && t === br && !t.page && t.idx >= 0 ? "⟳ " : ""}${esc(bTitle(t))}</span><button class="x" data-btx="${i}" title="Close tab (Alt+W)" aria-label="Close tab">×</button></div>`).join("") +
+  const isSec = (t) => { const x = t.hist[t.idx]; return !!(x && (x.media || x.drive)); };
+  $("bTabs").innerHTML = BT.tabs.map((t, i) => isSec(t) && t !== br ? "" : `<div class="bt${t === br ? " on" : ""}" draggable="true" role="tab" aria-selected="${t === br}" data-bt="${i}" title="${esc(bTitle(t))}"><span>${t.busy && t === br && !t.page && t.idx >= 0 ? "⟳ " : ""}${esc(bTitle(t))}</span><button class="x" data-btx="${i}" title="Close tab (Alt+W)" aria-label="Close tab">×</button></div>`).join("") +
     `<button class="bt plus" id="bNew" title="New tab (Alt+N)" aria-label="New tab">+</button>`;
   lsSet("kickscope.btabs", { cur: BT.tabs.indexOf(br), tabs: BT.tabs.map(t => ({ e: t.hist[t.idx] || null, title: t.title, mode: t.mode })) });
 }
@@ -5624,9 +5634,14 @@ function closeBTab(i) {
 function showBrowser() {
   if (!BT.tabs.length) {
     const sv = lsGet("kickscope.btabs", null);
-    (sv && sv.tabs || []).slice(0, 30).forEach(x => { const t = newBr(x.e && (x.e.url || x.e.q || x.e.drive || x.e.media) ? x.e : null); t.title = x.title || ""; t.mode = x.mode || "auto"; BT.tabs.push(t); });
+    const webOk = lsGet("kha.webmode", 0) >= 1;   // tabs saved before the full browser came back in it
+    (sv && sv.tabs || []).slice(0, 30).forEach(x => { const t = newBr(x.e && (x.e.url || x.e.q || x.e.drive || x.e.media) ? x.e : null); t.title = x.title || ""; t.mode = !webOk && (x.mode || "auto") === "auto" ? "web" : x.mode || "web"; BT.tabs.push(t); });
+    lsSet("kha.webmode", 1);
     if (!BT.tabs.length) BT.tabs.push(br);
-    br = BT.tabs[Math.min(Math.max(0, sv && sv.cur || 0), BT.tabs.length - 1)];
+    let cur = BT.tabs[Math.min(Math.max(0, sv && sv.cur || 0), BT.tabs.length - 1)];
+    const sec = (t) => { const x = t.hist[t.idx]; return !!(x && (x.media || x.drive)); }, keep = sec(cur) ? cur : BT.tabs.find(sec);
+    BT.tabs = BT.tabs.filter(t => !sec(t) || t === keep);   // sections share one tab
+    br = BT.tabs.includes(cur) ? cur : BT.tabs[0];
     renderBMarks(); renderBLive(); renderDrive(); showTabPage(br); return;
   }
   renderBLive(); renderDrive(); if (br.idx < 0) browserHome();
@@ -5640,7 +5655,8 @@ $("bTabs").addEventListener("auxclick", (e) => { const t = e.target.closest("[da
 function bStarState() { const on = !!br.url && bms.some(b => b.url === br.url); $("bStar").textContent = on ? "★" : "☆"; $("bStar").classList.toggle("on", on); $("bStar").title = on ? "Remove bookmark" : "Bookmark this page"; }
 function renderBMarks() {
   $("bMarks").innerHTML = bms.length ? bms.map((b, i) => `<a data-go="${esc(b.url)}" href="${esc(b.url)}" data-bmi="${i}" title="${esc(b.title)}\n${esc(b.url)}\nRight-click to remove">${esc(b.title)}${liveDot(keyFromUrl(b.url))}</a>`).join("")
-    : `<span class="hint">☆ Press the star next to the address to put a page here.</span>`;
+    : "";
+  $("bMarks").hidden = !bms.length;
 }
 $("bStar").onclick = () => {
   if (!br.url) { setStatus("Open a page first, then bookmark it."); return; }
