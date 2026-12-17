@@ -109,6 +109,7 @@ input[type=checkbox] { min-height: 0; }
 .shcard { display: inline-flex; gap: 8px; align-items: center; margin: 4px 0 2px; padding: 6px 10px 6px 6px; border: 1px solid rgba(var(--a-rgb),.45); border-radius: 8px; background: rgba(var(--a-rgb),.07); }
 .shcard img { width: 40px; height: 56px; object-fit: cover; border-radius: 4px; }
 .shcard > span { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+.phqr { display: flex; justify-content: center; margin: 6px 0 10px; } .phqr svg { display: block; background: #fff; width: 220px; height: 220px; border-radius: 10px; box-shadow: 0 0 0 6px #fff, 0 0 24px rgba(var(--a-rgb),.5); }
 .ctabs { display: flex; gap: 2px; flex-wrap: wrap; flex: none; }
 .ctabs button { font-size: 12px; padding: 1px 8px; display: inline-flex; gap: 5px; align-items: center; }
 .ctabs button.on { color: var(--accent); border-color: var(--accent); }
@@ -1310,7 +1311,7 @@ html .app { transition: opacity .9s ease; }
   <div class="menu" id="mFile" hidden><button data-cmd="accounts">Sign in / accounts…</button><hr><button data-cmd="refresh" data-live>Refresh now</button><button data-cmd="/clear">Clear chat log</button><hr><button data-cmd="/reset">Reset everything</button></div>
   <div class="menu" id="mView" hidden><button data-cmd="hub:browse">Browse</button><button data-cmd="hub:watch">Watch</button><button data-cmd="go:tv:">· TV</button><button data-cmd="go:networks:">· Networks</button><button data-cmd="tab:streams">· Streams</button><button data-cmd="go:binge:">· Kick Back</button><button data-cmd="go:ask:">· ✦ Ask what to watch</button><button data-cmd="hub:listen">Listen</button><button data-cmd="go:radio:">· Radio</button><button data-cmd="go:podcasts:">· Podcasts</button><button data-cmd="go:books:">· Audiobooks</button><button data-cmd="fx">· Sound FX</button><button data-cmd="hub:chat">Chat</button><button data-cmd="hub:drive">Drive</button><button data-cmd="hub:archive">Archive</button><button data-cmd="hub:github">GitHub</button><hr><button data-cmd="palette">Find anything… (Ctrl+K)</button><button data-cmd="shortcuts">Keyboard shortcuts (?)</button><hr><button data-cmd="filters">Show/hide filters</button><button data-cmd="toptoggle">Show/hide top panel</button><hr><button data-cmd="expand">Expand all folders</button><button data-cmd="collapse">Collapse all folders</button></div>
   <div class="menu" id="mFilter" hidden><button data-cmd="adv">Advanced search…</button><hr><button data-cmd="/sure">Toggle: only sure locations</button><button data-cmd="/min 100">Only 100+ viewers</button><button data-cmd="/min 1000">Only 1,000+ viewers</button><button data-cmd="/min 0">Any viewers</button><hr><button data-cmd="/part">Leave channel</button><button data-cmd="/reset">Clear all filters</button></div>
-  <div class="menu" id="mOpt" hidden><button data-cmd="themes">Themes…</button><button data-cmd="keys">Setup (keys: Kick, Twitch, Claude for Ask)…</button><button data-cmd="pxacct">Portal chat account…</button><button data-cmd="tab:stats">Your stats…</button><button data-cmd="go:privacy:">Privacy &amp; shield…</button><button data-cmd="go:storage:">Storage &amp; clear cache…</button><button data-cmd="x:portable">Portable mode…</button><button data-cmd="shortcuts">Keyboard shortcuts…</button><button data-cmd="splash" id="mSplash">Intro on start: On</button><button data-cmd="spacebg" id="mSpace">Moving background: On</button><button data-cmd="tone" id="mTone">Message sounds: On</button></div>
+  <div class="menu" id="mOpt" hidden><button data-cmd="themes">Themes…</button><button data-cmd="keys">Setup (keys: Kick, Twitch, Claude for Ask)…</button><button data-cmd="pxacct">Portal chat account…</button><button data-cmd="tab:stats">Your stats…</button><button data-cmd="go:privacy:">Privacy &amp; shield…</button><button data-cmd="phone">Phone access (QR code)…</button><button data-cmd="go:storage:">Storage &amp; clear cache…</button><button data-cmd="x:portable">Portable mode…</button><button data-cmd="shortcuts">Keyboard shortcuts…</button><button data-cmd="splash" id="mSplash">Intro on start: On</button><button data-cmd="spacebg" id="mSpace">Moving background: On</button><button data-cmd="tone" id="mTone">Message sounds: On</button></div>
   <div class="menu" id="mHelp" hidden><button data-cmd="/help">Chat commands</button><button data-cmd="/syntax">Search syntax</button><button data-cmd="diag">Connection check</button><button data-cmd="checkupd">Check for updates…</button><button data-cmd="about">About KHA INFOTECH PORTAL</button></div>
 
   <div class="toolbar" role="tablist">
@@ -1765,6 +1766,7 @@ document.addEventListener("click", (e) => {
     else if (c === "fx") fxOpen();
     else if (c.startsWith("x:")) palGo({ go: c });
     else if (c === "shortcuts") showKeys();
+    else if (c === "phone") phoneDlg();
     else if (c.startsWith("/")) { showTab("chat"); runCmd(c); }
     else if (c === "refresh" && !STATIC) load(true);
     else if (c === "filters") setFilters($("filterbar").hidden);
@@ -3127,6 +3129,30 @@ const APP = { info: null, upd: null };
 const nativeOpen = (url) => { const api = window.pywebview && window.pywebview.api; if (!api || !api.open || !/^https?:\/\//i.test(url)) return false; api.open(url); return true; };
 document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest('a[target="_blank"]'); if (!a || e.defaultPrevented) return; if (nativeOpen(a.href)) e.preventDefault(); });
 const _winOpen = window.open; window.open = function (url, ...rest) { if (url && nativeOpen(new URL(url, location.href).href)) return null; return _winOpen.call(window, url, ...rest); };
+/* phone access: a QR code your phone scans on the same Wi-Fi */
+async function phoneDlg() {
+  if (STATIC) { setStatus("Phone access is part of the app on your computer."); return; }
+  let d; try { d = await (await fetch("/api/app/phone")).json(); } catch { d = { error: "The portal didn't answer" }; }
+  if (d.error) { hd("Phone access", `<p>${esc(d.error)}</p><div class="row"><button type="button" data-hdclose>OK</button></div>`); return; }
+  const body = d.on ? `<div class="phqr">${d.svg || ""}</div>
+      <p style="text-align:center">Scan this with your phone's camera. Your phone has to be on the same Wi-Fi as this computer.</p>
+      <div class="row"><input readonly value="${esc(d.url)}" style="flex:1;font-family:Consolas,monospace;font-size:11px" id="phUrl"><button type="button" id="phCopy">Copy link</button></div>
+      <p class="hint">The link holds a private key, so only someone who has it can get in. Your phone keeps the key after the first visit and uses the same accounts, friends and settings. Share it only with your own devices.</p>
+      <div class="row"><button type="button" id="phOff">Switch phone access off</button><div class="spacer"></div><button type="button" data-hdclose><b>Done</b></button></div>`
+    : `<p>Let your phone or tablet open the portal over your home Wi-Fi: Watch, Listen, chat, watch parties, everything. You get a QR code to scan.</p>
+      <p class="hint">The portal restarts to switch it on. Windows may ask whether to let KHA INFOTECH PORTAL use private networks: allow it for <b>private</b> networks only. Other devices still need the private key link, so nobody else on the Wi-Fi gets in. Switch it off on public Wi-Fi.</p>
+      <div class="row"><div class="spacer"></div><button type="button" data-hdclose>Cancel</button><button type="button" id="phOn"><b>Switch on</b></button></div>`;
+  hd("Phone access", body);
+  const set = async (on) => { $("hdForm").innerHTML = `<p>${on ? "Switching on" : "Switching off"}: the portal restarts…</p>`;
+    try { const r = await (await fetch("/api/app/phone", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ on }) })).json();
+      if (!r.restarting) { phoneDlg(); return; }
+      await new Promise(res => setTimeout(res, 1500));
+      for (let i = 0; i < 40; i++) { try { if ((await fetch("/api/app")).ok) { lsSet("kha.phonedlg", on); location.reload(); return; } } catch {} await new Promise(res => setTimeout(res, 500)); }
+    } catch (e) { $("hdForm").innerHTML = `<p>${esc(e.message || e)}</p>`; } };
+  $("hdForm").onclick = (e) => { if (e.target.closest("#phOn")) set(true); else if (e.target.closest("#phOff")) set(false);
+    else if (e.target.closest("#phCopy")) { $("phUrl").select(); navigator.clipboard && navigator.clipboard.writeText(d.url).catch(() => {}); $("phCopy").textContent = "Copied"; } };
+}
+if (lsGet("kha.phonedlg", false)) { lsSet("kha.phonedlg", false); setTimeout(phoneDlg, 1500); }   // show the QR code once it's back
 async function appOpen(url) { if (nativeOpen(url)) return; try { const r = await fetch("/api/app/open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) }); if (!r.ok) throw 0; } catch { window.open(url, "_blank", "noopener"); } }
 function keysDialog(first) {
   const have = new Set((APP.info && APP.info.keys) || []);
@@ -4685,7 +4711,7 @@ async function privacyOpen() {
         ${row(f.update_check, "Update check", f.update_check ? "Asks GitHub for the latest version, every 3 hours." : "Switched off (--no-update-check)")}
         ${row(f.tiktok, "TikTok LIVE checks", f.tiktok ? "Unofficial: checks the TikTok names you added." : "Switched off")}
         ${row(!f.official_only, "Kick channel pages", f.official_only ? "Official API only (--official-only)" : "Reads public channel pages for social links.")}
-        ${row(f.phone, "Phone access", f.phone ? "Phones on your Wi-Fi can open the portal with the key link." : "Only this computer can open the portal.", f.phone)}
+        ${row(f.phone, "Phone access", (f.phone ? "Phones on your Wi-Fi can open the portal with the key link." : "Only this computer can open the portal.") + ` <a href="#" data-cmd="phone">${f.phone ? "Show the QR code" : "Switch on"}</a>`, f.phone)}
         <p class="hint">Every unofficial feed has a switch: --official-only, --no-tiktok, --no-torrents, --no-p2p, --no-news, --no-update-check, --no-shield, --no-cast.</p></section>
       <section class="pv-card"><h3>Kept on this computer</h3>
         <div class="pv-row"><span class="pv-dot on">✓</span><div><b>Trail</b><span class="hint">${fmt.format(trail.length)} ${trail.length === 1 ? "page" : "pages"} you opened</span></div><button class="mini" data-pvclear="trail">Clear</button></div>

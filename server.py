@@ -1018,10 +1018,29 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                                    "portable": paths.PORTABLE, "frozen": FROZEN}, 200)
             if method == "GET" and what == "storage":
                 return self._json(storage_report(), 200)
+            if method == "GET" and what == "phone":
+                if not self._local():
+                    return self._json({"error": "Only on the computer running the portal"}, 403)
+                return self._json(phone_info(phone_key, self.server.server_address[1]), 200)
             if method != "POST" or not self._local():
                 return self._json({"error": "Only on the computer running the portal"}, 403)
             n = int(self.headers.get("Content-Length") or 0)
             b = json.loads(self.rfile.read(min(n, 65536)) or b"{}") if n else {}
+            if what == "phone":
+                on = bool(b.get("on"))
+                f = _data("phone.on")
+                try:
+                    if on:
+                        open(f, "w").write("1")
+                    elif os.path.exists(f):
+                        os.remove(f)
+                except OSError as e:
+                    return self._json({"error": f"Couldn't save that ({e})"}, 500)
+                restart = on != bool(phone_key)
+                self._json({"ok": True, "restarting": restart}, 200)
+                if restart:
+                    restart_soon()
+                return
             if what == "keys":
                 vals = {k: str(v).strip() for k, v in (b.get("keys") or {}).items() if k in KEY_NAMES and isinstance(v, str)}
                 if not any(vals.values()):
@@ -1640,6 +1659,23 @@ def stop_children():
         pass
 
 
+def phone_info(phone_key, port):
+    """The link (and a QR code of it) a phone on the same Wi-Fi opens. The QR code is made here; nothing is sent anywhere."""
+    out = {"on": bool(phone_key), "saved": os.path.exists(_data("phone.on")), "url": "", "svg": ""}
+    if not phone_key:
+        return out
+    out["url"] = f"http://{lan_ip()}:{port}/?key={phone_key}"
+    try:
+        import io
+        import segno
+        buf = io.BytesIO()
+        segno.make(out["url"], error="m").save(buf, kind="svg", scale=6, border=2, dark="#000", light="#fff", xmldecl=False, svgns=True)
+        out["svg"] = buf.getvalue().decode()
+    except Exception as e:
+        print(f"phone: no QR code ({e.__class__.__name__})", file=sys.stderr)
+    return out
+
+
 def restart_soon(delay=0.8):
     """Start a fresh copy of the portal and quit this one (used after saving keys)."""
     import subprocess
@@ -1777,6 +1813,8 @@ def main(argv=None):
     ap.add_argument("--no-weather", action="store_true", help="don't fetch the weather for the top bar")
     ap.add_argument("--no-cast", action="store_true", help="switch off Cast to TV (no scanning your home network)")
     args = ap.parse_args(argv)
+    if os.path.exists(_data("phone.on")):  # switched on in Options → Phone access
+        args.phone = True
     if args.no_shield:
         os.environ["KHA_NO_SHIELD"] = "1"
         if shield:

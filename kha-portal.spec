@@ -4,7 +4,7 @@ import sys
 from PyInstaller.utils.hooks import collect_submodules
 
 name = "KHA INFOTECH PORTAL"
-hidden = ["server", "auth", "media", "torrent", "p2pchat", "providers", "reader", "kickchat", "locations", "trends", "ytfeed", "paths", "version", "news", "listen", "shield", "ghub", "weather", "binge", "webpane", "ask", "anthropic", "cast", "updater"]
+hidden = ["server", "auth", "media", "torrent", "p2pchat", "providers", "reader", "kickchat", "locations", "trends", "ytfeed", "paths", "version", "news", "listen", "shield", "ghub", "weather", "binge", "webpane", "ask", "anthropic", "segno", "cast", "updater"]
 for opt in ("libtorrent", "cryptography", "webview", "pychromecast", "zeroconf", "ifaddr", "casttube", "google.protobuf", "anthropic", "httpx2", "httpx"):
     try:
         __import__(opt)
