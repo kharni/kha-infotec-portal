@@ -5140,7 +5140,7 @@ function bgInfo(r, n, msg) {
   el.innerHTML = `<b class="bg-rn">${esc(r.name)}</b>${n && n.title ? `<div class="bg-now">${esc(n.title)}</div>` : ""}
     <div class="hint">${r.users ? `${r.users} watching in the room` : "Quiet room"}${n && n.dur ? ` · ${Math.round(n.dur / 60)} min` : ""}</div>
     ${msg ? `<p class="hint">${esc(msg)}</p>` : ""}
-    <div class="row"><button class="mini" data-bgchat="${esc(r.slug)}" title="CyTube's own page, with the room's chat">💬 Room chat ↗</button><button class="mini" data-bgstop>■ Stop</button></div>
+    <div class="row"><button class="mini" data-bgstop>■ Stop</button></div>
     <p class="hint">Plays in step with the room. When an episode ends, the next one the room plays starts here.</p>`;
 }
 async function bgWatch(slug, quiet) {
@@ -5149,7 +5149,7 @@ async function bgWatch(slug, quiet) {
   bg.on = slug; clearInterval(bg.timer);
   if (!quiet) { sc.innerHTML = `<div class="bg-wait">Joining ${esc(r.name)}…</div>`; bgInfo(r, null); st && st.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
   let n; try { n = await apiJson(`/api/binge/now?room=${encodeURIComponent(slug)}`); }
-  catch (e) { if (bg.on !== slug) return; sc.innerHTML = `<div class="bg-wait">${esc(e.message)}<br><br><button class="mini" data-bgchat="${esc(slug)}">Open the room's page ↗</button></div>`; bgInfo(r, null); return; }
+  catch (e) { if (bg.on !== slug) return; sc.innerHTML = `<div class="bg-wait">${esc(e.message)}</div>`; bgInfo(r, null); return; }
   if (bg.on !== slug) return;
   const same = bg.cur && bg.cur.slug === slug && bg.cur.title === n.title && bg.cur.kind === (n.src ? "src" : n.yt ? "yt" : "page");
   bg.cur = { slug, title: n.title, kind: n.src ? "src" : n.yt ? "yt" : "page" };
@@ -5166,7 +5166,7 @@ async function bgWatch(slug, quiet) {
       if (md.item) stopMedia();
       const src = n.yt ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(n.yt)}?autoplay=1&start=${Math.floor(n.at || 0)}` : n.page;
       sc.innerHTML = `<iframe src="${esc(src)}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen title="${esc(r.name)}"></iframe>`;
-    } else { if (md.item) stopMedia(); sc.innerHTML = `<div class="bg-wait">${esc(n.why || "Nothing to show here")}<br><br><button class="mini" data-bgchat="${esc(slug)}">Open the room's page ↗</button></div>`; }
+    } else { if (md.item) stopMedia(); sc.innerHTML = `<div class="bg-wait">${esc(n.why || "Nothing to show here")}</div>`; }
   }
   bg.timer = setInterval(() => { if (bg.on === slug && ((md.item && md.item.id === "binge:" + slug) || ($("bgScreen") && $("bgScreen").firstChild))) bgWatch(slug, true); else clearInterval(bg.timer); }, 60000);
 }
@@ -5792,7 +5792,7 @@ function mdNextTv() {
   const it = md.item; if (!it || it.type !== "tv") return;
   const s = (it.streams || [])[md.tries++];
   if (!s && it.vlc) { const sc = $("netScreen"); if (sc && sc.offsetWidth) sc.innerHTML = `<div>The browser couldn't play this file. You can still watch it in VLC: copy this link, then in VLC choose Media → Open Network Stream and paste it.<br><br><input readonly value="${esc(it.vlc)}" style="width:90%" onclick="this.select()"></div>`; }
-  if (!s && it.binge) { mdMsg(`This room's video wouldn't play here (${it.binge.type || "file"} from ${hostOf(it.url) || "?"}). Try 💬 Room chat to watch on CyTube's page.`); return; }
+  if (!s && it.binge) { mdMsg(`This room's video wouldn't play here (${it.binge.type || "file"} from ${hostOf(it.url) || "?"}). Try another room.`); return; }
   if (!s) { mdMsg(/^tor:/.test(it.id || "") ? `Couldn't play this torrent. Check Networks → Add-ons → Torrents → Test, or try another source (fewer people may be sharing this one). The VLC link (Copy VLC link in Watch) can play formats this player can't.` : "This channel isn't working right now. Some channels only play in their home country, or are only on at certain times."); return; }
   if (md.tries > 1) mdMsg(`Trying another source (${md.tries} of ${it.streams.length})…`);
   mdPlaySrc(s.play, /\.m3u8(\?|$)/i.test(s.src || s.play || ""), $("mdVideo"));
