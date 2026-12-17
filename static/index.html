@@ -107,6 +107,8 @@ input[type=checkbox] { min-height: 0; }
 .ctabs button { font-size: 12px; padding: 1px 8px; display: inline-flex; gap: 5px; align-items: center; }
 .ctabs button.on { color: var(--accent); border-color: var(--accent); }
 .ctabs button .x { color: #888; padding: 0 2px; } .ctabs button .x:hover { color: #fff; }
+.ctabs .dmtab { border-color: rgba(var(--a-rgb),.45); }
+#ircTopic .on { color: var(--accent); }
 .ctabs .dot { width: 7px; height: 7px; border-radius: 50%; background: #555; } .ctabs .dot.on { background: var(--accent); } .ctabs .dot.err { background: #e33; }
 .ctabs .unread { color: #fff; background: #333; font-size: 10px; padding: 0 4px; }
 .logs { display: flex; min-height: 0; min-width: 0; } .logs > .log { flex: 1; min-width: 0; } .logs > .log[hidden] { display: none; }
@@ -2574,7 +2576,7 @@ Open in the Hive`)}"><span class="ti">${ICO.folder}</span>${esc(f.name || "Untit
   const top = s.reduce((a, x) => (!a || x.viewers > a.viewers ? x : a), null);
   const ch = currentChan();
   $("ircTitle").textContent = `KHA INFOTECH PORTAL — ${ch}`;
-  if (activeChan) { chanTopic(); } else $("ircTopic").innerHTML = top ? `<b>${esc(ch)}</b> · ${fmt.format(s.length)} live · ${fmt.format(s.reduce((a, x) => a + x.viewers, 0))} watching · top: ${nk(top.slug)} “${esc(top.title)}”` : `<b>${esc(ch)}</b> · nobody live here`;
+  if (activeDm) {} else if (activeChan) { chanTopic(); } else $("ircTopic").innerHTML = top ? `<b>${esc(ch)}</b> · ${fmt.format(s.length)} live · ${fmt.format(s.reduce((a, x) => a + x.viewers, 0))} watching · top: ${nk(top.slug)} “${esc(top.title)}”` : `<b>${esc(ch)}</b> · nobody live here`;
   const sorted = [...s].sort((a, b) => b.viewers - a.viewers);
   const ops = sorted.filter(x => x.viewers >= 1000).length, voiced = sorted.filter(x => x.viewers >= 100 && x.viewers < 1000).length;
   if (px && px.st && px.st.signedIn && pxChan() !== px.ch) pxSync();
@@ -2596,6 +2598,7 @@ function joinChan(iso, region) {
 }
 /* ---------- channel chats in the main chat window ---------- */
 const chans = []; let activeChan = null;
+const dmTabs = lsGet("kha.dmtabs", []), dmUnread = {}; let activeDm = null;   // each friend gets a page of their own
 const CHAT_MAX = 400;
 function findStream(n) { const t = String(n).toLowerCase(); return data && data.streams.find(s => s.slug.toLowerCase() === t || (s.name || "").toLowerCase() === t || (s.display || "").toLowerCase() === t); }
 function ensureChan(x) {
@@ -2608,6 +2611,7 @@ function openChan(name) {
   showChan(ensureChan(x));
 }
 function showChan(c) {
+  if (activeDm) { activeDm = null; px.dm = null; $("cmd").placeholder = "Talk here, or type /help, /join #melbourne, /whois name…"; renderFriends(); }
   activeChan = c; if (c) c.unread = 0;
   $("ircLog").hidden = !!c; $("chanLog").hidden = !c;
   if (c) { const l = $("chanLog"); if (c.embed) l.innerHTML = c.embed; else { l.innerHTML = c.lines.join(""); l.scrollTop = l.scrollHeight; } chanTopic(); }
@@ -2620,15 +2624,17 @@ function closeChan(key) {
   if (activeChan === c) showChan(null); else renderChatTabs();
 }
 function renderChatTabs() {
-  $("chatTabs").innerHTML = `<button data-ct="" class="${activeChan ? "" : "on"}">Status</button>` + chans.map(c => `<button data-ct="${esc(c.key)}" class="${activeChan === c ? "on" : ""}" title="${esc(c.x.title)}"><span class="dot ${c.state === "live" ? "on" : c.state === "error" ? "err" : ""}"></span>${pb(platOf(c.x))}${esc(c.x.display || c.x.name || c.key)}${c.unread ? `<span class="unread">${c.unread > 99 ? "99+" : c.unread}</span>` : ""}<span class="x" data-cx="${esc(c.key)}" title="Leave">×</span></button>`).join("");
+  const fl = (px.st && px.st.friends) || [];
+  $("chatTabs").innerHTML = `<button data-ct="" class="${activeChan || activeDm ? "" : "on"}">Status</button>` + dmTabs.map((p) => { const f = fl.find((x) => x.pub === p) || { nick: "friend", tag: p.slice(0, 4) };
+    return `<button data-dmt="${esc(p)}" class="dmtab${activeDm === p ? " on" : ""}" title="Private chat with ${esc(f.nick)}#${esc(f.tag)} · ${f.online ? "online" : "offline"}"><span class="dot ${f.online ? "on" : ""}"></span>🔒 ${esc(f.nick)}${dmUnread[p] ? `<span class="unread">${dmUnread[p]}</span>` : ""}<span class="x" data-dmx="${esc(p)}" title="Close">×</span></button>`; }).join("") + chans.map(c => `<button data-ct="${esc(c.key)}" class="${activeChan === c ? "on" : ""}" title="${esc(c.x.title)}"><span class="dot ${c.state === "live" ? "on" : c.state === "error" ? "err" : ""}"></span>${pb(platOf(c.x))}${esc(c.x.display || c.x.name || c.key)}${c.unread ? `<span class="unread">${c.unread > 99 ? "99+" : c.unread}</span>` : ""}<span class="x" data-cx="${esc(c.key)}" title="Leave">×</span></button>`).join("");
 }
-$("chatTabs").onclick = (e) => { const x = e.target.closest("[data-cx]"); if (x) { closeChan(x.dataset.cx); return; } const b = e.target.closest("[data-ct]"); if (!b) return; showChan(chans.find(c => c.key === b.dataset.ct) || null); };
+$("chatTabs").onclick = (e) => { const dx = e.target.closest("[data-dmx]"); if (dx) { dmTabClose(dx.dataset.dmx); return; } const dt = e.target.closest("[data-dmt]"); if (dt) { frOpen(dt.dataset.dmt); return; } const x = e.target.closest("[data-cx]"); if (x) { closeChan(x.dataset.cx); return; } const b = e.target.closest("[data-ct]"); if (!b) return; showChan(chans.find(c => c.key === b.dataset.ct) || null); };
 function chanTopic() {
   const c = activeChan; if (!c) return; const x = live(c.key) || c.x, p = platOf(x);
   const pop = p === "kick" ? `https://kick.com/popout/${encodeURIComponent(x.name || x.slug)}/chat` : p === "twitch" ? `https://www.twitch.tv/popout/${encodeURIComponent(x.name)}/chat` : urlOf(x);
   $("ircTopic").innerHTML = `<b>${esc(x.display || x.name || x.slug)}</b> · ${fmt.format(x.viewers)} watching · ${esc(x.category)} · “${esc(x.title)}” · <a href="#" data-watch="${esc(x.slug)}">▶ Watch</a> · <a href="#" data-props="${esc(x.slug)}">Profile</a>${data.demo ? "" : ` · <a href="${esc(pop)}" target="_blank" rel="noopener">Pop out chat ↗</a>`}`;
 }
-$("ircTopic").addEventListener("click", (e) => { if (hubClick(e)) return; const p = e.target.closest("[data-props]"); if (p) { e.preventDefault(); openStreamer(p.dataset.props); } });
+$("ircTopic").addEventListener("click", (e) => { const dx = e.target.closest("[data-dmx]"); if (dx) { e.preventDefault(); dmTabClose(dx.dataset.dmx); return; } if (hubClick(e)) return; const p = e.target.closest("[data-props]"); if (p) { e.preventDefault(); openStreamer(p.dataset.props); } });
 function chanPush(c, html) {
   c.lines.push(html); if (c.lines.length > CHAT_MAX) c.lines.splice(0, c.lines.length - CHAT_MAX);
   const wl = $("wChatLog"), inSide = wl && wl.dataset.key === c.key;
@@ -2861,7 +2867,8 @@ function pxEvent(e) {
   if (e.type === "dm" && !e.mine && !e.old) messageTone();
   if (e.type === "msg" && !e.mine && !e.old && px.st && px.st.nick && new RegExp(`(^|\\W)@?${px.st.nick.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\W|$)`, "i").test(e.text || "")) messageTone();
   if (e.type === "dm") {
-    if (px.dm === e.pub) frLine(e);
+    if (activeDm === e.pub) frLine(e);
+    else if (!e.mine && e.friend) { dmTabAdd(e.pub); dmUnread[e.pub] = (dmUnread[e.pub] || 0) + 1; renderChatTabs(); setStatus(`🔒 Message from ${e.nick}`); }
     else if (!e.mine) { say("j b", `*** 🔒 Private message from <b>${esc(e.nick)}#${esc(e.tag)}</b>${e.friend ? "" : " (not a friend yet: add them in Friends to reply)"}: ${esc(e.text.slice(0, 80))}${e.url ? " [link]" : ""}`); setStatus(`🔒 Message from ${e.nick}`); }
     (px.dm === e.pub ? fetch(`/api/p2p/dms?pub=${encodeURIComponent(e.pub)}`).catch(() => {}) : Promise.resolve()).then(pxStatus).then(renderFriends); return;
   }
@@ -3002,21 +3009,33 @@ function renderFriends() {
     + (fr.length || (s.requests || []).length ? "" : `<div class="hint" style="padding:4px 6px">No friends yet. Press <b>+ Add</b>, and send them your friend code.</div>`)
     + ((s.online || []).length ? `<div class="frhead">Online now <span class="hint">${s.online.length}</span></div>` + s.online.map(o => `<div class="fr on pub" data-prof="${esc(o.pub)}" title="${esc(o.nick)}#${esc(o.tag)} has a public profile. Click to see it${o.now ? " · " + esc(o.now) : ""}"><span class="dot"></span>${esc(o.nick)}<span class="pxt">#${esc(o.tag)}</span>${o.now ? `<span class="hint frnow">▶ ${esc(o.now)}</span>` : ""}</div>`).join("") : "")
     + `<div class="frhead frme"><a href="#" data-prof="${esc(s.account.pub)}">${s.public ? "🌐 Your profile is public" : "🔒 Your profile is private"}</a></div>`;
+  if (dmTabs.length) renderChatTabs();
 }
 function frLine(m, f) {
   if (px.ignore.has(m.pub) && !m.mine) return;
   const who = m.mine ? `<span class="pxn" style="color:${pxCol(px.st.account.pub)}">${esc(px.st.nick)}</span>` : `<span class="pxn" style="color:${pxCol(m.pub)}">${esc(m.nick)}<span class="pxt">#${esc(m.tag)}</span></span>`;
   const link = m.url ? ` <a href="${esc(m.url)}" data-go="${esc(m.url)}" class="frlink">${esc(m.url.length > 70 ? m.url.slice(0, 70) + "…" : m.url)}</a>` : "";
-  say(`pm dm${m.mine ? " mine" : ""}`, `🔒 &lt;${who}&gt; ${esc(m.text)}${link}`, m.ts);
+  const html = `<p class="cm pm dm${m.mine ? " mine" : ""}"><span class="ts">[${ts(m.ts)}]</span> &lt;${who}&gt; ${esc(m.text)}${link}</p>`;
+  if (activeDm !== m.pub) return; const l = $("chanLog"), atEnd = l.scrollHeight - l.scrollTop - l.clientHeight < 60;
+  l.insertAdjacentHTML("beforeend", html); if (atEnd) l.scrollTop = l.scrollHeight;
+}
+function dmTabAdd(pub) { if (!dmTabs.includes(pub)) { dmTabs.push(pub); if (dmTabs.length > 12) dmTabs.shift(); lsSet("kha.dmtabs", dmTabs); } }
+function dmTabClose(pub) { const i = dmTabs.indexOf(pub); if (i >= 0) dmTabs.splice(i, 1); lsSet("kha.dmtabs", dmTabs); delete dmUnread[pub]; if (activeDm === pub) showChan(null); else renderChatTabs(); }
+function dmTopic(f) {
+  $("ircTopic").innerHTML = `🔒 <b>${esc(f.nick)}#${esc(f.tag)}</b> · <span class="${f.online ? "on" : ""}">${f.online ? (f.direct ? "online, linked directly" : "online") : "offline: messages wait and arrive when they're back (up to a day)"}</span> · end-to-end encrypted · <a href="#" data-frfile="${esc(f.pub)}">📎 Send a file</a> · <a href="#" data-dmx="${esc(f.pub)}">Close</a>`;
 }
 async function frOpen(pub) {
-  const f = (px.st.friends || []).find(x => x.pub === pub); if (!f) return;
-  showTab("chat"); px.dm = pub;
-  say("j", `*** Private chat with <b>${esc(f.nick)}#${esc(f.tag)}</b> · end-to-end encrypted: only the two of you can read it. Type to reply, <b>/link url</b> to send a link, <b>/file</b> or <a href="#" data-frfile="${esc(pub)}">📎 send a file</a>, <b>/close</b> to go back to the channel.`);
-  try { const d = await (await fetch(`/api/p2p/dms?pub=${encodeURIComponent(pub)}`)).json(); (d.messages || []).slice(-40).forEach(m => frLine(m, f)); } catch {}
-  $("cmd").placeholder = `Private message to ${f.nick}…`; $("cmd").focus(); await pxStatus(); renderFriends();
+  const f = ((px.st && px.st.friends) || []).find(x => x.pub === pub); if (!f) return;
+  if (tab !== "chat") showTab("chat");
+  dmTabAdd(pub); activeChan = null; activeDm = pub; px.dm = pub; delete dmUnread[pub];
+  $("ircLog").hidden = true; const l = $("chanLog"); l.hidden = false;
+  l.innerHTML = `<p class="cm"><span class="sys">*** Private chat with <b>${esc(f.nick)}#${esc(f.tag)}</b>. Only the two of you can read it. Type to reply, <b>/link url</b> to send a link, <b>/file</b> to send a file.</span></p>`;
+  dmTopic(f); renderChatTabs();
+  $("cmd").placeholder = `Private message to ${f.nick}…`; $("cmd").focus();
+  try { const d = await (await fetch(`/api/p2p/dms?pub=${encodeURIComponent(pub)}`)).json(); if (activeDm !== pub) return; (d.messages || []).slice(-200).forEach(m => frLine({ ...m, pub }, f)); l.scrollTop = l.scrollHeight; } catch {}
+  await pxStatus(); renderFriends(); if (activeDm === pub) { const f2 = (px.st.friends || []).find(x => x.pub === pub); if (f2) dmTopic(f2); renderChatTabs(); }
 }
-function frClose() { if (!px.dm) return; px.dm = null; $("cmd").placeholder = "Talk here, or type /help, /join #melbourne, /whois name…"; say("q", `* Back in ${esc(px.ch || "the channel")}`); renderFriends(); }
+function frClose() { if (activeDm) dmTabClose(activeDm); }
 async function frSend(text, url) { try { await pxPost("dm", { pub: px.dm, text, url: url || "" }); } catch (err) { say("e", `* ${esc(err.message)}`); } }
 function frAddDialog() {
   const s = px.st; if (!s || !s.signedIn) { pxAccount(); return; }

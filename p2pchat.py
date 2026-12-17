@@ -191,6 +191,8 @@ class Node:
         self.history = collections.defaultdict(lambda: collections.deque(maxlen=KEEP_PER_CHAN))
         self.seen = collections.OrderedDict()
         self.presence = collections.defaultdict(dict)   # ch -> pub -> (nick, ts)
+        self.heard = {}   # friend pub -> when a private message from them last arrived
+        self.fr_try = {}  # friend address -> (next try, gap)
         self.conns = {}          # Conn -> None
         self.known = {}          # "ip:port" -> {"chans": set, "last": t, "fail": n, "src": str}
         self.running = False
@@ -389,8 +391,17 @@ class Node:
         with self.lock:
             peers = [c for c in self.conns if c.ready]
             users = {ch: sorted({(n, p[:4]) for p, (n, t) in self.presence[ch].items() if time.time() - t < 200}) for ch in self.joined}
-            seen = {p: t for ch in self.presence for p, (n, t) in self.presence[ch].items()}
+            seen = dict(self.heard)
+            for ch in self.presence:
+                for p, (n, t) in self.presence[ch].items():
+                    seen[p] = max(seen.get(p, 0), t)
+            for p, f in self.profiles.items():
+                seen[p] = max(seen.get(p, 0), f.get("seen", 0))
+            for c in peers:
+                if getattr(c, "pub", None):
+                    seen[c.pub] = time.time()
             friends = [{"pub": p, "nick": f.get("nick", "?"), "tag": p[:4], "online": time.time() - seen.get(p, 0) < 200,
+                        "direct": any(getattr(c, "pub", None) == p for c in peers),
                         "unread": sum(1 for m in self.dms.get(p, []) if not m["mine"] and not m.get("read"))} for p, f in self.friends.items()]
             reqs = [{"pub": p, "nick": r["nick"], "tag": p[:4]} for p, r in self.requests.items() if p not in self.friends]
             online = sorted(({"pub": p, "nick": f["nick"], "tag": p[:4], "now": f.get("now", "")} for p, f in self.profiles.items()
@@ -472,7 +483,7 @@ class Node:
         if parts and parts[0] == "kha1" and len(parts) >= 4:
             fnick, pub, xpub, addr = parts[1], parts[2], parts[3], ":".join(parts[4:])
         elif len(parts) == 1 and (code or "").strip() in self.requests:
-            pub = code.strip(); r = self.requests[pub]; fnick, xpub, addr = r["nick"], r["xpub"], ""
+            pub = code.strip(); r = self.requests[pub]; fnick, xpub, addr = r["nick"], r["xpub"], r.get("addr", "")
         elif len(parts) == 1 and (code or "").strip() in self.profiles and self.profiles[code.strip()].get("x"):
             pub = code.strip(); r = self.profiles[pub]; fnick, xpub, addr = r["nick"], r["x"], r.get("a", "")
         else:
@@ -547,7 +558,8 @@ class Node:
 
     def _send_dm(self, pub, fields):
         f = self.friends[pub]
-        inner = canon({**fields, "to": pub, "from_x": self.xpub})
+        extra = {"a": self.onion} if self.mode == "tor" and self.onion and ONION_RE.match(self.onion) else {}
+        inner = canon({**fields, "to": pub, "from_x": self.xpub, **extra})
         keys = [self._seal(f["xpub"], inner), self._seal(self.xpub, inner)]
         body = {"v": PROTO, "t": "dm", "ch": DM, "nick": self.nick, "pub": self.pub, "ts": now_ms(), "keys": keys}
         self._accept({"t": "dm", "m": body, "sig": self._sign(body)}, None)
@@ -584,9 +596,17 @@ class Node:
             other = d.get("to") if sent else m["pub"]
             if not isinstance(other, str) or not re.fullmatch(r"[0-9a-f]{64}", other):
                 return False
+            where = d.get("a") if isinstance(d.get("a"), str) and ONION_RE.match(d.get("a") or "") else ""
             if not sent and other not in self.friends:
                 if re.fullmatch(r"[0-9a-f]{64}", d.get("from_x") or ""):
-                    self.requests[other] = {"nick": m["nick"], "xpub": d["from_x"]}
+                    self.requests[other] = {"nick": m["nick"], "xpub": d["from_x"], "addr": where}
+            if not sent and other in self.friends:
+                self.heard[other] = max(self.heard.get(other, 0), time.time() if now_ms() - m["ts"] < 300_000 else 0)
+                f = self.friends[other]
+                if where and f.get("addr") != where and self.mode == "tor":
+                    f["addr"] = where  # where their portal lives now, so we can reach them directly
+                    self.known.setdefault(where, {"chans": set(), "last": 0, "fail": 0, "src": "friend"})
+                    self._save_json("chat-friends.json", self.friends)
             if d.get("party"):  # watch-party sync, not a message; only from friends
                 c = self._party_clean(d.get("party"))
                 if c and not sent and notify and other in self.friends:
@@ -1159,6 +1179,7 @@ class Node:
                         cands = [a for a, k in self.known.items() if a not in live and ch in k["chans"] and k["fail"] < 5]
                         cands += [a for a, k in self.known.items() if a not in live and k["fail"] < 5 and a not in cands]
                         want += cands[: WANT_PER_CHAN - have]
+            want += self._friends_due()
             for a in dict.fromkeys(want):
                 h, _, p = a.rpartition(":")
                 threading.Thread(target=self._dial, args=(h, int(p)), daemon=True).start()
@@ -1181,6 +1202,29 @@ class Node:
             if tick % 120 == 0:  # every 10 minutes
                 for ch in list(self.joined):
                     self._dht_announce(ch)
+
+    def _friends_due(self):
+        """Friends' portals we aren't linked to: try again every 20 seconds at first, backing off to every 2 minutes."""
+        out, t = [], time.time()
+        with self.lock:
+            linked_pubs = {getattr(c, "pub", None) for c in self.conns if c.ready}
+            live = {c.addr for c in self.conns}
+            for pub, f in self.friends.items():
+                a = f.get("addr") or ""
+                if not a or pub in linked_pubs or a in live:
+                    if a:
+                        self.fr_try.pop(a, None)
+                    continue
+                if a.endswith(".onion"):
+                    a += f":{VIRT_PORT}"
+                nxt, gap = self.fr_try.get(a, (0, 10))
+                if t < nxt:
+                    continue
+                gap = min(gap * 2, 120)
+                self.fr_try[a] = (t + gap, gap)
+                self.known.setdefault(a, {"chans": set(), "last": 0, "fail": 0, "src": "friend"})["fail"] = 0
+                out.append(a)
+        return out
 
     def _lan(self):
         try:
