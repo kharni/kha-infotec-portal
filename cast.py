@@ -65,7 +65,8 @@ def _local_ips():
     return out or [""]
 
 
-SSDP_TYPES = ("urn:schemas-upnp-org:service:AVTransport:1", "urn:schemas-upnp-org:device:MediaRenderer:1", "upnp:rootdevice")
+SSDP_TYPES = ("urn:schemas-upnp-org:service:AVTransport:1", "urn:schemas-upnp-org:device:MediaRenderer:1", "urn:dial-multiscreen-org:service:dial:1", "upnp:rootdevice")
+DIAG = {"answers": 0, "chromecast": "", "error": ""}  # what the last search saw, shown when nothing is found
 
 
 def _ssdp(timeout=3.0):
@@ -118,6 +119,7 @@ def _dlna_describe(loc):
     tag = lambda e: e.tag.split("}")[-1]
     name = next((e.text for e in root.iter() if tag(e) == "friendlyName" and e.text), u.hostname)
     model = next((e.text for e in root.iter() if tag(e) == "modelName" and e.text), "")
+    maker = next((e.text for e in root.iter() if tag(e) == "manufacturer" and e.text), "")
     ctl = None
     for svc in root.iter():
         if tag(svc) != "service":
@@ -127,6 +129,8 @@ def _dlna_describe(loc):
             ctl = next((c.text for c in svc if tag(c) == "controlURL"), None)
             break
     if not ctl:
+        if pychromecast and re.search(r"google|chromecast", f"{maker} {model}", re.I):  # a Chromecast or Google TV, found without mDNS
+            return {"id": "cc:" + u.hostname, "name": name.strip()[:80], "model": (model or "Chromecast").strip()[:80], "kind": "chromecast", "host": u.hostname}
         return None
     return {"id": "dlna:" + u.hostname + ":" + str(u.port or 80), "name": name.strip()[:80], "model": (model or "").strip()[:80], "kind": "dlna",
             "control": urllib.parse.urljoin(loc, ctl), "host": u.hostname}
@@ -140,7 +144,9 @@ def scan(force=False):
     found = {}
     try:
         def dlna():
-            for loc in _ssdp():
+            locs = _ssdp()
+            DIAG["answers"] = len(locs)
+            for loc in locs:
                 try:
                     d = _dlna_describe(loc)
                     if d:
@@ -152,8 +158,9 @@ def scan(force=False):
         if pychromecast:
             try:
                 casts, browser = pychromecast.get_chromecasts(timeout=4)
+                DIAG["chromecast"] = f"{len(casts)} found"
                 for c in casts:
-                    cid = "cc:" + str(c.uuid)
+                    cid = "cc:" + str(getattr(getattr(c, "cast_info", None), "host", "") or c.uuid)
                     _cc[cid] = c
                     info = getattr(c, "cast_info", None)
                     found[cid] = {"id": cid, "name": getattr(info, "friendly_name", None) or getattr(c, "name", "Chromecast"),
@@ -162,8 +169,10 @@ def scan(force=False):
                     browser.stop_discovery()
                 except Exception:
                     pass
-            except Exception:
-                pass
+            except Exception as e:
+                DIAG["chromecast"] = f"search failed ({e.__class__.__name__})"
+        else:
+            DIAG["chromecast"] = "not available"
         t.join(5)
     finally:
         with _lock:
@@ -305,6 +314,8 @@ def play(dev_id, url, title="", art="", kind="video", mime=""):
         raise ValueError("That can't be cast")
     if dev["kind"] == "chromecast":
         c = _cc.get(dev_id)
+        if not c and dev.get("host"):
+            c = _cc[dev_id] = pychromecast.get_chromecast_from_host((dev["host"], 8009, None, dev.get("model"), dev.get("name")))
         if not c:
             raise ValueError("Search for TVs again")
         c.wait(timeout=10)

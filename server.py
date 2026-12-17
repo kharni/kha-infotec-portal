@@ -1207,13 +1207,22 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
             try:
                 if verb == "GET" and u.path == "/api/cast/devices":
                     qs = urllib.parse.parse_qs(u.query)
-                    return self._json({"devices": cast.scan(bool((qs.get("force") or [""])[0]))}, 200)
+                    return self._json({"devices": cast.scan(bool((qs.get("force") or [""])[0])), "diag": cast.DIAG, "platform": sys.platform}, 200)
                 if verb == "POST":
                     n = int(self.headers.get("Content-Length") or 0)
                     b = json.loads(self.rfile.read(min(n, 64_000)) or b"{}") if n else {}
                     if u.path == "/api/cast/play":
                         return self._json(cast.play(str(b.get("dev", "")), str(b.get("url", "")), str(b.get("title", ""))[:200],
                                                     str(b.get("art", "")), str(b.get("kind", "video")), str(b.get("mime", ""))), 200)
+                    if u.path == "/api/cast/firewall":  # Windows: let the app hear TVs answer (Windows asks the user first)
+                        if not self._local() or sys.platform != "win32":
+                            return self._json({"error": "Only on Windows, on this computer"}, 403)
+                        import ctypes
+                        exe = sys.executable
+                        args = (f'advfirewall firewall add rule name="KHA INFOTECH PORTAL (home network)" dir=in action=allow '
+                                f'program="{exe}" enable=yes profile=private,domain')
+                        rc = ctypes.windll.shell32.ShellExecuteW(None, "runas", "netsh", args, None, 0)
+                        return self._json({"ok": rc > 32}, 200)
                     if u.path == "/api/cast/control":
                         return self._json(cast.control(str(b.get("dev", "")), str(b.get("op", "")), float(b.get("t") or 0)), 200)
             except Exception as e:
