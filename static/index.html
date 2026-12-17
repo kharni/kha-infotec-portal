@@ -1018,6 +1018,25 @@ html.mini .wrs i { z-index: 2000 !important; }
 .wxp .wxs input { flex: 1; }
 .wxp .wxres button { display: block; width: 100%; text-align: left; margin-top: 3px; min-height: 0; padding: 4px 8px; }
 .wxp .hint { opacity: .65; font-size: 10px; margin: 8px 0 0; }
+/* Binge: CyTube rooms as a wall of posters */
+.bg .bg-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0 12px; }
+.bg .bg-tools input { flex: 1; min-width: 200px; }
+.bg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 14px; }
+.bg-c { position: relative; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; cursor: pointer; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.08);
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s; text-align: left; padding: 0; min-height: 0; color: inherit; font: inherit; }
+.bg-c:hover, .bg-c:focus-visible { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0,0,0,.5), 0 0 0 1px rgba(var(--a-rgb),.6); border-color: rgba(var(--a-rgb),.6); }
+.bg-art { position: relative; aspect-ratio: 2 / 3; background: linear-gradient(150deg, hsl(var(--h) 70% 38%), hsl(calc(var(--h) + 50) 75% 16%)); display: grid; place-items: center; overflow: hidden; }
+.bg-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bg-art .bg-ini { font: bold 44px/1 Tahoma, sans-serif; color: rgba(255,255,255,.85); text-shadow: 0 4px 18px rgba(0,0,0,.5); letter-spacing: 1px; }
+.bg-live { position: absolute; top: 8px; left: 8px; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; background: rgba(0,0,0,.7); color: #fff; }
+.bg-live.on::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ff3b4e; margin-right: 5px; box-shadow: 0 0 6px #ff3b4e; }
+.bg-pin { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; min-height: 0; padding: 0; border-radius: 50%; background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.2); color: #fff; font-size: 13px; }
+.bg-pin.on { color: #ffd34d; border-color: #ffd34d; }
+.bg-b { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 3px; }
+.bg-b b { font-size: 13px; line-height: 1.25; }
+.bg-b .bg-now { font-size: 11px; opacity: .8; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bg-b .bg-now::before { content: "▶ "; color: var(--accent); }
+.bg-quiet { opacity: .62; }
 /* hubs */
 body[data-hub="listen"] #bDrive, body[data-hub="watch"] #bDrive, body[data-hub="archive"] #bDrive, body[data-hub="github"] #bDrive, body[data-hub="drive"]:not(.drvpage) #bDrive { display: none !important; }
 #mdock.radio #mdWatch { display: none; }
@@ -1168,7 +1187,7 @@ html .app { transition: opacity .9s ease; }
     <span style="flex:1"></span><button id="topToggle" title="Hide or show the top panel (Ctrl+Shift+T)">▴ Hide top panel</button>
   </div>
   <div class="menu" id="mFile" hidden><button data-cmd="accounts">Sign in / accounts…</button><hr><button data-cmd="refresh" data-live>Refresh now</button><button data-cmd="/clear">Clear chat log</button><hr><button data-cmd="/reset">Reset everything</button></div>
-  <div class="menu" id="mView" hidden><button data-cmd="hub:browse">Browse</button><button data-cmd="hub:watch">Watch</button><button data-cmd="go:tv:">· TV</button><button data-cmd="go:networks:">· Networks</button><button data-cmd="tab:streams">· Streams</button><button data-cmd="hub:listen">Listen</button><button data-cmd="go:radio:">· Radio</button><button data-cmd="go:podcasts:">· Podcasts</button><button data-cmd="go:books:">· Audiobooks</button><button data-cmd="hub:chat">Chat</button><button data-cmd="hub:drive">Drive</button><button data-cmd="hub:archive">Archive</button><button data-cmd="hub:github">GitHub</button><hr><button data-cmd="palette">Find anything… (Ctrl+K)</button><button data-cmd="shortcuts">Keyboard shortcuts (?)</button><hr><button data-cmd="filters">Show/hide filters</button><button data-cmd="toptoggle">Show/hide top panel</button><hr><button data-cmd="expand">Expand all folders</button><button data-cmd="collapse">Collapse all folders</button></div>
+  <div class="menu" id="mView" hidden><button data-cmd="hub:browse">Browse</button><button data-cmd="hub:watch">Watch</button><button data-cmd="go:tv:">· TV</button><button data-cmd="go:networks:">· Networks</button><button data-cmd="tab:streams">· Streams</button><button data-cmd="go:binge:">· Binge</button><button data-cmd="hub:listen">Listen</button><button data-cmd="go:radio:">· Radio</button><button data-cmd="go:podcasts:">· Podcasts</button><button data-cmd="go:books:">· Audiobooks</button><button data-cmd="hub:chat">Chat</button><button data-cmd="hub:drive">Drive</button><button data-cmd="hub:archive">Archive</button><button data-cmd="hub:github">GitHub</button><hr><button data-cmd="palette">Find anything… (Ctrl+K)</button><button data-cmd="shortcuts">Keyboard shortcuts (?)</button><hr><button data-cmd="filters">Show/hide filters</button><button data-cmd="toptoggle">Show/hide top panel</button><hr><button data-cmd="expand">Expand all folders</button><button data-cmd="collapse">Collapse all folders</button></div>
   <div class="menu" id="mFilter" hidden><button data-cmd="adv">Advanced search…</button><hr><button data-cmd="/sure">Toggle: only sure locations</button><button data-cmd="/min 100">Only 100+ viewers</button><button data-cmd="/min 1000">Only 1,000+ viewers</button><button data-cmd="/min 0">Any viewers</button><hr><button data-cmd="/part">Leave channel</button><button data-cmd="/reset">Clear all filters</button></div>
   <div class="menu" id="mOpt" hidden><button data-cmd="themes">Themes…</button><button data-cmd="keys">Setup (Kick &amp; Twitch keys)…</button><button data-cmd="pxacct">Portal chat account…</button><button data-cmd="tab:stats">Your stats…</button><button data-cmd="go:privacy:">Privacy &amp; shield…</button><button data-cmd="go:storage:">Storage &amp; clear cache…</button><button data-cmd="x:portable">Portable mode…</button><button data-cmd="shortcuts">Keyboard shortcuts…</button><button data-cmd="splash" id="mSplash">Intro on start: On</button><button data-cmd="spacebg" id="mSpace">Moving background: On</button><button data-cmd="tone" id="mTone">Message sounds: On</button></div>
   <div class="menu" id="mHelp" hidden><button data-cmd="/help">Chat commands</button><button data-cmd="/syntax">Search syntax</button><button data-cmd="diag">Connection check</button><button data-cmd="checkupd">Check for updates…</button><button data-cmd="about">About KHA INFOTECH PORTAL</button></div>
@@ -1187,7 +1206,7 @@ html .app { transition: opacity .9s ease; }
     <span hidden><span id="tcWorlds"></span><span id="tcRandom"></span></span>
   </div>
   <div class="hubbar" id="hubBar" hidden>
-    <button class="hb" data-h="watch" data-hubgo="tab:watch">Screens</button><button class="hb" data-h="watch" data-hubgo="go:tv:">TV</button><button class="hb" data-h="watch" data-hubgo="go:networks:">Networks</button><button class="hb" data-h="watch" data-hubgo="tab:streams">Streams <span class="tc" id="tcStreams"></span></button><button class="hb" data-h="watch" data-hubgo="tab:map">Map</button><span class="spacer" data-h="watch"></span><button class="hb" data-h="watch" data-cmd="refresh" title="Fetch the latest live streams">⟳ Refresh streams</button>
+    <button class="hb" data-h="watch" data-hubgo="tab:watch">Screens</button><button class="hb" data-h="watch" data-hubgo="go:tv:">TV</button><button class="hb" data-h="watch" data-hubgo="go:networks:">Networks</button><button class="hb" data-h="watch" data-hubgo="tab:streams">Streams <span class="tc" id="tcStreams"></span></button><button class="hb" data-h="watch" data-hubgo="go:binge:">Binge</button><button class="hb" data-h="watch" data-hubgo="tab:map">Map</button><span class="spacer" data-h="watch"></span><button class="hb" data-h="watch" data-cmd="refresh" title="Fetch the latest live streams">⟳ Refresh streams</button>
     <button class="hb" data-h="listen" data-hubgo="go:podcasts:">Podcasts</button><button class="hb" data-h="listen" data-hubgo="go:books:">Audiobooks</button><button class="hb" data-h="listen" data-hubgo="go:radio:">Radio</button>
     <button class="hb" data-h="drive" data-hubgo="go:drive:/all">My Drive</button><button class="hb" data-h="drive" data-hubgo="tab:hive">Hive folders</button><button class="hb" data-h="drive" data-hubgo="go:storage:">Storage</button><button class="hb" data-h="drive" data-hubgo="go:privacy:">Privacy</button><button class="hb" data-h="drive" data-hubgo="tab:stats">Your stats</button>
   </div>
@@ -3933,6 +3952,7 @@ async function loadEntry(entry) {
   if (entry.media === "networks") { br.page = { media: 1 }; br.url = ""; br.title = "Networks"; bChrome(entry); renderBTabs(); setStatus("Open catalogs from your add-ons"); netOpen(entry.q); return; }
   if (entry.media === "podcasts" || entry.media === "books") { br.page = { media: 1 }; br.url = ""; br.title = entry.media === "books" ? "Audiobooks" : "Podcasts"; bChrome(entry); renderBTabs(); setStatus(entry.media === "books" ? "Free audiobooks and your own" : "Podcasts from anywhere"); lsnOpen(entry.media, entry.q); return; }
   if (entry.media === "storage") { br.page = { media: 1 }; br.url = ""; br.title = "Storage"; bChrome(entry); renderBTabs(); setStatus("What the portal keeps on this computer"); storageOpen(); return; }
+  if (entry.media === "binge") { br.page = { media: 1 }; br.url = ""; br.title = "Binge"; bChrome(entry); renderBTabs(); setStatus("Shows and films playing around the clock in CyTube rooms"); bgOpen(entry.q); return; }
   if (entry.media === "github") { br.page = { media: 1 }; br.url = ""; br.title = "GitHub"; bChrome(entry); renderBTabs(); setStatus("Trending and most-starred projects on GitHub"); ghOpen(entry.q); return; }
   if (entry.media === "archive") { br.page = { media: 1 }; br.url = ""; br.title = "Archive"; bChrome(entry); renderBTabs(); setStatus("The Internet Archive: films, books, music, software and old web pages"); iaOpen(entry.q, entry.ia); return; }
   if (entry.media === "privacy") { br.page = { media: 1 }; br.url = ""; br.title = "Privacy"; bChrome(entry); renderBTabs(); setStatus("What's blocked, what's on, what stays here"); privacyOpen(); return; }
@@ -4443,6 +4463,7 @@ async function privacyOpen() {
         ${row(f.p2p, "Portal chat", chatNote, c && c.mode === "direct")}
         ${row(f.torrents, "Torrents", f.torrents ? "Only when you play one. While it plays, other people sharing it can see your IP address." : "Switched off (--no-torrents)", f.torrents)}
         ${row(f.cast, "Cast to TV", f.cast ? "Only when you press 📺. It looks for TVs on your home network, never the internet. Torrents and relayed channels are shared with the TV behind a one-off private link until you stop casting." : "Switched off (--no-cast)", false)}
+        ${row(f.binge !== false, "Binge", f.binge !== false ? "Reads CyTube's public room list and Cinemeta posters when you open Binge. A room you open is a normal visit to cytu.be." : "Switched off (--no-binge)")}
         ${row(f.weather !== false, "Weather", f.weather !== false ? "Asks Open-Meteo for the place you picked, every 15 minutes. Your location is never looked up." : "Switched off (--no-weather)")}
         ${row(f.news, "Headlines and prices", f.news ? "Your portal fetches public news feeds and prices a few times an hour. Nothing about you is sent." : "Switched off (--no-news)")}
         ${row(f.update_check, "Update check", f.update_check ? "Asks GitHub for the latest version, every 3 hours." : "Switched off (--no-update-check)")}
@@ -5008,8 +5029,52 @@ function wxOpen() { const p = $("wxPanel");
   addEventListener("keydown", (e) => { if (e.key === "Escape") p.hidden = true; });
   wxLoad(); WX.timer = setInterval(() => wxLoad(), 15 * 60 * 1000);
 })();
+/* ---------- Binge: CyTube rooms playing shows and films around the clock ---------- */
+const bg = { list: [], q: "", sort: lsGet("kha.binge.sort", "live"), pins: new Set(lsGet("kha.binge.pins", [])), busy: 0 };
+function bgOpen(q) {
+  if (q) bg.q = q;
+  $("bView").innerHTML = `<div class="ia bg"><div class="ia-head"><h1 class="vh">Binge</h1><span class="ia-logo">🍿 Binge</span></div>
+    <div class="bg-tools"><input id="bgQ" value="${esc(bg.q)}" placeholder="Find a show or room (Simpsons, horror, anime…)" aria-label="Find a room">
+      <span class="seg"><button data-bgs="live" class="${bg.sort === "live" ? "on" : ""}">Most watched</button><button data-bgs="az" class="${bg.sort === "az" ? "on" : ""}">A–Z</button></span>
+      <button data-bgr title="Refresh">⟳</button></div>
+    <div id="bgMain"><p class="hint">Loading rooms…</p></div>
+    <p class="hint">Rooms on CyTube, where people play shows and films for everyone at once. Open one to watch along and chat. Rooms are run by their owners, not by the portal; adult rooms are left out. CyTube won't show inside another page, so each room opens in its own window.</p></div>`;
+  $("bgQ").oninput = (e) => { bg.q = e.target.value; bgDraw(); };
+  bgLoad();
+}
+async function bgLoad(force) {
+  const m = $("bgMain"); if (!m) return; const my = ++bg.busy;
+  if (STATIC) { m.innerHTML = `<p>Binge runs in the KHA INFOTECH PORTAL app on your computer.</p>`; return; }
+  try { const d = await apiJson("/api/binge" + (force ? "?force=1" : "")); if (my !== bg.busy) return; bg.list = d.rooms || []; bgDraw(); }
+  catch (e) { if (my === bg.busy && $("bgMain")) $("bgMain").innerHTML = `<p>${esc(e.message)}</p>`; }
+}
+function bgDraw() {
+  const m = $("bgMain"); if (!m) return;
+  const q = bg.q.trim().toLowerCase();
+  let rows = bg.list.filter(r => !q || [r.name, r.title, r.now, r.show].join(" ").toLowerCase().includes(q));
+  rows.sort((a, b) => (bg.pins.has(b.slug) - bg.pins.has(a.slug)) || (bg.sort === "az" ? a.name.localeCompare(b.name) : (b.users - a.users) || a.name.localeCompare(b.name)));
+  const hue = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+  const ini = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+  m.innerHTML = rows.length ? `<div class="bg-grid">${rows.map(r => `<div class="bg-c${r.quiet ? " bg-quiet" : ""}" role="button" tabindex="0" data-bgo="${esc(r.slug)}" title="${esc(r.title || r.name)}">
+      <div class="bg-art" style="--h:${hue(r.slug)}"><span class="bg-ini">${esc(ini(r.name))}</span>${safeUrl(r.poster) ? `<img src="${esc(r.poster)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
+        <span class="bg-live${r.users ? " on" : ""}">${r.users ? `${r.users} watching` : "quiet"}</span>
+        <button class="bg-pin${bg.pins.has(r.slug) ? " on" : ""}" data-bgpin="${esc(r.slug)}" title="${bg.pins.has(r.slug) ? "Unpin" : "Pin to the front"}">★</button></div>
+      <div class="bg-b"><b>${esc(r.name)}</b>${r.now ? `<span class="bg-now">${esc(r.now)}</span>` : ""}</div></div>`).join("")}</div>`
+    : `<p class="hint">${bg.list.length ? "No rooms match." : "No rooms right now."}</p>`;
+}
+function bgWatch(slug) { const r = bg.list.find(x => x.slug === slug); if (!r) return;
+  const url = r.url || `https://cytu.be/r/${encodeURIComponent(slug)}`;
+  if (!nativeOpen(url)) window.open(url, "_blank", "noopener");
+  setStatus(`Opened ${r.name} in its own window`); try { actLog("page", `Binge: ${r.name}`, url); } catch {} }
+document.addEventListener("click", (e) => {
+  const pin = e.target.closest("[data-bgpin]"); if (pin) { e.stopPropagation(); const k = pin.dataset.bgpin; bg.pins.has(k) ? bg.pins.delete(k) : bg.pins.add(k); lsSet("kha.binge.pins", [...bg.pins]); bgDraw(); return; }
+  const o = e.target.closest("[data-bgo]"); if (o) { bgWatch(o.dataset.bgo); return; }
+  const sb = e.target.closest("[data-bgs]"); if (sb) { bg.sort = sb.dataset.bgs; lsSet("kha.binge.sort", bg.sort); document.querySelectorAll("[data-bgs]").forEach(b => b.classList.toggle("on", b === sb)); bgDraw(); return; }
+  if (e.target.closest("[data-bgr]")) bgLoad(true);
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches && e.target.matches("[data-bgo]")) bgWatch(e.target.dataset.bgo); });
 /* ---------- hubs: Browse, Watch, Listen, Chat, Drive ---------- */
-const HUBSEC = { browse: ["tab:browse"], watch: ["tab:watch", "go:tv:", "go:networks:", "tab:streams", "tab:map"], listen: ["go:podcasts:", "go:books:", "go:radio:"], chat: ["tab:chat"], drive: ["go:drive:/all", "tab:hive", "go:storage:", "go:privacy:", "tab:stats"], archive: ["go:archive:"], github: ["go:github:"] };
+const HUBSEC = { browse: ["tab:browse"], watch: ["tab:watch", "go:tv:", "go:networks:", "tab:streams", "go:binge:", "tab:map"], listen: ["go:podcasts:", "go:books:", "go:radio:"], chat: ["tab:chat"], drive: ["go:drive:/all", "tab:hive", "go:storage:", "go:privacy:", "tab:stats"], archive: ["go:archive:"], github: ["go:github:"] };
 let hubLast = lsGet("kha.hublast", {});
 function entrySec(e) { return !e ? "tab:browse" : e.media ? `go:${e.media}:` : e.drive ? "go:drive:/all" : "tab:browse"; }
 function curSection() { return tab === "browse" ? entrySec(br && br.hist[br.idx]) : "tab:" + tab; }
@@ -5057,7 +5122,7 @@ function entryFor(t) {
   t = String(t || "").trim();
   if (/^drive:/i.test(t)) return { drive: t.slice(6).replace(/^\/+/, "") || "all" };
   const nm = t.match(/^networks:\/*(.*)$/i); if (nm) return { media: "networks", q: nm[1] || "" };
-  const pm = t.match(/^(podcasts|books|storage|privacy|archive|github):\/*(.*)$/i); if (pm) return { media: pm[1].toLowerCase(), q: pm[2] ? decodeURIComponent(pm[2]) : "" };
+  const pm = t.match(/^(podcasts|books|storage|privacy|archive|github|binge):\/*(.*)$/i); if (pm) return { media: pm[1].toLowerCase(), q: pm[2] ? decodeURIComponent(pm[2]) : "" };
   const mm = t.match(/^(radio|tv):\/*(.*)$/i); if (mm) return { media: mm[1].toLowerCase(), q: mm[2] ? decodeURIComponent(mm[2]) : "" };
   if (looksLikeUrl(t)) return { url: /^https?:\/\//i.test(t) ? t : "https://" + t };
   const n = t.replace(/^@/, "").toLowerCase(), hit = data && data.streams.find(x => [x.name, x.display, bareName(x.slug)].some(v => v && String(v).toLowerCase() === n));
@@ -5071,7 +5136,7 @@ function bChrome(entry) {
   return pl;
 }
 function syncModeBtns() { [...$("bMode").children].forEach(x => x.classList.toggle("on", x.dataset.m === br.mode)); }
-const bTitle = (t) => t.title || (t.hist[t.idx] ? (t.hist[t.idx].drive ? "Drive" : t.hist[t.idx].media ? (t.hist[t.idx].media === "tv" ? "📺 TV" : t.hist[t.idx].media === "networks" ? (t.title || "Networks") : t.hist[t.idx].media === "podcasts" ? "Podcasts" : t.hist[t.idx].media === "books" ? "Audiobooks" : t.hist[t.idx].media === "storage" ? "Storage" : t.hist[t.idx].media === "privacy" ? "Privacy" : t.hist[t.idx].media === "archive" ? "🏛 Archive" : t.hist[t.idx].media === "github" ? "GitHub" : "📻 Radio") : t.hist[t.idx].q ? `“${t.hist[t.idx].q}”` : hostOf(t.hist[t.idx].url)) : "New tab");
+const bTitle = (t) => t.title || (t.hist[t.idx] ? (t.hist[t.idx].drive ? "Drive" : t.hist[t.idx].media ? (t.hist[t.idx].media === "tv" ? "📺 TV" : t.hist[t.idx].media === "networks" ? (t.title || "Networks") : t.hist[t.idx].media === "podcasts" ? "Podcasts" : t.hist[t.idx].media === "books" ? "Audiobooks" : t.hist[t.idx].media === "storage" ? "Storage" : t.hist[t.idx].media === "privacy" ? "Privacy" : t.hist[t.idx].media === "archive" ? "🏛 Archive" : t.hist[t.idx].media === "github" ? "GitHub" : t.hist[t.idx].media === "binge" ? "🍿 Binge" : "📻 Radio") : t.hist[t.idx].q ? `“${t.hist[t.idx].q}”` : hostOf(t.hist[t.idx].url)) : "New tab");
 function tbMediaState() { renderHub(); }
 function renderBTabs() {
   if (!BT.tabs.length) return;

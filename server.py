@@ -55,6 +55,10 @@ try:
 except Exception:
     p2pchat = None
 try:
+    import binge
+except Exception:
+    binge = None
+try:
     import weather
 except Exception:
     weather = None
@@ -1297,6 +1301,14 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                 except Exception as e:
                     return self._json({"error": str(e) if isinstance(e, ValueError) else f"Couldn't reach GitHub ({e.__class__.__name__})"}, 502)
                 return self._json({"error": "not found"}, 404)
+            if self.path.startswith("/api/binge"):
+                if not binge or not FLAGS.get("binge", True):
+                    return self._json({"error": "Binge is switched off (--no-binge)"}, 501)
+                binge.DATA_DIR = DATA_DIR
+                try:
+                    return self._json(binge.rooms(force="force=1" in self.path), 200)
+                except Exception as e:
+                    return self._json({"error": f"Couldn't reach CyTube ({e.__class__.__name__})"}, 502)
             if self.path.startswith("/api/weather"):
                 if not weather or not FLAGS.get("weather", True):
                     return self._json({"error": "Weather is switched off (--no-weather)"}, 501)
@@ -1712,6 +1724,7 @@ def main(argv=None):
     ap.add_argument("--no-update-check", action="store_true", help="don't check GitHub for new versions")
     ap.add_argument("--no-news", action="store_true", help="don't fetch headlines and prices for the new-tab page")
     ap.add_argument("--no-shield", action="store_true", help="switch off the ad and tracker shield")
+    ap.add_argument("--no-binge", action="store_true", help="switch off Binge (the CyTube room list)")
     ap.add_argument("--no-weather", action="store_true", help="don't fetch the weather for the top bar")
     ap.add_argument("--no-cast", action="store_true", help="switch off Cast to TV (no scanning your home network)")
     args = ap.parse_args(argv)
@@ -1721,7 +1734,7 @@ def main(argv=None):
             shield.OFF = True
     FLAGS.update(news=not args.no_news, update_check=not args.no_update_check, torrents=not args.no_torrents, p2p=not args.no_p2p,
                  tiktok=not (args.no_tiktok or args.official_only), official_only=args.official_only, shield=not args.no_shield, phone=args.phone,
-                 cast=bool(cast) and not args.no_cast, weather=bool(weather) and not args.no_weather)
+                 cast=bool(cast) and not args.no_cast, weather=bool(weather) and not args.no_weather, binge=bool(binge) and not args.no_binge)
     if cast:
         cast.PORTAL_PORT = args.port
     if args.no_news:

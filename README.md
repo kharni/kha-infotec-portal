@@ -36,6 +36,10 @@ The top bar has five hubs. Each one has its own row of sections under it.
 
 **GitHub** lists trending repositories (new ones gathering the most stars today, this week, this month or this year) and the all-time most popular, filtered by language if you like. Each one shows its description, stars, language and a short rundown drawn from its README, made on your computer. It reads GitHub's public API, so no sign-in is needed. GitHub allows about 60 lookups an hour without one; lists are kept for 30 minutes and rundowns for 6 hours, so normal use stays well under that.
 
+## Binge
+
+**Binge** (under Watch) is a wall of the public CyTube rooms that play shows and films around the clock: The Simpsons, American Dad, Futurama, Star Trek, cult horror and more. Each one shows its poster, how many people are watching and what's on right now. Search, sort by most watched or A–Z, and pin favourites to the front. Click a room to watch along and chat in its own window (CyTube doesn't allow its rooms inside other pages). Rooms are run by their owners. Adult rooms are left out. Start with `--no-binge` to switch it off.
+
 ## Cast to TV
 
 Press **📺** in the player to send what's playing to a Chromecast, Google TV or a smart TV or speaker that supports DLNA (most Samsung, LG, Sony, Panasonic, Philips and Hisense TVs). It works for videos, TV channels, Archive films, torrents, radio, podcasts and audiobooks. The TV fetches online streams itself. Torrents and channels that only play through this computer are shared with the TV over your home network behind a one-off private link, until you stop casting, so keep the portal open while you watch. Live channels the TV can't open by itself are passed on through this computer too. On Windows, the firewall may ask to let the portal talk to your home network the first time: tick Private networks and allow it. On a Mac, allow it under System Settings › Privacy & Security › Local Network. Start with `--no-cast` to switch it off.
