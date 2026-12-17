@@ -1882,6 +1882,7 @@ let pqCache = { q: null, pq: null };
 function currentQuery() { const q = $("q").value.trim(); if (pqCache.q !== q) pqCache = { q, pq: parseQuery(q) }; return pqCache.pq; }
 
 function filtered(skipCountry) {
+  if (!data) return [];
   const pq = currentQuery(), q = pq.clauses.length;
   const f = { region: $("fRegion").value, country: skipCountry ? "" : $("fCountry").value, language: $("fLang").value, category: $("fCat").value };
   const minC = +$("fConf").value, minV = +$("fMin").value || 0, noMature = $("fMature").checked, maxV = +$("fSize").value || Infinity;
@@ -2884,7 +2885,7 @@ async function pxSync() {
   try { const d = await pxPost("join", { ch }); const h = (d.history || []).slice(-30);
     say("j", `* Talking in <b>${esc(ch)}</b> on the portal network`);
     if (h.length) { say("n", `<span class="ts">— earlier in ${esc(ch)} —</span>`); h.forEach(e => pxLine({ ...e, ch }, true)); say("n", `<span class="ts">— now —</span>`); }
-    await pxStatus(); renderIrc(filtered()); } catch (err) { say("e", `* ${esc(err.message)}`); }
+    await pxStatus(); if (data) renderIrc(filtered()); } catch (err) { say("e", `* ${esc(err.message)}`); }
 }
 async function pxAfterSignIn() { $("hdlg").hidden = true; await pxStatus(); const d = await (await fetch("/api/p2p/events?since=0&wait=0")).json().catch(() => ({})); px.since = d.seq || 0; px.ch = null; pxSync(); pxLoop(); }
 function pxAccount() {
@@ -2964,7 +2965,7 @@ function pxCmd(c, arg) {
   return false;
 }
 $("pxBtn").onclick = () => pxAccount();
-setInterval(() => { if (px.st && px.st.signedIn) pxStatus().then(() => { pxSync(); if (tab === "chat") renderIrc(filtered()); }); }, 15000);
+setInterval(() => { if (px.st && px.st.signedIn) pxStatus().then(() => { pxSync(); if (tab === "chat" && data) renderIrc(filtered()); }); }, 15000);
 pxStatus().then(async (s) => { if (s && s.signedIn) { const d = await (await fetch("/api/p2p/events?since=0&wait=0")).json().catch(() => ({})); px.since = d.seq || 0; pxSync(); pxLoop(); } });
 /* ---------- Options → Themes ---------- */
 function themesDialog() {
