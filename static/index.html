@@ -981,6 +981,41 @@ body.tab-browse .main > .split, .bbody:has(#bDrive[hidden]) > .split, .bbody:has
 html.mini .split { display: none; }
 html.mini .wrs { visibility: visible !important; }
 html.mini .wrs i { z-index: 2000 !important; }
+/* weather in the top bar */
+.wx { min-height: 0; height: 24px; padding: 0 10px 0 8px; margin-left: 6px; display: flex; align-items: center; gap: 6px; border-radius: 12px; font: 12px/1 Tahoma, sans-serif; color: #fff;
+  background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.04)); border: 1px solid rgba(255,255,255,.22); box-shadow: inset 0 1px rgba(255,255,255,.25); flex: none; }
+.wx:hover { background: linear-gradient(180deg, rgba(var(--a-rgb),.45), rgba(var(--a-rgb),.15)); }
+.wx[hidden] { display: none; }
+.wx i { font-style: normal; font-size: 14px; }
+.wx b { font-size: 13px; }
+.wx span { opacity: .8; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 900px) { .wx span { display: none; } }
+.wxp { position: fixed; z-index: 160; width: 360px; max-width: calc(100vw - 16px); max-height: calc(100vh - 60px); overflow: auto; padding: 14px; border-radius: 14px; color: #eaf6ff;
+  font: 12px/1.4 Tahoma, sans-serif; background: linear-gradient(160deg, rgba(20,60,110,.92), rgba(4,20,40,.95)); border: 1px solid rgba(255,255,255,.25);
+  box-shadow: 0 18px 50px rgba(0,0,0,.55), inset 0 1px rgba(255,255,255,.3); backdrop-filter: blur(14px); }
+.wxp[hidden] { display: none; }
+.wxp .wxh { display: flex; align-items: center; gap: 8px; }
+.wxp .wxh b { flex: 1; font-size: 14px; }
+.wxp .wxh button { min-height: 0; padding: 2px 8px; font-size: 11px; }
+.wxp .wxnow { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+.wxp .wxnow i { font-style: normal; font-size: 46px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.4)); }
+.wxp .wxnow .big { font-size: 40px; font-weight: bold; line-height: 1; }
+.wxp .wxnow .d { opacity: .85; }
+.wxp .wxk { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+.wxp .wxk div { background: rgba(255,255,255,.08); border-radius: 8px; padding: 5px 6px; text-align: center; }
+.wxp .wxk span { display: block; font-size: 10px; opacity: .7; }
+.wxp .wxhr { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+.wxp .wxhr div { flex: none; width: 44px; text-align: center; background: rgba(255,255,255,.06); border-radius: 8px; padding: 4px 0; }
+.wxp .wxhr div span { display: block; font-size: 10px; opacity: .75; }
+.wxp .wxhr div em { display: block; font-style: normal; font-size: 10px; color: #8fd3ff; min-height: 13px; }
+.wxp .wxd { display: grid; grid-template-columns: 44px 22px 34px 1fr 34px 34px; align-items: center; gap: 6px; padding: 3px 0; border-top: 1px solid rgba(255,255,255,.08); }
+.wxp .wxd .bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); position: relative; }
+.wxp .wxd .bar i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #5ec8ff, #ffd35e, #ff7a4d); }
+.wxp .wxd em { font-style: normal; font-size: 10px; color: #8fd3ff; text-align: right; }
+.wxp .wxs { display: flex; gap: 6px; margin-top: 10px; }
+.wxp .wxs input { flex: 1; }
+.wxp .wxres button { display: block; width: 100%; text-align: left; margin-top: 3px; min-height: 0; padding: 4px 8px; }
+.wxp .hint { opacity: .65; font-size: 10px; margin: 8px 0 0; }
 /* hubs */
 body[data-hub="listen"] #bDrive, body[data-hub="watch"] #bDrive, body[data-hub="archive"] #bDrive, body[data-hub="github"] #bDrive, body[data-hub="drive"]:not(.drvpage) #bDrive { display: none !important; }
 #mdock.radio #mdWatch { display: none; }
@@ -1116,7 +1151,7 @@ html .app { transition: opacity .9s ease; }
 </script>
 <div class="app">
   <div class="tbar"><svg class="ico" viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" fill="#0a246a" stroke="#fff"/><path d="M5 4v10M5 9l6-5M5 9l6 5" stroke="#4dff6a" stroke-width="2.4" fill="none"/></svg>
-    <span class="t" id="ircTitle">KHA INFOTECH PORTAL</span><span class="wctl" id="wctl" hidden><button id="wMin" title="Minimise" aria-label="Minimise">&#8212;</button><button id="wMax" title="Maximise" aria-label="Maximise">&#9634;</button><button id="wX" class="x" title="Close" aria-label="Close">&#10005;</button></span></div>
+    <span class="t" id="ircTitle">KHA INFOTECH PORTAL</span><button class="wx" id="wx" type="button" title="Weather" hidden><i id="wxIco">☁</i><b id="wxT">--°</b><span id="wxPl"></span></button><span class="wctl" id="wctl" hidden><button id="wMin" title="Minimise" aria-label="Minimise">&#8212;</button><button id="wMax" title="Maximise" aria-label="Maximise">&#9634;</button><button id="wX" class="x" title="Close" aria-label="Close">&#10005;</button></span></div>
   <div class="wrs" id="wrs" hidden><i data-e="n"></i><i data-e="s"></i><i data-e="w"></i><i data-e="e"></i><i data-e="nw"></i><i data-e="ne"></i><i data-e="sw"></i><i data-e="se"></i></div>
   <div class="menubar">
     <button data-menu="mFile">File</button><button data-menu="mView">View</button><button data-menu="mFilter">Filters</button><button data-menu="mOpt">Options</button><button data-menu="mHelp">Help</button>
@@ -4398,6 +4433,7 @@ async function privacyOpen() {
         ${row(f.p2p, "Portal chat", chatNote, c && c.mode === "direct")}
         ${row(f.torrents, "Torrents", f.torrents ? "Only when you play one. While it plays, other people sharing it can see your IP address." : "Switched off (--no-torrents)", f.torrents)}
         ${row(f.cast, "Cast to TV", f.cast ? "Only when you press 📺. It looks for TVs on your home network, never the internet. Torrents and relayed channels are shared with the TV behind a one-off private link until you stop casting." : "Switched off (--no-cast)", false)}
+        ${row(f.weather !== false, "Weather", f.weather !== false ? "Asks Open-Meteo for the place you picked, every 15 minutes. Your location is never looked up." : "Switched off (--no-weather)")}
         ${row(f.news, "Headlines and prices", f.news ? "Your portal fetches public news feeds and prices a few times an hour. Nothing about you is sent." : "Switched off (--no-news)")}
         ${row(f.update_check, "Update check", f.update_check ? "Asks GitHub for the latest version, every 3 hours." : "Switched off (--no-update-check)")}
         ${row(f.tiktok, "TikTok LIVE checks", f.tiktok ? "Unofficial: checks the TikTok names you added." : "Switched off")}
@@ -4701,7 +4737,7 @@ function castSource(it) {
 function castBadge() { const b = $("mdCast"); if (b) { b.classList.toggle("on", !!cst); b.title = cst ? `Casting to ${cst.name}. Click for controls` : "Cast to TV"; } }
 function castDevRows(list) {
   return list.length ? `<div class="cst-list">${list.map(d => `<button type="button" data-cstdev="${esc(d.id)}" data-nick="${esc(d.name)}"><span>${d.kind === "chromecast" ? "◉" : "▭"} ${esc(d.name)}</span><span class="pxt">${esc(d.model || (d.kind === "chromecast" ? "Chromecast" : "Smart TV"))}</span></button>`).join("")}</div>`
-    : `<p class="hint">No TVs found. Make sure the TV is on and on the same Wi-Fi as this computer, then search again. Your firewall may ask to let KHA INFOTECH PORTAL talk to your home network: say yes for private networks.</p>`;
+    : `<p class="hint">No TVs found. Make sure the TV is on and on the same Wi-Fi as this computer, then search again. On Windows, if a firewall box asks about KHA INFOTECH PORTAL, tick Private networks and allow it. On a Mac, turn on KHA INFOTECH PORTAL in System Settings › Privacy &amp; Security › Local Network.</p>`;
 }
 async function castDlg(force) {
   const it = md.item, src = castSource(it);
@@ -4711,7 +4747,7 @@ async function castDlg(force) {
       <div class="row"><button type="button" data-hdclose>Close</button></div>`); return; }
   if (!src) { hd("Cast to TV", `<p>${it ? "This one can't be sent to a TV. Files from your own computer and some players only play here." : "Play something first: a video, a TV channel, a torrent, a radio station, a podcast or an audiobook. Then press 📺."}</p><div class="row"><button type="button" data-hdclose>OK</button></div>`); return; }
   hd("Cast to TV", `<p>Send <b>${esc(it.name)}</b> to a TV or speaker on your home network.</p><div id="cstList"><p class="hint">Looking for TVs… (about 5 seconds)</p></div>
-    ${src.url.startsWith("/") ? `<p class="hint">This one only plays through this computer, so the portal shares just this stream with the TV over your home network, behind a one-off private link, until you stop casting. Keep the portal open while you watch.</p>` : `<p class="hint">The TV fetches it straight from where it lives. Nothing else on your computer is shared.</p>`}
+    ${src.url.startsWith("/") ? `<p class="hint">This one only plays through this computer, so the portal shares just this stream with the TV over your home network, behind a one-off private link, until you stop casting. Keep the portal open while you watch.</p>` : `<p class="hint">The TV fetches it straight from where it lives, or through this computer for live channels the TV can't open by itself. Nothing else on your computer is shared.</p>`}
     <div class="row"><button type="button" data-cstscan>↻ Search again</button><div class="spacer"></div><button type="button" data-hdclose>Close</button></div>`);
   try { const d = await apiJson("/api/cast/devices" + (force ? "?force=1" : "")); const el = $("cstList"); if (el) el.innerHTML = castDevRows(d.devices || []); }
   catch (err) { const el = $("cstList"); if (el) el.innerHTML = `<p class="hint">${esc(err.message)}</p>`; }
@@ -4893,6 +4929,75 @@ for (const sp of SPLITS) document.querySelectorAll(sp.box).forEach(box => {
   h.addEventListener("dblclick", () => { const all = lsGet("kha.splits", {}); delete all[sp.v]; lsSet("kha.splits", all); splitApply(); dispatchEvent(new Event("resize")); });
 });
 
+/* ---------- weather in the top bar: a place you pick (or your time zone's city), never looked up by IP ---------- */
+const WX = { st: lsGet("kha.wx", null), data: null, timer: 0 };
+const WMO = (c, day) => { c = +c;
+  if (c === 0) return [day ? "☀️" : "🌙", "Clear"]; if (c === 1) return [day ? "🌤️" : "🌙", "Mostly clear"]; if (c === 2) return [day ? "⛅" : "☁️", "Partly cloudy"];
+  if (c === 3) return ["☁️", "Overcast"]; if (c === 45 || c === 48) return ["🌫️", "Fog"]; if (c >= 51 && c <= 57) return ["🌦️", "Drizzle"];
+  if (c >= 61 && c <= 67) return ["🌧️", c >= 65 ? "Heavy rain" : "Rain"]; if (c >= 71 && c <= 77) return ["🌨️", "Snow"]; if (c >= 80 && c <= 82) return ["🌦️", "Showers"];
+  if (c === 85 || c === 86) return ["🌨️", "Snow showers"]; if (c >= 95) return ["⛈️", "Thunderstorm"]; return ["🌡️", ""]; };
+const wxF = () => WX.st && WX.st.unit === "F";
+const wxT = (c) => c == null ? "--" : Math.round(wxF() ? c * 9 / 5 + 32 : c);
+const wxW = (k) => k == null ? "--" : wxF() ? `${Math.round(k / 1.609)} mph` : `${Math.round(k)} km/h`;
+function wxSave() { lsSet("kha.wx", WX.st); }
+async function wxGuess() {  /* the city in this computer's time zone, e.g. Australia/Sydney -> Sydney */
+  const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || ""), city = tz.split("/").pop().replace(/_/g, " ");
+  if (!city || /^(UTC|GMT|Etc)/i.test(city)) return null;
+  try { const d = await apiJson("/api/weather/places?q=" + encodeURIComponent(city)); const p = (d.places || [])[0]; return p ? { ...p, unit: /^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Indiana|Boise))|Pacific\/Honolulu/.test(tz) ? "F" : "C" } : null; } catch { return null; }
+}
+async function wxLoad(force) {
+  const b = $("wx"); if (!b) return;
+  if (!WX.st) { WX.st = await wxGuess(); if (WX.st) wxSave(); }
+  b.hidden = false;
+  if (!WX.st) { $("wxIco").textContent = "🌡️"; $("wxT").textContent = "Weather"; $("wxPl").textContent = ""; return; }
+  try { WX.data = await apiJson(`/api/weather?lat=${WX.st.lat}&lon=${WX.st.lon}${force ? "&r=" + Date.now() : ""}`); }
+  catch (e) { if (/switched off/.test(e.message)) { b.hidden = true; return; } $("wxT").textContent = "--°"; b.title = e.message; return; }
+  wxBar(); if (!$("wxPanel").hidden) wxDraw();
+}
+function wxBar() { const n = WX.data && WX.data.now; if (!n) return; const [ic, tx] = WMO(n.code, n.day);
+  $("wxIco").textContent = ic; $("wxT").textContent = wxT(n.temp) + "°"; $("wxPl").textContent = WX.st.name;
+  $("wx").title = `${WX.st.name}: ${tx}, ${wxT(n.temp)}°${wxF() ? "F" : "C"}. Click for the forecast`; }
+function wxPlace() { return WX.st ? [WX.st.name, WX.st.admin, WX.st.country].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(", ") : ""; }
+function wxDraw() {
+  const p = $("wxPanel"), d = WX.data;
+  const search = `<form class="wxs" id="wxForm"><input id="wxQ" placeholder="Find a town or city" autocomplete="off"><button type="submit">Find</button></form><div class="wxres" id="wxRes"></div>`;
+  if (!WX.st || !d) { p.innerHTML = `<div class="wxh"><b>Weather</b></div><p>Pick your place to see the weather here.</p>${search}<p class="hint">Weather comes from Open-Meteo. Only the place you pick is sent, never your location.</p>`; return wxWire(); }
+  const n = d.now, [ic, tx] = WMO(n.code, n.day), u = wxF() ? "F" : "C";
+  const lo = Math.min(...d.days.map(x => x.min)), hi = Math.max(...d.days.map(x => x.max)), sp = Math.max(1, hi - lo);
+  const dn = (s, i) => i === 0 ? "Today" : new Date(s + "T12:00").toLocaleDateString(undefined, { weekday: "short" });
+  const hr = (t) => new Date(t).toLocaleTimeString(undefined, { hour: "numeric" });
+  const tm = (t) => t ? new Date(t).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : "--";
+  const t0 = d.days[0] || {};
+  p.innerHTML = `<div class="wxh"><b>${esc(wxPlace())}</b><button type="button" data-wx="unit">°${u === "C" ? "F" : "C"}</button><button type="button" data-wx="refresh" title="Refresh">⟳</button></div>
+    <div class="wxnow"><i>${ic}</i><div><div class="big">${wxT(n.temp)}°${u}</div><div class="d">${esc(tx)} · ${wxT(t0.max)}° / ${wxT(t0.min)}°</div></div></div>
+    <div class="wxk"><div><span>Feels like</span>${wxT(n.feels)}°</div><div><span>Humidity</span>${n.humidity ?? "--"}%</div><div><span>Wind</span>${wxW(n.wind)}</div><div><span>UV today</span>${t0.uv != null ? Math.round(t0.uv) : "--"}</div></div>
+    <div class="wxhr">${d.hours.map((h, i) => `<div><span>${i ? hr(h.t) : "Now"}</span>${WMO(h.code, h.day)[0]}<br><b>${wxT(h.temp)}°</b><em>${h.rain ? h.rain + "%" : ""}</em></div>`).join("")}</div>
+    ${d.days.map((x, i) => `<div class="wxd"><span>${dn(x.date, i)}</span><span>${WMO(x.code, 1)[0]}</span><em>${x.rain ? x.rain + "%" : ""}</em><div class="bar"><i style="left:${(100 * (x.min - lo) / sp).toFixed(1)}%;right:${(100 * (hi - x.max) / sp).toFixed(1)}%"></i></div><span>${wxT(x.min)}°</span><b>${wxT(x.max)}°</b></div>`).join("")}
+    <p class="hint">Sunrise ${tm(t0.sunrise)} · Sunset ${tm(t0.sunset)}. Blue numbers are the chance of rain.</p>
+    ${search}<p class="hint">From Open-Meteo, updated every 15 minutes. Only the place you pick is sent, never your location.</p>`;
+  wxWire();
+}
+function wxWire() {
+  $("wxForm").onsubmit = async (e) => { e.preventDefault(); const q = $("wxQ").value.trim(), r = $("wxRes"); if (q.length < 2) return; r.textContent = "Looking…";
+    try { const d = await apiJson("/api/weather/places?q=" + encodeURIComponent(q)); const ps = d.places || [];
+      r.innerHTML = ps.length ? ps.map((x, i) => `<button type="button" data-wxp="${i}">${esc([x.name, x.admin, x.country].filter(Boolean).join(", "))}</button>`).join("") : "No places by that name.";
+      r.querySelectorAll("[data-wxp]").forEach(b => b.onclick = () => { WX.st = { ...ps[+b.dataset.wxp], unit: WX.st ? WX.st.unit : "C" }; wxSave(); WX.data = null; wxLoad(); });
+    } catch (err) { r.textContent = err.message; } };
+}
+function wxOpen() { const p = $("wxPanel");
+  if (!p.hidden) { p.hidden = true; return; }
+  const r = $("wx").getBoundingClientRect(); p.style.top = (r.bottom + 6) + "px"; p.style.right = Math.max(8, innerWidth - r.right) + "px"; p.hidden = false; wxDraw(); }
+(function () {
+  const p = document.createElement("div"); p.className = "wxp"; p.id = "wxPanel"; p.hidden = true; document.body.appendChild(p);
+  $("wx").addEventListener("click", (e) => { e.stopPropagation(); wxOpen(); });
+  $("wx").addEventListener("mousedown", (e) => e.stopPropagation());
+  p.addEventListener("click", (e) => { e.stopPropagation(); const a = e.target.closest("[data-wx]"); if (!a) return;
+    if (a.dataset.wx === "unit") { WX.st.unit = wxF() ? "C" : "F"; wxSave(); wxBar(); wxDraw(); }
+    if (a.dataset.wx === "refresh") wxLoad(true); });
+  document.addEventListener("click", () => { p.hidden = true; });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") p.hidden = true; });
+  wxLoad(); WX.timer = setInterval(() => wxLoad(), 15 * 60 * 1000);
+})();
 /* ---------- hubs: Browse, Watch, Listen, Chat, Drive ---------- */
 const HUBSEC = { browse: ["tab:browse"], watch: ["tab:watch", "go:tv:", "go:networks:", "tab:streams", "tab:map"], listen: ["go:podcasts:", "go:books:", "go:radio:"], chat: ["tab:chat"], drive: ["go:drive:/all", "tab:hive", "go:storage:", "go:privacy:", "tab:stats"], archive: ["go:archive:"], github: ["go:github:"] };
 let hubLast = lsGet("kha.hublast", {});

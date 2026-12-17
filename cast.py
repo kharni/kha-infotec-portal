@@ -42,27 +42,70 @@ def _private(host):
 
 # ---------- finding TVs ----------
 
+def _local_ips():
+    """This computer's IPv4 addresses on home networks, so the search goes out on every one (Wi-Fi, cable, not just the VPN)."""
+    ips = set()
+    try:
+        for *_x, addr in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            ips.add(addr[0])
+    except Exception:
+        pass
+    try:
+        ips.add(_lan_ip(None))
+    except Exception:
+        pass
+    out = []
+    for ip in ips:
+        try:
+            a = ipaddress.ip_address(ip)
+            if a.is_private and not a.is_loopback and not a.is_link_local:
+                out.append(ip)
+        except ValueError:
+            pass
+    return out or [""]
+
+
+SSDP_TYPES = ("urn:schemas-upnp-org:service:AVTransport:1", "urn:schemas-upnp-org:device:MediaRenderer:1", "upnp:rootdevice")
+
+
 def _ssdp(timeout=3.0):
-    msg = ("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\n"
-           "ST: urn:schemas-upnp-org:service:AVTransport:1\r\n\r\n").encode()
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
-    s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 2)
-    s.settimeout(0.5)
+    socks = []
+    for ip in _local_ips():
+        try:
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+            s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 2)
+            if ip:
+                s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_IF, socket.inet_aton(ip))
+                s.bind((ip, 0))
+            s.setblocking(False)
+            socks.append(s)
+        except OSError:
+            pass
     locs = set()
     try:
-        for _ in range(2):
-            s.sendto(msg, ("239.255.255.250", 1900))
+        for s in socks:
+            for st in SSDP_TYPES:
+                msg = (f"M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nST: {st}\r\n\r\n").encode()
+                for _ in range(2):
+                    try:
+                        s.sendto(msg, ("239.255.255.250", 1900))
+                    except OSError:
+                        pass
+        import select
         end = time.time() + timeout
-        while time.time() < end:
-            try:
-                data, _ = s.recvfrom(65507)
-            except socket.timeout:
-                continue
-            m = re.search(rb"(?im)^location:\s*(\S+)", data)
-            if m:
-                locs.add(m.group(1).decode("ascii", "ignore"))
+        while socks and time.time() < end:
+            ready, _, _ = select.select(socks, [], [], 0.3)
+            for s in ready:
+                try:
+                    data, _ = s.recvfrom(65507)
+                except OSError:
+                    continue
+                m = re.search(rb"(?im)^location:\s*(\S+)", data)
+                if m:
+                    locs.add(m.group(1).decode("ascii", "ignore"))
     finally:
-        s.close()
+        for s in socks:
+            s.close()
     return locs
 
 
@@ -145,8 +188,11 @@ class _RelayHandler(http.server.BaseHTTPRequestHandler):
         pass
 
     def _go(self, head=False):
-        m = re.fullmatch(r"/c/([A-Za-z0-9_-]{20,})", urllib.parse.urlsplit(self.path).path)
+        sp = urllib.parse.urlsplit(self.path)
+        m = re.fullmatch(r"/c/([A-Za-z0-9_-]{20,})", sp.path)
         t = m and _relay["tokens"].get(m.group(1))
+        if not t and sp.path == "/api/relay" and any(v["until"] > time.time() for v in _relay["tokens"].values()):
+            t = {"path": self.path, "until": time.time() + 60}  # the parts of a cast live stream: links the portal signed itself
         if not t or t["until"] < time.time():
             self.send_error(404)
             return
@@ -197,7 +243,7 @@ def _lan_ip(toward):
 
 def relay_url(path, toward):
     """A link the TV can open for a stream only this computer can play (path is the portal's own /api/... path)."""
-    if not re.fullmatch(r"/api/(torrent|tv|radio|stremio)/[^\s]{1,1800}", path):
+    if not re.fullmatch(r"/api/((torrent|tv|radio|stremio)/|relay\?)[^\s]{1,3000}", path):
         raise ValueError("That can't be cast")
     ip = _lan_ip(toward)
     with _lock:
@@ -243,18 +289,27 @@ def play(dev_id, url, title="", art="", kind="video", mime=""):
         dev = _devices.get(dev_id)
     if not dev:
         raise ValueError("That TV isn't on the list any more. Search again.")
+    mime = mime or _mime(url, kind)
+    live_list = mime == "application/x-mpegURL" or kind == "live"
+    if re.match(r"^https?://", url) and (live_list or (dev["kind"] == "dlna" and url.startswith("https://"))):
+        # Live TV lists usually won't play on a TV straight from the web (Chromecasts need permission headers the
+        # channels don't send; most smart TVs can't open https). This computer passes the stream on instead.
+        try:
+            import media
+            url = media.proxy_url(url)
+        except Exception:
+            pass
     if url.startswith("/"):
         url = relay_url(url, dev.get("host"))
     if not re.match(r"^https?://", url):
         raise ValueError("That can't be cast")
-    mime = mime or _mime(url, kind)
     if dev["kind"] == "chromecast":
         c = _cc.get(dev_id)
         if not c:
             raise ValueError("Search for TVs again")
         c.wait(timeout=10)
         mc = c.media_controller
-        mc.play_media(url, mime, title=title or None, thumb=art or None, stream_type="LIVE" if mime == "application/x-mpegURL" and kind == "live" else "BUFFERED")
+        mc.play_media(url, mime, title=title or None, thumb=art or None, stream_type="LIVE" if kind == "live" else "BUFFERED")
         mc.block_until_active(timeout=10)
         return {"ok": True, "device": dev["name"]}
     cls = "object.item.audioItem.musicTrack" if mime.startswith("audio") else "object.item.videoItem"

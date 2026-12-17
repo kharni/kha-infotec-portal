@@ -4,7 +4,7 @@ import sys
 from PyInstaller.utils.hooks import collect_submodules
 
 name = "KHA INFOTECH PORTAL"
-hidden = ["server", "auth", "media", "torrent", "p2pchat", "providers", "reader", "kickchat", "locations", "trends", "ytfeed", "paths", "version", "news", "listen", "shield", "ghub", "cast", "updater"]
+hidden = ["server", "auth", "media", "torrent", "p2pchat", "providers", "reader", "kickchat", "locations", "trends", "ytfeed", "paths", "version", "news", "listen", "shield", "ghub", "weather", "cast", "updater"]
 for opt in ("libtorrent", "cryptography", "webview", "pychromecast", "zeroconf", "ifaddr", "casttube", "google.protobuf"):
     try:
         __import__(opt)
@@ -27,4 +27,6 @@ coll = COLLECT(exe, a.binaries, a.datas, name=name)
 if sys.platform == "darwin":
     app = BUNDLE(coll, name=name + ".app", icon=icon, bundle_identifier="com.kha.infotecportal",
                  info_plist={"CFBundleShortVersionString": __import__("version").__version__, "NSHighResolutionCapable": True,
-                             "NSAppTransportSecurity": {"NSAllowsLocalNetworking": True}})
+                             "NSAppTransportSecurity": {"NSAllowsLocalNetworking": True},
+                             "NSLocalNetworkUsageDescription": "KHA INFOTECH PORTAL looks for TVs and speakers on your home network when you press Cast, and talks to friends in portal chat.",
+                             "NSBonjourServices": ["_googlecast._tcp"]})

@@ -91,3 +91,13 @@ jobs:
           target_commitish: ${{ github.sha }}
           files: KHA-INFOTECH-PORTAL-*.zip
           generate_release_notes: true
+          body: |
+            ## Download
+
+            | | |
+            |---|---|
+            | **Windows** 10 and 11 | [⬇ KHA-INFOTECH-PORTAL-windows.zip](https://github.com/${{ github.repository }}/releases/download/v${{ needs.version.outputs.v }}/KHA-INFOTECH-PORTAL-windows.zip) |
+            | **Mac**, Apple chip (M1 and later) | [⬇ KHA-INFOTECH-PORTAL-mac.zip](https://github.com/${{ github.repository }}/releases/download/v${{ needs.version.outputs.v }}/KHA-INFOTECH-PORTAL-mac.zip) |
+            | **Mac**, Intel chip | [⬇ KHA-INFOTECH-PORTAL-mac-intel.zip](https://github.com/${{ github.repository }}/releases/download/v${{ needs.version.outputs.v }}/KHA-INFOTECH-PORTAL-mac-intel.zip) |
+
+            Unzip and open **KHA INFOTECH PORTAL**. Windows: if SmartScreen warns you, click **More info → Run anyway**. Mac: right-click the app → **Open** the first time.

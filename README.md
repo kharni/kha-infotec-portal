@@ -2,6 +2,18 @@
 
 The web, TV, podcasts, audiobooks, radio, catalogs, live streams and private chat in one place, with no ads.
 
+## Download
+
+| | |
+|---|---|
+| **Windows** 10 and 11 | [⬇ Download for Windows](https://github.com/kharni/kha-infotec-portal/releases/latest/download/KHA-INFOTECH-PORTAL-windows.zip) |
+| **Mac** with Apple chip (M1 and later) | [⬇ Download for Mac](https://github.com/kharni/kha-infotec-portal/releases/latest/download/KHA-INFOTECH-PORTAL-mac.zip) |
+| **Mac** with Intel chip | [⬇ Download for Intel Mac](https://github.com/kharni/kha-infotec-portal/releases/latest/download/KHA-INFOTECH-PORTAL-mac-intel.zip) |
+
+These links always fetch the newest version. Unzip and open **KHA INFOTECH PORTAL**. On Windows, if SmartScreen warns you, click **More info → Run anyway**. On a Mac, right-click the app and choose **Open** the first time. [Install help](#install-the-app-windows-or-mac) · [All versions](https://github.com/kharni/kha-infotec-portal/releases)
+
+The app updates itself: when a new version is out, a bar in the corner offers to download and install it.
+
 ## Five hubs
 
 The top bar has five hubs. Each one has its own row of sections under it.
@@ -26,7 +38,7 @@ The top bar has five hubs. Each one has its own row of sections under it.
 
 ## Cast to TV
 
-Press **📺** in the player to send what's playing to a Chromecast, Google TV or a smart TV or speaker that supports DLNA (most Samsung, LG, Sony, Panasonic, Philips and Hisense TVs). It works for videos, TV channels, Archive films, torrents, radio, podcasts and audiobooks. The TV fetches online streams itself. Torrents and channels that only play through this computer are shared with the TV over your home network behind a one-off private link, until you stop casting, so keep the portal open while you watch. Your firewall may ask to let the portal talk to your home network the first time: allow it for private networks. Start with `--no-cast` to switch it off.
+Press **📺** in the player to send what's playing to a Chromecast, Google TV or a smart TV or speaker that supports DLNA (most Samsung, LG, Sony, Panasonic, Philips and Hisense TVs). It works for videos, TV channels, Archive films, torrents, radio, podcasts and audiobooks. The TV fetches online streams itself. Torrents and channels that only play through this computer are shared with the TV over your home network behind a one-off private link, until you stop casting, so keep the portal open while you watch. Live channels the TV can't open by itself are passed on through this computer too. On Windows, the firewall may ask to let the portal talk to your home network the first time: tick Private networks and allow it. On a Mac, allow it under System Settings › Privacy & Security › Local Network. Start with `--no-cast` to switch it off.
 
 ## Everything built in
 
