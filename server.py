@@ -1311,9 +1311,11 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                         return self._json(binge.now(room), 200)
                     return self._json(binge.rooms(force="force=1" in self.path), 200)
                 except ValueError as e:
+                    print(f"binge: {e}", file=sys.stderr)
                     return self._json({"error": str(e)}, 404)
                 except Exception as e:
-                    return self._json({"error": f"Couldn't reach CyTube ({e.__class__.__name__})"}, 502)
+                    print(f"binge: {e!r}", file=sys.stderr)
+                    return self._json({"error": f"Couldn't reach CyTube ({e.__class__.__name__}: {str(e)[:120]})"}, 502)
             if self.path.startswith("/api/weather"):
                 if not weather or not FLAGS.get("weather", True):
                     return self._json({"error": "Weather is switched off (--no-weather)"}, 501)

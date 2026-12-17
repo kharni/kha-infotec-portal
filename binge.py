@@ -272,6 +272,12 @@ def now(slug):
             out["page"] = f"https://www.dailymotion.com/embed/video/{urllib.parse.quote(mid)}"
         elif typ == "tw":
             out["page"] = f"https://player.twitch.tv/?channel={urllib.parse.quote(mid)}&parent=localhost"
+    if out["src"]:  # through this computer, so hosts that only serve CyTube (by its referrer) play here too
+        try:
+            import media
+            out["play"] = media.proxy_url(out["src"], "https://cytu.be/")
+        except Exception:
+            pass
     if not (out["src"] or out["yt"] or out["page"]):
         out["why"] = f"This room is playing something only CyTube's page can show ({typ})."
     with _lock:
