@@ -97,6 +97,12 @@ class Api:
             return False
         Api._maxed = not getattr(Api, "_maxed", False)
         MAIN.maximize() if Api._maxed else MAIN.restore()
+        if not Api._maxed:
+            try:  # coming back from maximised: never to a sliver of a window
+                if (MAIN.width or 0) < 900 or (MAIN.height or 0) < 600:
+                    MAIN.resize(1280, 800)
+            except Exception:
+                pass
         return Api._maxed
 
     def win_mini(self, on, x=0, y=0, w=0, h=0):
