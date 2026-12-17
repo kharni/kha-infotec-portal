@@ -304,8 +304,10 @@ body.tab-browse .main { grid-template-columns: minmax(0, 1fr); }
 .aw .awlist .st .tx .hint { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
 .aw .chips { display: flex; flex-wrap: wrap; gap: 3px; } .aw .chips button { padding: 1px 7px; min-height: 0; font-size: 11px; }
 .aw.tv .awmain { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
-.aw.tv .awmain .awglobe { flex: 1; }
-@media (max-width: 900px) { .aw { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 300px minmax(320px, auto); height: auto; } .aw.tv { grid-template-rows: auto auto minmax(320px, auto); } .aw.tv .awmain .awglobe { flex: none; height: 220px; } #mdock { width: min(340px, calc(100vw - 28px)); } }
+.aw.tv .awmain { align-items: center; justify-content: flex-start; container-type: size; }
+.aw.tv .awscreen { width: min(100%, 1280px, calc((100vh - 420px) * 16 / 9)); min-width: 280px; flex: none; }  /* always 16:9 */
+@supports (width: 1cqh) { .aw.tv .awscreen { width: min(100cqw, 1280px, calc(100cqh * 16 / 9)); } }  /* never taller than the space it has */
+@media (max-width: 900px) { .aw { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 300px minmax(320px, auto); height: auto; } .aw.tv { grid-template-rows: auto auto minmax(320px, auto); } #mdock { width: min(340px, calc(100vw - 28px)); } }
 .nwk { padding: 8px 12px 30px; }
 .nwk .ntop { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: 8px; position: sticky; top: 0; background: rgba(var(--p2-rgb),.7); padding: 4px 0; z-index: 2; }
 .nwk .ntop input { flex: 1 1 240px; font-size: 14px; }
@@ -5255,7 +5257,7 @@ function awOpen(kind, q) {
       ${radio ? "" : `<select id="awCc" aria-label="Country"><option value="">Every country</option></select><select id="awCat" aria-label="Category"><option value="">Every category</option></select>`}
       <button id="awRand" title="Play something random">🎲 Surprise me</button></div>
     ${radio ? `<div class="awglobe" id="awGlobe"><canvas id="awCanvas"></canvas><div class="awhover" id="awHover"></div><span class="awtip">Drag to spin · scroll or pinch to zoom · click a glowing dot to tune in</span></div>`
-      : `<div class="awmain"><div class="awscreen" id="awScreen">Pick a channel to start watching</div><div class="awglobe" id="awGlobe"><canvas id="awCanvas"></canvas><div class="awhover" id="awHover"></div><span class="awtip">Brighter countries have more channels. Click one to list them.</span></div></div>`}
+      : `<div class="awmain"><div class="awscreen" id="awScreen">Pick a channel to start watching</div></div>`}
     <div class="awside">${radio ? `<div class="chips">${genres.map(g => `<button data-awg="${g}">${g}</button>`).join("")}</div>` : ""}<div class="hint" id="awCount"></div><div class="awlist" id="awList"><p class="hint" style="padding:8px">Loading…</p></div></div></div>`;
   if (STATIC) { $("awList").innerHTML = `<p style="padding:8px">Radio and TV play in the KHA INFOTECH PORTAL app on your computer. This hosted page isn't allowed to reach the station directories. Download the zip and run start-kha-portal.bat.</p>`; }
   awGlobeInit();
@@ -5303,7 +5305,7 @@ function awRenderList(title) {
 }
 /* the globe */
 function awGlobeInit() {
-  const cv = $("awCanvas"); if (!cv) return; aw.canvas = cv;
+  const cv = $("awCanvas"); aw.canvas = cv || null; if (!cv) return;
   globeInit().then(ok => { if (ok) awKick(); });
   const pt = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const pointers = new Map();
