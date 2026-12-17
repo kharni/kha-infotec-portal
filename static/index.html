@@ -1077,6 +1077,7 @@ html.mini .wrs i { z-index: 2000 !important; }
 #fxViz { display: block; width: 100%; height: 150px; margin: 10px 0 8px; border-radius: 10px; cursor: crosshair;
   background: radial-gradient(ellipse at 50% 100%, rgba(var(--a-rgb),.16), rgba(0,0,0,.35) 75%); border: 1px solid rgba(255,255,255,.12); }
 .fxrow { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.fxrow[hidden] { display: none; }
 .fxrow input[type=range] { flex: 1; }
 .fxrow .fxall { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 .fxm { border-radius: 10px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); margin-bottom: 6px; padding: 6px 8px; transition: background .2s, border-color .2s; }
@@ -1544,7 +1545,8 @@ html .app { transition: opacity .9s ease; }
   <div class="mdpod" id="mdPod"><button class="mini" id="mdBack" title="Back 15 seconds">−15</button><button class="mini" id="mdPlay" title="Play or pause">▶</button><button class="mini" id="mdFwd" title="Forward 30 seconds">+30</button><input type="range" id="mdSeek" min="0" max="1000" value="0" aria-label="Position"><span class="hint" id="mdTime">0:00</span><select id="mdRate" aria-label="Speed" title="Speed"><option value="0.8">0.8×</option><option value="1">1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select><button class="mini" id="mdSleep" title="Sleep timer">☾</button></div>
   <canvas id="mdViz" aria-hidden="true"></canvas><div class="mdscreen" id="mdScreen"><video id="mdVideo" playsinline controls></video><audio id="mdAudio"></audio><p class="mdmsg" id="mdMsg"></p></div></div>
 <div id="miniIdle"><div class="mi-drag"><b class="mi-drag">KHA INFOTECH PORTAL</b><span class="hint mi-drag">Nothing playing</span></div><div class="row"><button id="miniFull"><b>▣ Full portal</b></button><button id="miniMin" title="Minimise">—</button></div></div><div id="xfers" hidden></div><div id="updBar" hidden></div><input type="file" id="xfPick" hidden><div id="toast" hidden></div>
-<div class="wxp fxp" id="fxPanel" hidden><div class="wxh"><b>🎚 Sound FX</b><select id="fxPreset" aria-label="Preset"><option value="">Presets…</option></select><button id="fxReset" title="Everything off, back to defaults">Reset</button><button id="fxX" title="Close">✕</button></div>
+<div class="wxp fxp" id="fxPanel" hidden><div class="wxh"><b>🎚 Sound FX</b><select id="fxPreset" aria-label="Preset"><option value="">Presets…</option></select><button id="fxSave" title="Save these settings as your own preset">Save</button><button id="fxDel" title="Delete this saved preset" hidden>🗑</button><button id="fxReset" title="Everything off, back to defaults">Reset</button><button id="fxX" title="Close">✕</button></div>
+  <div class="fxrow" id="fxSaveRow" hidden><input id="fxName" placeholder="Name your preset" maxlength="40" style="flex:1"><button id="fxSaveOk"><b>Save</b></button><button id="fxSaveNo">Cancel</button></div>
   <canvas id="fxViz" aria-label="Live frequency spectrum"></canvas>
   <div class="fxrow"><span>Output</span><input type="range" id="fxOut" min="0" max="2" step="0.01" aria-label="Output level"><span id="fxOutV" style="width:48px;text-align:right"></span><label class="fxall"><input type="checkbox" id="fxByp"> Bypass all</label></div>
   <div id="fxChain"></div><p class="hint" id="fxNote"></p></div>
@@ -5352,10 +5354,31 @@ let fxRaf = 0; const fxPanelSt = { h: [], pk: [], mx: null };
 function fxPanelLoop() { cancelAnimationFrame(fxRaf); const go = () => { if ($("fxPanel").hidden) return; fxRaf = requestAnimationFrame(go); if (!document.hidden) fxDraw($("fxViz"), fxPanelSt, true); }; go(); }
 (function fxUi() {
   document.body.appendChild($("fxPanel"));
-  const sel = $("fxPreset"); sel.innerHTML += Object.keys(FX_PRESETS).map((n) => `<option>${esc(n)}</option>`).join("");
-  sel.onchange = () => { const pr = FX_PRESETS[sel.value]; sel.value = ""; if (!pr) return; const keep = fx.st.order, out = fx.st.out; fx.st = fxFresh(); fx.st.order = keep; fx.st.out = out;
-    for (const k in pr) Object.assign(fx.st[k], JSON.parse(JSON.stringify(pr[k]))); fxApply(); fxRender(); fxSave(); };
-  $("fxReset").onclick = () => { fx.st = fxFresh(); if (fx.ctx) fxWire(); fxApply(); fxRender(); fxSave(); };
+  const sel = $("fxPreset"), mine = () => { const m = lsGet("kha.fx.mine", {}); return m && typeof m === "object" ? m : {}; };
+  let cur = "";   // the saved preset that's loaded, if it's one of yours
+  const fill = () => { const m = Object.keys(mine()).sort((a, b) => a.localeCompare(b));
+    sel.innerHTML = `<option value="">${cur ? esc(cur) : "Presets…"}</option>` + (m.length ? `<optgroup label="Mine">${m.map((n) => `<option value="m:${esc(n)}">${esc(n)}</option>`).join("")}</optgroup>` : "") +
+      `<optgroup label="Built in">${Object.keys(FX_PRESETS).map((n) => `<option value="b:${esc(n)}">${esc(n)}</option>`).join("")}</optgroup>`;
+    sel.value = ""; $("fxDel").hidden = !cur; if (cur) $("fxDel").title = `Delete "${cur}"`; };
+  const load = (st) => { const v = fx.st, d = fxFresh();   // merge onto defaults so older saves still load
+    for (const k of FX_DEF.order) if (st[k] && typeof st[k] === "object") Object.assign(d[k], JSON.parse(JSON.stringify(st[k])));
+    if (Array.isArray(st.order) && st.order.length === FX_DEF.order.length && FX_DEF.order.every((k) => st.order.includes(k))) d.order = st.order.slice();
+    d.out = isFinite(st.out) ? +st.out : v.out; fx.st = d; if (fx.ctx) fxWire(); fxApply(); fxRender(); fxSave(); };
+  sel.onchange = () => { const v = sel.value; if (!v) return;
+    if (v.startsWith("m:")) { const st = mine()[v.slice(2)]; if (st) { cur = v.slice(2); load(st); } }
+    else { const pr = FX_PRESETS[v.slice(2)]; if (pr) { cur = ""; load({ ...pr, order: fx.st.order, out: fx.st.out }); } }
+    fill(); };
+  fill();
+  const row = $("fxSaveRow");
+  $("fxSave").onclick = () => { row.hidden = !row.hidden; if (!row.hidden) { $("fxName").value = cur; $("fxName").focus(); $("fxName").select(); } };
+  $("fxSaveNo").onclick = () => { row.hidden = true; };
+  const doSave = () => { const n = $("fxName").value.trim().slice(0, 40); if (!n) { $("fxName").focus(); return; }
+    const m = mine(); m[n] = JSON.parse(JSON.stringify({ ...fx.st, byp: false })); lsSet("kha.fx.mine", m); cur = n; row.hidden = true; fill(); };
+  $("fxSaveOk").onclick = doSave; $("fxName").onkeydown = (e) => { if (e.key === "Enter") doSave(); if (e.key === "Escape") { e.stopPropagation(); row.hidden = true; } };
+  $("fxDel").onclick = () => { if (!cur) return; const b = $("fxDel");
+    if (b.dataset.sure !== cur) { b.dataset.sure = cur; b.textContent = "Delete?"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "🗑"; }, 3000); return; }
+    const m = mine(); delete m[cur]; lsSet("kha.fx.mine", m); cur = ""; b.dataset.sure = ""; b.textContent = "🗑"; fill(); };
+  $("fxReset").onclick = () => { cur = ""; fx.st = fxFresh(); if (fx.ctx) fxWire(); fxApply(); fxRender(); fxSave(); fill(); };
   $("fxX").onclick = () => { $("fxPanel").hidden = true; };
   $("mdFx").onclick = fxOpen;
   document.addEventListener("click", (e) => { if (e.target.closest("[data-fxopen]")) fxOpen(); });
