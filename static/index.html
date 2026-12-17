@@ -4439,7 +4439,7 @@ function feedsList() { return lsGet("kha.feeds", []); }
       const miniOn = () => { back = { x: window.screenX, y: window.screenY, w: window.outerWidth, h: window.outerHeight, maxed };
         const vid = !$("mdock").classList.contains("radio"), w = vid ? 440 : 460, h = vid ? 300 : ($("mdock").classList.contains("pod") ? 118 : 84);
         const sx = (screen.availLeft || 0) + screen.availWidth - w - 16, sy = (screen.availTop || 0) + screen.availHeight - h - 16;
-        document.documentElement.classList.add("mini"); $("mdock").querySelectorAll(".mdtx, .mdlogo").forEach(x => x.classList.add("pywebview-drag-region")); api.win_mini(true, sx, sy, w, h); };
+        document.documentElement.classList.add("mini"); $("mdock").querySelectorAll(".mdtx, .mdlogo").forEach(x => x.classList.add("pywebview-drag-region")); api.win_mini(true, sx, sy, w, h).then((ok) => { if (!ok) { document.documentElement.classList.remove("mini"); api.win_min(); } }, () => { document.documentElement.classList.remove("mini"); }); };
       const miniOff = () => { document.documentElement.classList.remove("mini"); $("mdock").querySelectorAll(".pywebview-drag-region").forEach(x => x.classList.remove("pywebview-drag-region")); const b = back || { x: 80, y: 60, w: 1440, h: 900 };
         api.win_mini(false, b.x, b.y, Math.max(900, b.w), Math.max(600, b.h)).then(() => { if (b.maxed) mx(); }); dockPlace(); };
       $("mdMini").onclick = () => document.documentElement.classList.contains("mini") ? miniOff() : miniOn();

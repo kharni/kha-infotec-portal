@@ -30,6 +30,19 @@ def _serve():
         print(e, file=sys.stderr)
 
 
+def _set_on_top(on):
+    """Keep the window above others. On Windows this goes straight to the window (pywebview's own setter changes it
+    from the wrong thread there, which freezes the window)."""
+    if sys.platform == "win32":
+        import ctypes
+        hwnd = MAIN.native.Handle.ToInt64()
+        sw = ctypes.windll.user32.SetWindowPos
+        sw.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_uint]
+        sw(ctypes.c_void_p(hwnd), ctypes.c_void_p(-1 if on else -2), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)  # TOPMOST/NOTOPMOST, no move, no size, no activate
+    else:
+        MAIN.on_top = on
+
+
 class Api:
     """Called from the portal page (window.pywebview.api). Only the portal's own window gets it."""
 
@@ -94,7 +107,7 @@ class Api:
             if on and getattr(Api, "_maxed", False):
                 MAIN.restore()
                 Api._maxed = False
-            MAIN.on_top = bool(on)
+            _set_on_top(bool(on))
             MAIN.resize(max(300, int(w)), max(110, int(h)))
             MAIN.move(int(x), int(y))
         except Exception as e:
