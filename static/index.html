@@ -289,6 +289,15 @@ body.tab-browse .main { grid-template-columns: minmax(0, 1fr); }
 .mdlogo { width: 28px; height: 28px; flex: none; background: rgba(var(--p2-rgb),.55) center / contain no-repeat; display: flex; align-items: center; justify-content: center; font-size: 16px; }
 .mdtx { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; } .mdtx b, .mdtx .hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #mdVol { width: 64px; }
+#ptyChat { position: absolute; left: 12px; bottom: 54px; width: min(420px, 62%); z-index: 3; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+#ptyChat[hidden] { display: none; }
+#ptyChat .pc-lines { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+#ptyChat .pc-lines p { margin: 0; padding: 3px 9px; border-radius: 10px; background: rgba(0,0,0,.5); color: #fff; font-size: 13px; line-height: 1.35; text-shadow: 0 1px 2px #000; backdrop-filter: blur(3px); transition: opacity .8s; max-width: 100%; overflow-wrap: anywhere; }
+#ptyChat .pc-lines p.old { opacity: 0; }
+#ptyChat:hover .pc-lines p.old, #ptyChat:focus-within .pc-lines p.old { opacity: .85; }
+#ptyChat input { pointer-events: auto; background: rgba(0,0,0,.45); border: 1px solid rgba(var(--a-rgb),.5); color: #fff; border-radius: 14px; padding: 4px 10px; font-size: 13px; min-height: 0; opacity: .55; transition: opacity .2s; box-shadow: none; }
+#ptyChat input:focus, #ptyChat:hover input { opacity: 1; outline: none; border-color: var(--accent); }
+#ptyChat:hover { pointer-events: auto; }
 .mdscreen { position: relative; aspect-ratio: 16 / 9; background: #000; flex: 1; min-height: 0; }
 .mdscreen video { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; }
 .mdscreen audio { display: none; }
@@ -1595,7 +1604,7 @@ html .app { transition: opacity .9s ease; }
 <div id="mdock" hidden><div class="mdbar"><span class="mdlogo" id="mdLogo"></span><div class="mdtx"><b id="mdName"></b><span class="hint" id="mdSub"></span></div>
   <button class="mini" id="mdSave" title="Save to a Drive folder">+</button><button class="mini" id="mdWatch" title="Play in Watch">⧉</button><button class="mini" id="mdParty" title="Watch or listen together with a friend">👥</button><button class="mini" id="mdShare" title="Send this to a friend">➦</button><button class="mini" id="mdCast" title="Cast to TV">📺</button><button class="mini" id="mdOpen" title="Open the radio or TV page">⤢</button><button class="mini" id="mdFx" title="Sound FX: equaliser, reverb, bitcrusher and more">🎚</button><input type="range" id="mdVol" min="0" max="1" step="0.05" aria-label="Volume" title="Volume"><button class="mini" id="mdMini" title="Mini player: keep playing in a small window on top">▣</button><button class="mini" id="mdHide" title="Hide the mini player">—</button><button class="mini" id="mdStop" title="Stop">■</button></div>
   <div class="mdpod" id="mdPod"><button class="mini" id="mdBack" title="Back 15 seconds">−15</button><button class="mini" id="mdPlay" title="Play or pause">▶</button><button class="mini" id="mdFwd" title="Forward 30 seconds">+30</button><input type="range" id="mdSeek" min="0" max="1000" value="0" aria-label="Position"><span class="hint" id="mdTime">0:00</span><select id="mdRate" aria-label="Speed" title="Speed"><option value="0.8">0.8×</option><option value="1">1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select><button class="mini" id="mdSleep" title="Sleep timer">☾</button></div>
-  <canvas id="mdViz" aria-hidden="true"></canvas><div class="mdscreen" id="mdScreen"><video id="mdVideo" playsinline controls></video><audio id="mdAudio"></audio><p class="mdmsg" id="mdMsg"></p></div></div>
+  <canvas id="mdViz" aria-hidden="true"></canvas><div class="mdscreen" id="mdScreen"><video id="mdVideo" playsinline controls></video><audio id="mdAudio"></audio><p class="mdmsg" id="mdMsg"></p><div id="ptyChat" hidden><div class="pc-lines" id="ptyLines"></div><input id="ptyIn" maxlength="500" autocomplete="off" aria-label="Chat with your watch party"></div></div></div>
 <div id="miniIdle"><div class="mi-drag"><b class="mi-drag">KHA INFOTECH PORTAL</b><span class="hint mi-drag">Nothing playing</span></div><div class="row"><button id="miniFull"><b>▣ Full portal</b></button><button id="miniMin" title="Minimise">—</button></div></div><div id="xfers" hidden></div><div id="updBar" hidden></div><input type="file" id="xfPick" hidden><div id="toast" hidden></div>
 <div class="wxp fxp" id="fxPanel" hidden><div class="wxh"><b>🎚 Sound FX</b><select id="fxPreset" aria-label="Preset"><option value="">Presets…</option></select><button id="fxSave" title="Save these settings as your own preset">Save</button><button id="fxDel" title="Delete this saved preset" hidden>🗑</button><button id="fxReset" title="Everything off, back to defaults">Reset</button><button id="fxX" title="Close">✕</button></div>
   <div class="fxrow" id="fxSaveRow" hidden><input id="fxName" placeholder="Name your preset" maxlength="40" style="flex:1"><button id="fxSaveOk"><b>Save</b></button><button id="fxSaveNo">Cancel</button></div>
@@ -2878,6 +2887,7 @@ function pxEvent(e) {
   if (e.type === "dm" && !e.mine && !e.old) messageTone();
   if (e.type === "msg" && !e.mine && !e.old && px.st && px.st.nick && new RegExp(`(^|\\W)@?${px.st.nick.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\W|$)`, "i").test(e.text || "")) messageTone();
   if (e.type === "dm") {
+    if (party && party.with === e.pub && !e.share) ptyLine(e);
     if (activeDm === e.pub) frLine(e);
     else if (!e.mine && e.friend) { dmTabAdd(e.pub); dmUnread[e.pub] = (dmUnread[e.pub] || 0) + 1; renderChatTabs(); setStatus(e.share ? `➦ ${e.nick} sent you ${(e.share.item && e.share.item.name) || e.share.name || "something"}. Open Chat to see it.` : `🔒 Message from ${e.nick}`); }
     else if (!e.mine) { say("j b", `*** 🔒 Private message from <b>${esc(e.nick)}#${esc(e.tag)}</b>${e.friend ? "" : " (not a friend yet: add them in Friends to reply)"}: ${esc(e.text.slice(0, 80))}${e.url ? " [link]" : ""}`); setStatus(`🔒 Message from ${e.nick}`); }
@@ -4516,7 +4526,19 @@ document.addEventListener("click", async (e) => {
   if (e.target.closest("[data-ptyno]")) { $("toast").hidden = true; }
 });
 const partyInv = {};
-function partyBadge() { const b = $("mdParty"); if (b) { b.classList.toggle("on", !!party); b.title = party ? `Watching together with ${party.nick}. Click to invite or leave` : "Watch or listen together with a friend"; } }
+/* watch-party chat, laid over the bottom-left of the video */
+function ptyLine(e) {
+  const box = $("ptyLines"); if (!box) return;
+  const p = document.createElement("p"); const nm = e.mine ? ((px.st && px.st.nick) || "you") : e.nick;
+  p.innerHTML = `<b style="color:${e.mine ? "var(--accent)" : pxCol(e.pub)}">${esc(nm)}</b> ${esc(e.text || "")}${e.url ? " 🔗" : ""}`;
+  box.appendChild(p); while (box.childElementCount > 8) box.firstChild.remove();
+  setTimeout(() => p.classList.add("old"), 15000);
+}
+$("ptyIn").addEventListener("keydown", async (e) => { e.stopPropagation(); if (e.key === "Escape") { e.target.blur(); return; } if (e.key !== "Enter" || !party) return;
+  const t = e.target.value.trim(); if (!t) return; e.target.value = "";
+  try { await pxPost("dm", { pub: party.with, text: t }); } catch (err) { ptyLine({ mine: true, text: "⚠ " + err.message }); } });
+function partyBadge() { const pc = $("ptyChat"); if (pc) { pc.hidden = !party; $("ptyIn").placeholder = party ? `Chat with ${party.nick}… (Enter to send)` : ""; if (!party) $("ptyLines").innerHTML = ""; }
+  const b = $("mdParty"); if (b) { b.classList.toggle("on", !!party); b.title = party ? `Watching together with ${party.nick}. Click to invite or leave` : "Watch or listen together with a friend"; } }
 function partyEvent(e) {
   const p = e.party;
   if (p.op === "invite") { partyInv[p.id] = e; messageTone("friendadd");
