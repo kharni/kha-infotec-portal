@@ -17,3 +17,5 @@ chat-tor/
 *.tmp
 *.bak
 tor/
+chat-remember.bin
+chat-files/

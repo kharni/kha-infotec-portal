@@ -21,6 +21,7 @@ import math
 import os
 import random
 import re
+import subprocess
 import sys
 import threading
 import time
@@ -901,7 +902,8 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
             if origin and (origin == "null" or not host_ok(urllib.parse.urlparse(origin).netloc)):
                 self.send_error(403, "Cross-site request refused")
                 return False
-            if self.command == "POST" and self.path.startswith(("/api/", "/auth/")) and \
+            upload = self.path.startswith("/api/p2p/file-upload?") and self.headers.get("X-KHA-Upload") == "1"  # a custom header: web pages can't send it cross-site
+            if self.command == "POST" and self.path.startswith(("/api/", "/auth/")) and not upload and \
                     not (self.headers.get("Content-Type") or "").startswith("application/json"):
                 self.send_error(415, "Send JSON")
                 return False
@@ -1045,7 +1047,36 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                     since = int((q.get("since") or ["0"])[0])
                     evs, seq = CHAT.wait_events(since, timeout=min(25, float((q.get("wait") or ["20"])[0])))
                     return self._json({"events": evs, "seq": seq}, 200)
-                if method == "GET" and what == "dms":
+                if method == "GET" and what == "profile":
+                    pub = (urllib.parse.parse_qs(u.query).get("pub") or [""])[0]
+                    return self._json(CHAT.profile(pub), 200)
+                if method == "GET" and what == "files":
+                    return self._json({"files": CHAT.files_list()}, 200)
+                if method == "POST" and what == "file-upload":
+                    if not self._local():
+                        return self._json({"error": "Send files from the computer running the portal"}, 403)
+                    q = urllib.parse.parse_qs(u.query)
+                    pub, name = (q.get("pub") or [""])[0], (q.get("name") or ["file"])[0]
+                    n = int(self.headers.get("Content-Length") or 0)
+                    if n <= 0 or n > p2pchat.FILE_MAX:
+                        return self._json({"error": "Files can be up to 2 GB"}, 400)
+                    if pub not in CHAT.friends:
+                        return self._json({"error": "Files go to friends only"}, 400)
+                    out = os.path.join(DATA_DIR, "chat-files")
+                    os.makedirs(out, exist_ok=True)
+                    path = os.path.join(out, os.urandom(6).hex() + "-" + re.sub(r"[^A-Za-z0-9._ -]", "_", os.path.basename(name))[-120:])
+                    with open(path, "wb") as fh:
+                        left = n
+                        while left:
+                            b = self.rfile.read(min(left, 1 << 20))
+                            if not b:
+                                break
+                            fh.write(b)
+                            left -= len(b)
+                    if left:
+                        os.remove(path)
+                        return self._json({"error": "The file didn't arrive whole"}, 400)
+                    return self._json({"ok": True, "id": CHAT.send_file(pub, path, name)}, 200)
                     pub = (urllib.parse.parse_qs(u.query).get("pub") or [""])[0]
                     return self._json({"messages": CHAT.dm_log(pub)}, 200)
                 if method != "POST":
@@ -1053,9 +1084,28 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                 n = int(self.headers.get("Content-Length") or 0)
                 b = json.loads(self.rfile.read(min(n, 65536)) or b"{}") if n else {}
                 if what == "create":
-                    CHAT.create(str(b.get("nick", "")).strip(), str(b.get("password", "")))
+                    CHAT.create(str(b.get("nick", "")).strip(), str(b.get("password", "")), bool(b.get("remember")))
                 elif what == "login":
-                    CHAT.login(str(b.get("password", "")))
+                    CHAT.login(str(b.get("password", "")), bool(b.get("remember")))
+                elif what == "profile":
+                    CHAT.set_profile(bool(b.get("public")), b.get("recent") if isinstance(b.get("recent"), list) else None, str(b.get("now") or ""))
+                elif what == "file-answer":
+                    CHAT.answer_file(str(b.get("id", "")), bool(b.get("ok")))
+                elif what == "file-cancel":
+                    CHAT.cancel_file(str(b.get("id", "")))
+                elif what == "file-reveal":
+                    if not self._local():
+                        return self._json({"error": "Only on the computer running the portal"}, 403)
+                    f = CHAT.files.get(str(b.get("id", "")))
+                    path = f and f.get("state") == "done" and f["dir"] == "in" and f.get("path")
+                    if not path or not os.path.exists(path):
+                        return self._json({"error": "That file isn't there any more"}, 404)
+                    if sys.platform == "win32":
+                        subprocess.Popen(["explorer", "/select,", path])
+                    elif sys.platform == "darwin":
+                        subprocess.Popen(["open", "-R", path])
+                    else:
+                        subprocess.Popen(["xdg-open", os.path.dirname(path)])
                 elif what == "logout":
                     CHAT.logout()
                 elif what == "join":
@@ -1639,6 +1689,7 @@ def main(argv=None):
     global CHAT
     if p2pchat and not args.no_p2p:
         CHAT = p2pchat.Node(DATA_DIR, args.chat_port)
+        threading.Thread(target=CHAT.auto_login, daemon=True).start()  # "keep me signed in"
 
     client = twitch = youtube = trovo = vaughn = tiktok = None
     if not args.demo:

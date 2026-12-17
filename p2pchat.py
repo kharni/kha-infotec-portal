@@ -68,6 +68,34 @@ DM = "@dm"
 ONION_RE = re.compile(r"^[a-z2-7]{56}\.onion:\d{1,5}$")
 IP_RE = re.compile(r"^[0-9a-fA-F.:]+:\d{1,5}$")
 VIRT_PORT = 6883  # the port other portals use on your onion address
+REMEMBER_SVC = "KHA INFOTECH PORTAL chat"
+FILE_MAX = 2 * 1024 ** 3      # biggest file you can send a friend
+FILE_CHUNK = 8192
+PROFILE_KINDS = ("video", "tv", "radio", "listen", "book", "archive", "music")
+
+
+def _dpapi(data, protect):
+    """Windows: lock or unlock bytes so only this Windows user account can read them."""
+    import ctypes
+    from ctypes import wintypes
+
+    class Blob(ctypes.Structure):
+        _fields_ = [("cbData", wintypes.DWORD), ("pbData", ctypes.POINTER(ctypes.c_char))]
+    buf = ctypes.create_string_buffer(data, len(data))
+    i, o = Blob(len(data), ctypes.cast(buf, ctypes.POINTER(ctypes.c_char))), Blob()
+    c = ctypes.windll.crypt32
+    ok = (c.CryptProtectData if protect else c.CryptUnprotectData)(ctypes.byref(i), None, None, None, None, 0x1, ctypes.byref(o))
+    if not ok:
+        raise OSError("Windows wouldn't lock or unlock the saved sign-in")
+    try:
+        return ctypes.string_at(o.pbData, o.cbData)
+    finally:
+        ctypes.windll.kernel32.LocalFree(o.pbData)
+
+
+def _downloads():
+    d = os.path.join(os.path.expanduser("~"), "Downloads")
+    return os.path.join(d if os.path.isdir(d) else os.path.expanduser("~"), "KHA Portal")
 
 
 def find_tor():
@@ -182,6 +210,8 @@ class Node:
         self.dms = collections.defaultdict(list)                 # other pub -> [{...}]
         self.requests = {}                                         # pub -> {nick, xpub} of people who wrote but aren't friends
         self._adds = set()                                         # friend-add notices already shown
+        self.profiles = {}                                         # pub -> public profile someone shares
+        self.files = {}                                            # transfer id -> file you're sending or getting
         self._load_history()
 
     # ---------- account ----------
@@ -199,7 +229,7 @@ class Node:
     def _kdf(self, password, salt):
         return hashlib.scrypt(password.encode(), salt=salt, n=2 ** 14, r=8, p=1, dklen=32)
 
-    def create(self, nick, password):
+    def create(self, nick, password, remember=False):
         if not self.available():
             raise ChatError("The chat needs the 'cryptography' package: run start-kha-portal.bat again, or python -m pip install cryptography")
         if self.account():
@@ -210,6 +240,8 @@ class Node:
             raise ChatError("Use a password of at least 6 characters")
         key, xkey = Ed25519PrivateKey.generate(), X25519PrivateKey.generate()
         self._save_identity(nick, key, xkey, password)
+        if remember:
+            self._remember_save(key.private_bytes_raw() + xkey.private_bytes_raw(), key.public_key().public_bytes_raw().hex())
         self._unlock(key, nick, key.public_key().public_bytes_raw().hex(), xkey)
 
     def _save_identity(self, nick, key, xkey, password):
@@ -227,7 +259,7 @@ class Node:
         except OSError:
             pass
 
-    def login(self, password):
+    def login(self, password, remember=False):
         if not self.available():
             raise ChatError("The chat needs the 'cryptography' package: run start-kha-portal.bat again")
         try:
@@ -245,9 +277,91 @@ class Node:
         else:  # an account made before private messages: add a key for them
             xkey = X25519PrivateKey.generate()
             self._save_identity(d["nick"], key, xkey, password)
+        if remember:
+            self._remember_save(key.private_bytes_raw() + xkey.private_bytes_raw(), d["pub"])
+        else:
+            self._remember_clear()
         self._unlock(key, d["nick"], d["pub"], xkey)
 
+    # ---------- staying signed in ----------
+    def _remember_file(self):
+        return os.path.join(self.folder, "chat-remember.bin")
+
+    def _remember_save(self, seed, pub):
+        """Keep the unlocked keys so the portal signs you in by itself. Windows locks them to your Windows account,
+        a Mac keeps them in your keychain; elsewhere they sit in a file only you can read."""
+        try:
+            if sys.platform == "win32":
+                data = b"W" + _dpapi(seed, True)
+            elif sys.platform == "darwin":
+                subprocess.run(["security", "add-generic-password", "-U", "-a", pub, "-s", REMEMBER_SVC, "-w", seed.hex()],
+                               check=True, capture_output=True, timeout=20)
+                data = b"K"
+            else:
+                data = b"F" + seed
+            tmp = self._remember_file() + ".tmp"
+            with open(tmp, "wb") as f:
+                f.write(data)
+            try:
+                os.chmod(tmp, 0o600)
+            except OSError:
+                pass
+            os.replace(tmp, self._remember_file())
+        except Exception as e:
+            self._event({"type": "sys", "text": f"Couldn't keep you signed in on this computer ({e.__class__.__name__}). You'll be asked for your password next time."})
+
+    def _remember_load(self, pub):
+        try:
+            with open(self._remember_file(), "rb") as f:
+                data = f.read()
+        except OSError:
+            return None
+        try:
+            if data[:1] == b"W" and sys.platform == "win32":
+                return _dpapi(data[1:], False)
+            if data[:1] == b"K" and sys.platform == "darwin":
+                r = subprocess.run(["security", "find-generic-password", "-a", pub, "-s", REMEMBER_SVC, "-w"], capture_output=True, text=True, timeout=20)
+                return bytes.fromhex(r.stdout.strip()) if r.returncode == 0 else None
+            if data[:1] == b"F":
+                return data[1:]
+        except Exception:
+            return None
+        return None
+
+    def _remember_clear(self):
+        acct = self.account()
+        try:
+            os.remove(self._remember_file())
+        except OSError:
+            pass
+        if sys.platform == "darwin" and acct:
+            try:
+                subprocess.run(["security", "delete-generic-password", "-a", acct["pub"], "-s", REMEMBER_SVC], capture_output=True, timeout=20)
+            except Exception:
+                pass
+
+    def remembered(self):
+        return os.path.exists(self._remember_file())
+
+    def auto_login(self):
+        """Sign in by itself if you ticked 'Keep me signed in'."""
+        acct = self.account()
+        if not acct or self.key or not self.available() or not self.remembered():
+            return False
+        seed = self._remember_load(acct["pub"])
+        if not seed or len(seed) < 64:
+            return False
+        try:
+            key = Ed25519PrivateKey.from_private_bytes(seed[:32])
+            if key.public_key().public_bytes_raw().hex() != acct["pub"]:
+                return False
+            self._unlock(key, acct["nick"], acct["pub"], X25519PrivateKey.from_private_bytes(seed[32:64]))
+            return True
+        except Exception:
+            return False
+
     def logout(self):
+        self._remember_clear()
         with self.lock:
             for ch in list(self.joined):
                 self.part(ch)
@@ -264,6 +378,11 @@ class Node:
                 self._open_dm(p["m"], False)
         self.start()
         self.join(LOBBY, quiet=True)
+        with self.lock:
+            ready = [c for c in self.conns if c.ready]
+        for c in ready:
+            self._who(c)
+        self._profile_send()
         self._event({"type": "sys", "text": f"Signed in as {nick}#{short(pub)}"})
 
     def status(self):
@@ -274,10 +393,13 @@ class Node:
             friends = [{"pub": p, "nick": f.get("nick", "?"), "tag": p[:4], "online": time.time() - seen.get(p, 0) < 200,
                         "unread": sum(1 for m in self.dms.get(p, []) if not m["mine"] and not m.get("read"))} for p, f in self.friends.items()]
             reqs = [{"pub": p, "nick": r["nick"], "tag": p[:4]} for p, r in self.requests.items() if p not in self.friends]
+            online = sorted(({"pub": p, "nick": f["nick"], "tag": p[:4], "now": f.get("now", "")} for p, f in self.profiles.items()
+                             if f.get("on") and p != self.pub and p not in self.friends and time.time() - f["seen"] < 200), key=lambda x: x["nick"].lower())
             return {"available": self.available(), "account": self.account(), "signedIn": bool(self.key), "nick": self.nick,
                     "tag": short(self.pub) if self.pub else "", "port": self.port, "listening": self.listen_ok,
                     "mode": self.mode, "tor": self.tor_note, "address": self.onion if self.mode == "tor" else "",
-                    "code": self.friend_code() if self.key else "", "friends": friends, "requests": reqs,
+                    "code": self.friend_code() if self.key else "", "friends": friends, "requests": reqs, "online": online,
+                    "public": bool(self.settings.get("public")), "remembered": self.remembered(),
                     "peers": len(peers), "known": len(self.known), "dht": self.dht_note if self.mode == "direct" else "",
                     "joined": sorted(self.joined), "users": {ch: [f"{n}#{t}" for n, t in u] for ch, u in users.items()}, "seq": self.seq}
 
@@ -351,6 +473,8 @@ class Node:
             fnick, pub, xpub, addr = parts[1], parts[2], parts[3], ":".join(parts[4:])
         elif len(parts) == 1 and (code or "").strip() in self.requests:
             pub = code.strip(); r = self.requests[pub]; fnick, xpub, addr = r["nick"], r["xpub"], ""
+        elif len(parts) == 1 and (code or "").strip() in self.profiles and self.profiles[code.strip()].get("x"):
+            pub = code.strip(); r = self.profiles[pub]; fnick, xpub, addr = r["nick"], r["x"], r.get("a", "")
         else:
             raise ChatError("That isn't a friend code. It starts with kha1:")
         if not re.fullmatch(r"[0-9a-f]{64}", pub) or not re.fullmatch(r"[0-9a-f]{64}", xpub):
@@ -468,6 +592,10 @@ class Node:
                 if c and not sent and notify and other in self.friends:
                     self._event({"type": "party", "pub": other, "nick": m["nick"], "tag": m["pub"][:4], "ts": m["ts"], "party": c})
                 return True
+            if d.get("file") or d.get("facc") or d.get("fdone"):  # file transfer handshakes, only between friends
+                if not sent and notify and other in self.friends:
+                    self._file_dm(other, d)
+                return True
             if d.get("add"):  # a friend-add notice, not a message
                 if not sent and notify and m["ts"] not in self._adds:
                     self._adds.add(m["ts"])
@@ -485,6 +613,243 @@ class Node:
                 self._event({"type": "dm", **item, "friend": other in self.friends})
             return True
         return False
+
+    # ---------- public profiles ----------
+    @staticmethod
+    def _recent_clean(recent):
+        out = []
+        for r in recent if isinstance(recent, list) else []:
+            if not isinstance(r, dict) or r.get("k") not in PROFILE_KINDS:
+                continue
+            n = str(r.get("n") or "").replace("\n", " ").strip()[:80]
+            u = r.get("u") if isinstance(r.get("u"), str) and re.match(r"^https://", r.get("u") or "") and len(r["u"]) <= 300 else ""
+            if n:
+                out.append({"k": r["k"], "n": n, "u": u})
+            if len(out) >= 12:
+                break
+        return out
+
+    def set_profile(self, public, recent=None, now=""):
+        """Public: people see you as online and can open your profile (what you watched and listened to lately). Off by default."""
+        self.settings["public"] = bool(public)
+        if recent is not None:
+            self.settings["recent"] = self._recent_clean(recent)
+        self.settings["now"] = str(now or "")[:80]
+        self._save_json("chat-settings.json", self.settings)
+        self._profile_send()
+
+    def _profile_send(self):
+        if not self.key:
+            return
+        on = bool(self.settings.get("public"))
+        body = {"v": PROTO, "t": "prof", "ch": LOBBY, "nick": self.nick, "pub": self.pub, "ts": now_ms(), "on": 1 if on else 0}
+        if on:
+            body.update(x=self.xpub, a=self.onion if self.mode == "tor" and self.onion else "", now=self.settings.get("now", ""), r=list(self.settings.get("recent") or []))
+            while len(canon(body)) > 3800 and body["r"]:
+                body["r"].pop()
+        self._accept({"t": "prof", "m": body, "sig": self._sign(body)}, None)
+
+    def profile(self, pub):
+        with self.lock:
+            f = self.profiles.get(pub)
+            if pub == self.pub:
+                f = {"nick": self.nick, "on": 1 if self.settings.get("public") else 0, "r": self.settings.get("recent") or [], "now": self.settings.get("now", ""), "seen": time.time()}
+            if not f or not f.get("on"):
+                return {"pub": pub, "public": False, "friend": pub in self.friends}
+            return {"pub": pub, "nick": f["nick"], "tag": pub[:4], "public": True, "online": time.time() - f["seen"] < 200,
+                    "now": f.get("now", ""), "recent": f.get("r", []), "friend": pub in self.friends, "me": pub == self.pub, "canAdd": bool(f.get("x"))}
+
+    # ---------- sending files to friends ----------
+    def _who(self, conn):
+        """Tell a portal we're connected to which account we are, so files for us can come straight down this link."""
+        if not self.key or not conn.peer_id:
+            return
+        body = {"t": "who", "pub": self.pub, "nick": self.nick, "to": conn.peer_id, "ts": now_ms()}
+        conn.send((json.dumps({"t": "who", "m": body, "sig": self._sign(body)}) + "\n").encode())
+
+    def _file_ev(self, f, **extra):
+        self._event({"type": "file", "id": f["id"], "pub": f["pub"], "nick": self.friends.get(f["pub"], {}).get("nick", "?"), "name": f["name"], "size": f["size"],
+                     "done": f.get("done", 0), "state": f["state"], "dir": f["dir"], "error": f.get("error", ""), **extra})
+
+    def files_list(self):
+        with self.lock:
+            return [{k: f.get(k) for k in ("id", "pub", "name", "size", "done", "state", "dir", "error")} | {"nick": self.friends.get(f["pub"], {}).get("nick", "?")}
+                    for f in sorted(self.files.values(), key=lambda f: -f["t"])][:50]
+
+    def send_file(self, pub, path, name):
+        if not self.key:
+            raise ChatError("Sign in to the portal chat first")
+        if pub not in self.friends:
+            raise ChatError("Files go to friends only")
+        size = os.path.getsize(path)
+        if size > FILE_MAX:
+            raise ChatError("Files can be up to 2 GB")
+        h = hashlib.sha256()
+        with open(path, "rb") as fh:
+            for b in iter(lambda: fh.read(1 << 20), b""):
+                h.update(b)
+        fid, key = os.urandom(8).hex(), AESGCM.generate_key(256)
+        name = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", os.path.basename(name or "file"))[:180] or "file"
+        f = {"id": fid, "pub": pub, "name": name, "size": size, "sha": h.hexdigest(), "key": key, "path": path, "state": "offered", "dir": "out", "done": 0, "t": time.time()}
+        with self.lock:
+            self.files[fid] = f
+        self._send_dm(pub, {"file": {"id": fid, "name": name, "size": size, "sha": f["sha"], "k": key.hex()}})
+        self._file_ev(f)
+        return fid
+
+    def answer_file(self, fid, ok):
+        f = self.files.get(fid)
+        if not f or f["dir"] != "in" or f["state"] != "offered":
+            raise ChatError("That file offer has gone")
+        if ok:
+            os.makedirs(_downloads(), exist_ok=True)
+            f["path"] = os.path.join(_downloads(), f["id"] + ".part")
+            f["fh"] = open(f["path"], "wb")
+            f["h"] = hashlib.sha256()
+            f["state"], f["next"] = "waiting", 0
+        else:
+            f["state"] = "declined"
+        self._send_dm(f["pub"], {"facc": {"id": fid, "ok": 1 if ok else 0}})
+        addr = self.friends.get(f["pub"], {}).get("addr")
+        if ok and addr:
+            self.peer(addr)
+        self._file_ev(f)
+
+    def cancel_file(self, fid):
+        f = self.files.get(fid)
+        if f and f["state"] in ("offered", "waiting", "sending", "receiving"):
+            self._file_fail(f, "Cancelled", tell=True)
+
+    def _file_fail(self, f, why, tell=False):
+        f["state"], f["error"] = "failed", why
+        fh = f.pop("fh", None)
+        if fh:
+            fh.close()
+            try:
+                os.remove(f["path"])
+            except OSError:
+                pass
+        if tell:
+            try:
+                self._send_dm(f["pub"], {"fdone": {"id": f["id"], "ok": 0, "why": why[:80]}})
+            except Exception:
+                pass
+        self._file_ev(f)
+
+    def _conn_for(self, pub):
+        with self.lock:
+            return next((c for c in self.conns if c.ready and c.pub == pub), None)
+
+    def _file_push(self, f):
+        """Send the file straight to the friend's portal over a direct link, encrypted with a key only the two of you have."""
+        pub, end = f["pub"], time.time() + 120
+        f["state"] = "connecting"
+        self._file_ev(f)
+        c = self._conn_for(pub)
+        while not c and time.time() < end and f["state"] == "connecting":
+            addr = self.friends.get(pub, {}).get("addr")
+            if addr:
+                self.peer(addr)
+            for _ in range(20):
+                time.sleep(0.5)
+                c = self._conn_for(pub)
+                if c:
+                    break
+        if not c:
+            if f["state"] == "connecting":
+                self._file_fail(f, "Couldn't reach them directly. Both of you need the portal open; in private mode, add each other with friend codes so your portals know each other's address.", tell=True)
+            return
+        f["state"] = "sending"
+        aes, i, last = AESGCM(f["key"]), 0, 0
+        try:
+            with open(f["path"], "rb") as fh:
+                while f["state"] == "sending":
+                    b = fh.read(FILE_CHUNK)
+                    if not b:
+                        break
+                    n = os.urandom(12)
+                    ct = aes.encrypt(n, b, f"{f['id']}:{i}".encode())
+                    c.send((json.dumps({"t": "fc", "id": f["id"], "i": i, "n": n.hex(), "b": base64.b64encode(ct).decode()}) + "\n").encode())
+                    if c not in self.conns:
+                        raise OSError("link closed")
+                    i += 1
+                    f["done"] += len(b)
+                    if time.time() - last > 0.5:
+                        last = time.time()
+                        self._file_ev(f)
+            if f["state"] == "sending":
+                c.send((json.dumps({"t": "fe", "id": f["id"], "i": i}) + "\n").encode())
+                f["state"] = "checking"
+                self._file_ev(f)
+        except OSError:
+            self._file_fail(f, "The link to them dropped. Try sending it again.")
+
+    def _file_chunk(self, conn, d):
+        f = self.files.get(d.get("id") if isinstance(d.get("id"), str) else "")
+        if not f or f["dir"] != "in" or f["pub"] != conn.pub or f["state"] not in ("waiting", "receiving"):
+            return False
+        if d.get("t") == "fe":
+            fh = f.pop("fh", None)
+            if fh:
+                fh.close()
+            if f["done"] != f["size"] or f["h"].hexdigest() != f["sha"]:
+                self._file_fail(f, "The file arrived damaged. Ask them to send it again.", tell=True)
+                return True
+            dest, k = os.path.join(_downloads(), f["name"]), 1
+            while os.path.exists(dest):
+                stem, ext = os.path.splitext(f["name"])
+                dest, k = os.path.join(_downloads(), f"{stem} ({k}){ext}"), k + 1
+            os.replace(f["path"], dest)
+            f["path"], f["state"] = dest, "done"
+            self._send_dm(f["pub"], {"fdone": {"id": f["id"], "ok": 1}})
+            self._file_ev(f, path=dest)
+            return True
+        try:
+            if d.get("i") != f["next"]:
+                raise ValueError("out of order")
+            b = AESGCM(f["key"]).decrypt(bytes.fromhex(d["n"]), base64.b64decode(d["b"]), f"{f['id']}:{f['next']}".encode())
+        except Exception:
+            self._file_fail(f, "The file arrived damaged. Ask them to send it again.", tell=True)
+            return True
+        if f["done"] + len(b) > f["size"]:
+            self._file_fail(f, "They sent more than they said. Stopped.", tell=True)
+            return True
+        f["fh"].write(b)
+        f["h"].update(b)
+        f["done"] += len(b)
+        f["next"] += 1
+        if f["state"] != "receiving" or time.time() - f.get("ev", 0) > 0.5:
+            f["state"], f["ev"] = "receiving", time.time()
+            self._file_ev(f)
+        return True
+
+    def _file_dm(self, other, d):
+        o, a, e = d.get("file"), d.get("facc"), d.get("fdone")
+        if isinstance(o, dict):
+            fid = str(o.get("id", ""))
+            if not re.fullmatch(r"[0-9a-f]{16}", fid) or fid in self.files or not re.fullmatch(r"[0-9a-f]{64}", str(o.get("k", ""))) \
+                    or not re.fullmatch(r"[0-9a-f]{64}", str(o.get("sha", ""))) or not isinstance(o.get("size"), int) or not 0 <= o["size"] <= FILE_MAX:
+                return
+            name = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", os.path.basename(str(o.get("name") or "file")))[:180].strip(". ") or "file"
+            f = {"id": fid, "pub": other, "name": name, "size": o["size"], "sha": o["sha"], "key": bytes.fromhex(o["k"]), "state": "offered", "dir": "in", "done": 0, "t": time.time()}
+            self.files[fid] = f
+            self._file_ev(f)
+        elif isinstance(a, dict):
+            f = self.files.get(str(a.get("id", "")))
+            if f and f["dir"] == "out" and f["pub"] == other and f["state"] == "offered":
+                if a.get("ok"):
+                    threading.Thread(target=self._file_push, args=(f,), daemon=True).start()
+                else:
+                    f["state"] = "declined"
+                    self._file_ev(f)
+        elif isinstance(e, dict):
+            f = self.files.get(str(e.get("id", "")))
+            if f and f["pub"] == other and f["state"] not in ("done", "failed", "declined"):
+                if e.get("ok") and f["dir"] == "out":
+                    f["state"], f["done"] = "done", f["size"]
+                    self._file_ev(f)
+                elif not e.get("ok"):
+                    self._file_fail(f, "They cancelled" if str(e.get("why", "")) == "Cancelled" else str(e.get("why") or "It didn't arrive")[:200])
 
     def set_mode(self, mode):
         if mode not in ("tor", "direct"):
@@ -536,8 +901,20 @@ class Node:
             self.cond.notify_all()
 
     def _valid(self, m):
-        if not isinstance(m, dict) or m.get("v") != PROTO or m.get("t") not in ("msg", "here", "dm"):
+        if not isinstance(m, dict) or m.get("v") != PROTO or m.get("t") not in ("msg", "here", "dm", "prof"):
             return False
+        if m["t"] == "prof":
+            r = m.get("r", [])
+            if m.get("ch") != LOBBY or m.get("on") not in (0, 1) or not isinstance(r, list) or len(r) > 12:
+                return False
+            if any(not isinstance(x, dict) or x.get("k") not in PROFILE_KINDS or not isinstance(x.get("n"), str) or not isinstance(x.get("u", ""), str) for x in r):
+                return False
+            if m.get("x") is not None and not re.fullmatch(r"[0-9a-f]{64}", str(m.get("x"))):
+                return False
+            if m.get("a") and not ONION_RE.match(str(m.get("a"))):
+                return False
+            if not isinstance(m.get("now", ""), str) or len(m.get("now", "")) > 80:
+                return False
         if m["t"] == "dm":
             ks = m.get("keys")
             if m.get("ch") != DM or not isinstance(ks, list) or not 1 <= len(ks) <= 4:
@@ -582,13 +959,18 @@ class Node:
                 self.presence[ch][m["pub"]] = (m["nick"], time.time() if age < 300_000 else time.time() - age / 1000)
             if m["t"] in ("msg", "dm"):
                 self.history[ch].append({"m": m, "sig": sig})
+            if m["t"] == "prof":
+                old = self.profiles.get(m["pub"])
+                if not old or old["ts"] <= m["ts"]:
+                    self.profiles[m["pub"]] = {"nick": m["nick"], "on": m["on"], "x": m.get("x"), "a": m.get("a") or "", "r": self._recent_clean(m.get("r")),
+                                               "now": m.get("now", ""), "ts": m["ts"], "seen": time.time() if age < 300_000 else time.time() - age / 1000, "pkt": pkt}
         if m["t"] == "dm":
             with self.lock:
                 self._open_dm(m)
         if m["t"] == "msg" and ch in self.joined:
             self._event({"type": "msg", "ch": ch, "nick": m["nick"], "tag": short(m["pub"]), "pub": m["pub"], "ts": m["ts"], "text": m["text"],
                          "kind": m.get("kind", "say"), "mine": m["pub"] == self.pub, "old": age > 120_000})
-        if age < (24 if ch == DM else 2) * 3600_000:  # pass on recent things only
+        if age < (24 * 3600_000 if ch == DM else 600_000 if m["t"] == "prof" else 2 * 3600_000):  # pass on recent things only
             line = (json.dumps({"t": "pkt", "p": pkt}) + "\n").encode()
             with self.lock:
                 targets = [c for c in self.conns if c is not src and c.ready and (ch in c.chans or ch in (LOBBY, DM))]
@@ -783,6 +1165,12 @@ class Node:
             if tick % 12 == 0:  # every minute
                 for ch in list(self.joined):
                     self._here(ch)
+                if self.settings.get("public"):
+                    self._profile_send()
+                with self.lock:
+                    for p, f in list(self.profiles.items()):
+                        if time.time() - f["seen"] > 900:
+                            del self.profiles[p]
                 with self.lock:
                     ready = [c for c in self.conns if c.ready]
                     pex = [a for a, k in self.known.items() if k["fail"] < 3 and (ONION_RE.match(a) or self.mode == "direct")][-40:]
@@ -884,6 +1272,7 @@ class Node:
     def _sync(self, conn, chans):
         with self.lock:
             pkts = [p for ch in chans if ch in self.history for p in list(self.history[ch])[-60:]]
+            pkts += [f["pkt"] for f in self.profiles.values() if f.get("on") and now_ms() - f["ts"] < 300_000][:200]
         for p in pkts:
             conn.send((json.dumps({"t": "pkt", "p": p}) + "\n").encode())
 
@@ -918,6 +1307,7 @@ class Conn:
         self.chans = set()
         self.ready = False
         self.peer_id = None
+        self.pub = None          # the account on the other end, once it has said so (signed)
         self.wlock = threading.Lock()
         self.budget, self.budget_t = 60.0, time.time()
 
@@ -965,12 +1355,6 @@ class Conn:
 
     def _handle(self, line):
         n = self.node
-        t = time.time()
-        self.budget = min(60.0, self.budget + (t - self.budget_t) * 3)  # about 3 packets a second, bursts of 60
-        self.budget_t = t
-        self.budget -= 1
-        if self.budget < 0:
-            return False
         try:
             d = json.loads(line)
         except ValueError:
@@ -978,6 +1362,15 @@ class Conn:
         if not isinstance(d, dict):
             return False
         kind = d.get("t")
+        if kind in ("fc", "fe") and self.ready and self.pub and self.pub in n.friends:
+            if n._file_chunk(self, d):
+                return True  # a file a friend is sending us: not counted against the chat rate limit
+        t = time.time()
+        self.budget = min(60.0, self.budget + (t - self.budget_t) * 3)  # about 3 packets a second, bursts of 60
+        self.budget_t = t
+        self.budget -= 1
+        if self.budget < 0:
+            return False
         if kind == "hello":
             if d.get("app") != "kha-infotec-portal" or d.get("v") != PROTO or d.get("node") == n.node_id or not isinstance(d.get("node"), str):
                 return False  # someone else's protocol, or ourselves
@@ -999,12 +1392,23 @@ class Conn:
             n._sync(self, (self.chans & n.joined) | {DM})
             for ch in list(n.joined):  # say we're here, so friends see us online straight away
                 n._here(ch)
+            n._who(self)
         elif not self.ready:
             return False
         elif kind == "chans":
             before = set(self.chans)
             self._set_chans(d.get("chans"))
             n._sync(self, (self.chans - before) & n.joined)
+        elif kind == "who" and isinstance(d.get("m"), dict) and isinstance(d.get("sig"), str):
+            m = d["m"]
+            if m.get("to") == n.node_id and isinstance(m.get("ts"), int) and abs(now_ms() - m["ts"]) < 600_000 \
+                    and isinstance(m.get("pub"), str) and re.fullmatch(r"[0-9a-f]{64}", m["pub"]) and n._verify(m, d["sig"]):
+                self.pub = m["pub"]
+                f = n.friends.get(self.pub)
+                if f is not None and n.mode == "tor" and self.addr and ONION_RE.match(self.addr) and f.get("addr") != self.addr:
+                    with n.lock:
+                        f["addr"] = self.addr  # remember where a friend's portal lives, for next time
+                        n._save_json("chat-friends.json", n.friends)
         elif kind == "pkt" and isinstance(d.get("p"), dict):
             n._accept(d["p"], self)
         elif kind == "pex" and isinstance(d.get("peers"), list):

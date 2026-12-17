@@ -124,7 +124,13 @@ Talk in any #channel (#melbourne, #sydney, or one you make with `/join #name`) w
 
 The **Friends** box under the Stream List holds people you add with their friend code (press **+ Add** to see and copy yours). Click a friend to talk privately; messages and links are **end-to-end encrypted** to your friend's key, so the portals that pass them along can't read them. Friends who are online have a green dot. If someone who isn't your friend writes to you, they show at the top of the box with an **Add** button. Right-click a friend to remove them. In the browser, **✉ Send** shares the page you're on with a friend.
 
-Commands: just type to talk, `/me waves`, `/join #channel`, `/peers`, `/connect address`, `/ignore name#tag`, `/link url` and `/close` in a private chat, `/logout`. `/search words` searches streams. `python server.py --no-p2p` switches the chat off; `--chat-port 7000` uses another port. Needs the `cryptography` package, which `start-kha-portal.bat` installs the first time.
+**Staying signed in:** tick **Keep me signed in on this computer** when you sign in, and the portal signs you in by itself next time. Windows locks the saved keys to your Windows account; a Mac keeps them in your keychain. **Sign out** forgets them.
+
+**Public profile (off by default):** under Options → Portal chat account, a public profile shows you as **online** to everyone on the portal network (in the Friends box under **Online now**) and lets people open your profile: what's playing now and what you've watched and listened to lately (films, TV, radio, podcasts, audiobooks and Archive finds). It never shares the web pages you visit or torrents. Click a name in chat or in Online now to open their profile, play what they played, or **+ Add friend**.
+
+**Sending files:** in a private chat with a friend, press **📎 send a file** (or type `/file`). They get an Accept / Decline card; the file goes straight from your portal to theirs, encrypted with a key only the two of you have, with a progress bar in the corner. It lands in **Downloads → KHA Portal**. Up to 2 GB. Both of you need the portal open; in private mode, add each other with friend codes so your portals know each other's private address.
+
+Commands: just type to talk, `/me waves`, `/join #channel`, `/peers`, `/connect address`, `/ignore name#tag`, `/profile name`, `/link url`, `/file` and `/close` in a private chat, `/logout`. `/search words` searches streams. `python server.py --no-p2p` switches the chat off; `--chat-port 7000` uses another port. Needs the `cryptography` package, which `start-kha-portal.bat` installs the first time.
 
 ## Themes
 
