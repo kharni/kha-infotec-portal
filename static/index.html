@@ -3835,7 +3835,7 @@ async function loadEntry(entry) {
   if (entry.media === "podcasts" || entry.media === "books") { br.page = { media: 1 }; br.url = ""; br.title = entry.media === "books" ? "Audiobooks" : "Podcasts"; bChrome(entry); renderBTabs(); setStatus(entry.media === "books" ? "Free audiobooks and your own" : "Podcasts from anywhere"); lsnOpen(entry.media, entry.q); return; }
   if (entry.media === "storage") { br.page = { media: 1 }; br.url = ""; br.title = "Storage"; bChrome(entry); renderBTabs(); setStatus("What the portal keeps on this computer"); storageOpen(); return; }
   if (entry.media === "github") { br.page = { media: 1 }; br.url = ""; br.title = "GitHub"; bChrome(entry); renderBTabs(); setStatus("Trending and most-starred projects on GitHub"); ghOpen(entry.q); return; }
-  if (entry.media === "archive") { br.page = { media: 1 }; br.url = ""; br.title = "Archive"; bChrome(entry); renderBTabs(); setStatus("The Internet Archive: films, books, music, software and old web pages"); iaOpen(entry.q); return; }
+  if (entry.media === "archive") { br.page = { media: 1 }; br.url = ""; br.title = "Archive"; bChrome(entry); renderBTabs(); setStatus("The Internet Archive: films, books, music, software and old web pages"); iaOpen(entry.q, entry.ia); return; }
   if (entry.media === "privacy") { br.page = { media: 1 }; br.url = ""; br.title = "Privacy"; bChrome(entry); renderBTabs(); setStatus("What's blocked, what's on, what stays here"); privacyOpen(); return; }
   if (entry.media) { br.page = { media: 1 }; br.url = ""; br.title = entry.media === "tv" ? "📺 TV" : "📻 Radio"; bChrome(entry); renderBTabs(); setStatus(entry.media === "tv" ? "Free live TV from around the world" : "Live radio from around the world"); awOpen(entry.media, entry.q); return; }
   if (entry.url && mediaMeta[entry.url]) { playMedia(mediaMeta[entry.url]); br.page = { media: 1 }; bChrome(entry); renderBTabs(); awOpen(mediaMeta[entry.url].type, ""); return; }
@@ -4475,13 +4475,27 @@ const IA_SHELVES = [["feature_films", "Feature films", "🎞"], ["classic_tv", "
   ["softwarelibrary_msdos_games", "MS-DOS games", "💾"], ["consolelivingroom", "Console Living Room", "🎮"], ["computermagazines", "Computer magazines", "📰"], ["nasa", "NASA", "🚀"],
   ["americana", "American libraries", "📚"], ["gutenberg", "Project Gutenberg", "📖"], ["podcasts", "Podcasts", "🎙"], ["tvnews", "TV news", "📡"]];
 const iaApi = (path, params) => lsnApi(`/api/archive/${path}?` + new URLSearchParams(params));
-function iaOpen(q) {
-  if (q != null && q !== ia.q) { ia.q = q; ia.page = 1; ia.item = null; }
+// Every Archive page (home, a search, a shelf, an item) is its own step in the browser history, so Back goes back a page.
+const iaState = () => ({ q: ia.q, type: ia.type, coll: ia.coll, collName: ia.collName, item: ia.item ? ia.item.id : "" });
+const iaHomeNow = (e) => !e || (!e.q && !(e.ia && (e.ia.type || e.ia.coll || e.ia.item)));
+function iaNav(st) {
+  st = { q: "", type: "", coll: "", collName: "", item: "", ...st };
+  if (tab !== "browse") showTab("browse");
+  const entry = { media: "archive", q: st.q, ia: st };
+  br.hist = br.hist.slice(0, br.idx + 1); br.hist.push(entry); br.idx = br.hist.length - 1; loadEntry(entry);
+}
+function iaOpen(q, st) {
+  st = st || { q: q || "", type: "", coll: "", collName: "", item: "" };
+  const same = ia.q === st.q && ia.type === st.type && ia.coll === st.coll;
+  Object.assign(ia, { q: st.q || "", type: st.type || "", coll: st.coll || "", collName: st.collName || "" });
+  if (!same) { ia.page = 1; ia.res = null; }
+  if (!st.item) ia.item = null;
   $("bView").innerHTML = `<div class="ia"><div class="ia-head"><h1 class="vh">Archive</h1><span class="ia-logo">🏛 Archive</span>
       <form id="iaF" class="lsn-q"><input id="iaQ" value="${esc(ia.q)}" placeholder="Search the Internet Archive: films, books, music, software, old websites…" aria-label="Search the Internet Archive"><button><b>Search</b></button></form></div>
     <div class="pills" id="iaTypes">${IA_TYPES.map(([k, l]) => `<button class="pill${ia.type === k ? " on" : ""}" data-iat="${k}">${l}</button>`).join("")}${ia.coll ? `<button class="pill on" data-iacoll="">${esc(ia.collName || ia.coll)} ×</button>` : ""}</div>
     <div id="iaMain"></div></div>`;
-  ia.item ? iaItemDraw() : (ia.q || ia.type || ia.coll) ? iaSearch() : iaHome();
+  if (st.item) { if (ia.item && ia.item.id === st.item) iaItemDraw(); else iaItem(st.item); }
+  else (ia.q || ia.type || ia.coll) ? (same && ia.res ? iaSearchDraw() : iaSearch()) : iaHome();
 }
 function iaHome() {
   const m = $("iaMain"); if (!m) return;
@@ -4495,12 +4509,18 @@ async function iaSearch(more) {
   if (!more && looksLikeUrl(ia.q)) iaWayback(ia.q);
   try {
     const d = await iaApi("search", { q: ia.q, type: ia.type, page: ia.page, coll: ia.coll }); if (my !== ia.busy) return;
-    ia.res = more && ia.res ? { ...d, items: ia.res.items.concat(d.items) } : d;
+    ia.res = more && ia.res ? { ...d, items: ia.res.items.concat(d.items) } : d; iaSearchDraw();
+  } catch (e) { if (my === ia.busy) m.innerHTML = `<p>${esc(e.message)}</p>`; }
+}
+function iaSearchDraw() {
+  const m = $("iaMain"), d = ia.res; if (!m || !d) return;
+  {
+    if (!$("iaWb") && looksLikeUrl(ia.q)) { m.innerHTML = `<div id="iaWb"></div>`; iaWayback(ia.q); }
     const wb = $("iaWb") ? $("iaWb").outerHTML : "";
     m.innerHTML = wb + `<h3 class="ia-h">${fmt.format(d.total)} result${d.total === 1 ? "" : "s"}${ia.q ? ` for “${esc(ia.q)}”` : ""}${ia.coll ? ` in ${esc(ia.collName || ia.coll)}` : ""}</h3>
       <div class="lsn-grid">${ia.res.items.map((it, i) => `<div class="lc ia-it" data-iai="${i}" tabindex="0" title="${esc(it.title)}"><img src="https://archive.org/services/img/${encodeURIComponent(it.id)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'🏛'}))"><b>${esc(it.title)}</b><span class="hint">${esc([iaKind(it.type), it.year, it.author].filter(Boolean).join(" · "))}</span></div>`).join("")}</div>
       ${ia.res.items.length < d.total && ia.res.items.length < 2400 ? `<div class="row" style="justify-content:center;margin:14px"><button id="iaMore">Show more</button></div>` : ""}`;
-  } catch (e) { if (my === ia.busy) m.innerHTML = `<p>${esc(e.message)}</p>`; }
+  }
 }
 const iaKind = (t) => ({ movies: "Video", audio: "Audio", texts: "Book", software: "Software", image: "Image", etree: "Live music", collection: "Collection", data: "Data", web: "Web" })[t] || t || "";
 async function iaWayback(u) {
@@ -4539,10 +4559,10 @@ function iaWatch(i) {
 }
 $("bView").addEventListener("click", (e) => {
   const t = e.target; if (!t.closest(".ia")) return;
-  const ty = t.closest("[data-iat]"); if (ty) { ia.type = ty.dataset.iat; ia.page = 1; ia.item = null; iaOpen(); return; }
-  const co = t.closest("[data-iacoll]"); if (co) { ia.coll = co.dataset.iacoll; ia.collName = co.dataset.name || ""; ia.q = co.dataset.iacoll ? "" : ia.q; ia.page = 1; ia.item = null; iaOpen(); return; }
-  const it = t.closest("[data-iai]"); if (it) { const x = ia.res.items[+it.dataset.iai]; if (x.type === "collection") { ia.coll = x.id; ia.collName = x.title; ia.q = ""; ia.page = 1; iaOpen(); } else iaItem(x.id); return; }
-  if (t.closest("[data-iaback]")) { ia.item = null; iaOpen(); return; }
+  const ty = t.closest("[data-iat]"); if (ty) { iaNav({ ...iaState(), type: ty.dataset.iat, item: "" }); return; }
+  const co = t.closest("[data-iacoll]"); if (co) { iaNav({ ...iaState(), coll: co.dataset.iacoll, collName: co.dataset.name || "", q: co.dataset.iacoll ? "" : ia.q, item: "" }); return; }
+  const it = t.closest("[data-iai]"); if (it) { const x = ia.res.items[+it.dataset.iai]; if (x.type === "collection") iaNav({ ...iaState(), coll: x.id, collName: x.title, q: "", item: "" }); else iaNav({ ...iaState(), item: x.id }); return; }
+  if (t.closest("[data-iaback]")) { const pv = br.hist[br.idx - 1]; if (pv && pv.media === "archive") $("bBack").click(); else iaNav({ ...iaState(), item: "" }); return; }
   if (t.closest("#iaMore")) { ia.page++; iaSearch(true); return; }
   const a = t.closest("[data-iaaud]"); if (a) { iaAudioPlay(+a.dataset.iaaud); return; }
   const w = t.closest("[data-iawatch]"); if (w) { iaWatch(+w.dataset.iawatch); return; }
@@ -4550,7 +4570,7 @@ $("bView").addEventListener("click", (e) => {
   if (t.closest("[data-iasave]")) { openPicker({ url: ia.item.link, title: ia.item.title }); return; }
   if (t.closest("[data-iaembed]")) { const h = t.closest(".ia-item"); h.insertAdjacentHTML("afterbegin", `<div class="ia-embed"><iframe src="${esc(ia.item.embed)}" allowfullscreen title="${esc(ia.item.title)}"></iframe></div>`); t.closest("[data-iaembed]").remove(); }
 });
-$("bView").addEventListener("submit", (e) => { if (e.target.id !== "iaF") return; e.preventDefault(); ia.q = $("iaQ").value.trim(); ia.page = 1; ia.item = null; if (ia.q) { ia.coll = ""; } iaOpen(); });
+$("bView").addEventListener("submit", (e) => { if (e.target.id !== "iaF") return; e.preventDefault(); const q = $("iaQ").value.trim(); iaNav({ ...iaState(), q, coll: q ? "" : ia.coll, collName: q ? "" : ia.collName, item: "" }); });
 
 /* ---------- GitHub: trending and most-starred repositories ---------- */
 const gh = { kind: "trending", period: "week", lang: "", q: "", list: [], busy: 0, rd: {} };
@@ -4689,10 +4709,15 @@ function goHub(h) {
     if (cur && (cur.media || cur.drive)) { const i = BT.tabs.findIndex(t => { const x = t.hist[t.idx]; return !x || !(x.media || x.drive); }); if (i >= 0) switchBTab(i); else openBTab(); }
     renderHub(); return;
   }
+  if (h === "archive") {
+    showTab("browse"); const isA = (x) => x && x.media === "archive";
+    if (!isA(br.hist[br.idx])) { const i = BT.tabs.findIndex(t => isA(t.hist[t.idx])); if (i >= 0) switchBTab(i); }
+    if (isA(br.hist[br.idx])) { if (!iaHomeNow(br.hist[br.idx])) iaNav({}); renderHub(); return; }
+  }
   goSection(hubLast[h] && HUBSEC[h].includes(hubLast[h]) ? hubLast[h] : HUBSEC[h][0]);
 }
 document.querySelectorAll(".tb[data-hub]").forEach(b => b.addEventListener("click", () => goHub(b.dataset.hub)));
-$("hubBar").addEventListener("click", (e) => { const b = e.target.closest("[data-hubgo]"); if (b) goSection(b.dataset.hubgo); });
+$("hubBar").addEventListener("click", (e) => { const b = e.target.closest("[data-hubgo]"); if (b) b.dataset.hubgo === "go:archive:" ? goHub("archive") : goSection(b.dataset.hubgo); });
 document.addEventListener("keydown", (e) => {
   if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
   const h = ["browse", "watch", "listen", "chat", "drive", "archive", "github"][+e.key - 1]; if (h && /^[1-7]$/.test(e.key)) { e.preventDefault(); goHub(h); }
