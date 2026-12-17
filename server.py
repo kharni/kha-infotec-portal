@@ -1306,7 +1306,12 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                     return self._json({"error": "Binge is switched off (--no-binge)"}, 501)
                 binge.DATA_DIR = DATA_DIR
                 try:
+                    if self.path.startswith("/api/binge/now"):
+                        room = (urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("room") or [""])[0]
+                        return self._json(binge.now(room), 200)
                     return self._json(binge.rooms(force="force=1" in self.path), 200)
+                except ValueError as e:
+                    return self._json({"error": str(e)}, 404)
                 except Exception as e:
                     return self._json({"error": f"Couldn't reach CyTube ({e.__class__.__name__})"}, 502)
             if self.path.startswith("/api/weather"):

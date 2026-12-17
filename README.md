@@ -38,7 +38,7 @@ The top bar has five hubs. Each one has its own row of sections under it.
 
 ## Binge
 
-**Binge** (under Watch) is a wall of the public CyTube rooms that play shows and films around the clock: The Simpsons, American Dad, Futurama, Star Trek, cult horror and more. Each one shows its poster, how many people are watching and what's on right now. Search, sort by most watched or A–Z, and pin favourites to the front. Click a room to watch along and chat in its own window (CyTube doesn't allow its rooms inside other pages). Rooms are run by their owners. Adult rooms are left out. Start with `--no-binge` to switch it off.
+**Binge** (under Watch) is a wall of the public CyTube rooms that play shows and films around the clock: The Simpsons, American Dad, Futurama, Star Trek, cult horror and more. Each one shows its poster, how many people are watching and what's on right now. Search, sort by most watched or A–Z, and pin favourites to the front. Click a room and it plays right there at the top of Binge, in step with the room, and moves on to the next episode when the room does. Room files play in the portal's own player (so the mini player and Cast work too) and YouTube rooms in an embed. **💬 Room chat** opens CyTube's own page with the room's chat. Rooms are run by their owners. Adult rooms are left out. Start with `--no-binge` to switch it off.
 
 ## Cast to TV
 

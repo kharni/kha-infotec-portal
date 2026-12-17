@@ -21,7 +21,7 @@ _cache = {"at": 0, "rooms": []}
 _posters = {}
 DATA_DIR = None
 
-ADULT = re.compile(r"18\s*\+|\+\s*18|nsfw|porn|xxx|\bjav\b|hentai|onlyfans|nud[ei]|\bsex|fuck|\bcum|goon|step\s*(daughter|sis|mom)|teen|bbw|pmv|\banal\b|milf|"
+ADULT = re.compile(r"gay\s*dungeon|18\s*\+|\+\s*18|nsfw|porn|xxx|\bjav\b|hentai|onlyfans|nud[ei]|\bsex|fuck|\bcum|goon|step\s*(daughter|sis|mom)|teen|bbw|pmv|\banal\b|milf|"
                    r"teaser|bikini|\bbbc\b(?!.?(one|two|news|earth|america))|nigg|faggot|retard|hardcore|digital\s*desire|new sensations|raw video", re.I)
 SLUG_NOISE = re.compile(r"[-_ ]?(zaelesh|show|channel|tv|uncut)$", re.I)
 
@@ -161,3 +161,121 @@ def rooms(force=False):
         posters = dict(_posters)
     _save_known(known, posters)
     return {"rooms": out, "at": _cache["at"]}
+
+
+# ---------- what a room is playing right now, so it plays inside the portal ----------
+
+_now = {}
+QUALITY = ("2160", "1440", "1080", "720", "540", "480", "360", "240")
+
+
+def _server(slug):
+    d = json.loads(_get(f"{HOME}socketconfig/{urllib.parse.quote(slug)}.json"))
+    servers = d.get("servers") or []
+    pick = next((s for s in servers if s.get("secure")), None) or (servers[0] if servers else None)
+    if not pick or not re.match(r"^https?://[a-z0-9.-]+\.cytu\.be(:\d+)?$|^https?://cytu\.be(:\d+)?$", pick.get("url", "")):
+        raise ValueError("CyTube didn't say where this room lives")
+    return pick["url"]
+
+
+def _join(slug, wait=8.0):
+    """Join the room as a guest over socket.io (long-polling, like CyTube's own page) and read the media it announces."""
+    import http.cookiejar
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    base = _server(slug) + "/socket.io/?EIO=4&transport=polling"
+    hdr = {"User-Agent": UA, "Origin": "https://cytu.be", "Referer": f"{HOME}r/{slug}"}
+
+    def get(sid=None):
+        u = base + (f"&sid={sid}" if sid else "") + f"&t={int(time.time() * 1000)}"
+        with op.open(urllib.request.Request(u, headers=hdr), timeout=wait + 5) as r:
+            return r.read(2_000_000).decode("utf-8", "replace")
+
+    def post(sid, body):
+        with op.open(urllib.request.Request(base + f"&sid={sid}", data=body.encode(), method="POST", headers={**hdr, "Content-Type": "text/plain;charset=UTF-8"}), timeout=10) as r:
+            return r.read(1000)
+    h = get()
+    sid = json.loads(h[h.index("{"):])["sid"]
+    post(sid, "40")
+    get(sid)
+    post(sid, "42" + json.dumps(["joinChannel", {"name": slug}]))
+    media, upd, err = None, None, None
+    end = time.time() + wait
+    try:
+        while time.time() < end and not (media and upd):
+            for pkt in get(sid).split("\x1e"):
+                if pkt == "2":
+                    post(sid, "3")
+                elif pkt.startswith("42"):
+                    try:
+                        ev = json.loads(pkt[2:])
+                    except ValueError:
+                        continue
+                    if ev[0] == "changeMedia":
+                        media = ev[1]
+                    elif ev[0] == "mediaUpdate":
+                        upd = ev[1]
+                    elif ev[0] in ("errorMsg", "needPassword", "kick"):
+                        err = ev[1].get("msg") if isinstance(ev[1], dict) else "This room is locked"
+                        end = 0
+                        break
+            if media and not upd:
+                end = min(end, time.time() + 1.5)
+    finally:
+        try:
+            post(sid, "41")
+        except Exception:
+            pass
+    if err and not media:
+        raise ValueError(err if isinstance(err, str) else "CyTube refused")
+    return media, upd
+
+
+def _direct(meta):
+    d = (meta or {}).get("direct") or {}
+    for q in QUALITY:
+        for s in d.get(q) or []:
+            if str(s.get("link", "")).startswith(("http://", "https://")):
+                return s["link"], s.get("contentType", "")
+    for q, lst in d.items():
+        for s in lst or []:
+            if str(s.get("link", "")).startswith(("http://", "https://")):
+                return s["link"], s.get("contentType", "")
+    return None, ""
+
+
+def now(slug):
+    """What a room is playing, ready for the portal's player: a video file or stream, or a YouTube video."""
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", slug or ""):
+        raise ValueError("Not a room")
+    with _lock:
+        hit = _now.get(slug)
+        if hit and time.time() - hit["fetched"] < 12:
+            return dict(hit, at=hit["at"] + (time.time() - hit["fetched"]) * (0 if hit.get("paused") else 1))
+    media, upd = _join(slug)
+    if not media:
+        raise ValueError("Nothing is playing in this room right now")
+    typ, mid, title = media.get("type"), str(media.get("id", "")), str(media.get("title", ""))[:200]
+    at = float((upd or {}).get("currentTime", media.get("currentTime", 0)) or 0)
+    out = {"room": slug, "title": title, "type": typ, "dur": media.get("seconds") or 0, "at": max(0.0, at),
+           "paused": bool((upd or {}).get("paused", media.get("paused", False))), "fetched": time.time(), "src": "", "mime": "", "yt": "", "page": ""}
+    if typ == "yt":
+        out["yt"] = mid
+    elif typ in ("fi", "hl") and mid.startswith(("http://", "https://")):
+        out["src"], out["mime"] = mid, ("application/x-mpegURL" if typ == "hl" or ".m3u8" in mid else "")
+    else:
+        link, ctype = _direct(media.get("meta"))
+        if link:
+            out["src"], out["mime"] = link, ctype
+        elif typ == "vi":
+            out["page"] = f"https://player.vimeo.com/video/{urllib.parse.quote(mid)}"
+        elif typ == "dm":
+            out["page"] = f"https://www.dailymotion.com/embed/video/{urllib.parse.quote(mid)}"
+        elif typ == "tw":
+            out["page"] = f"https://player.twitch.tv/?channel={urllib.parse.quote(mid)}&parent=localhost"
+    if not (out["src"] or out["yt"] or out["page"]):
+        out["why"] = f"This room is playing something only CyTube's page can show ({typ})."
+    with _lock:
+        _now[slug] = out
+        if len(_now) > 300:
+            _now.clear()
+    return dict(out)

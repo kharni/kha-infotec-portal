@@ -1037,6 +1037,16 @@ html.mini .wrs i { z-index: 2000 !important; }
 .bg-b .bg-now { font-size: 11px; opacity: .8; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .bg-b .bg-now::before { content: "▶ "; color: var(--accent); }
 .bg-quiet { opacity: .62; }
+.bg-stage { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px; margin: 8px 0 14px; }
+.bg-stage[hidden] { display: none; }
+.bg-scr { aspect-ratio: 16 / 9; width: min(100%, calc((100vh - 380px) * 16 / 9)); min-width: 280px; background: #000; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,.1); position: relative; }
+.bg-scr iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.bg-wait { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: #aaa; padding: 20px; }
+.bg-info { display: flex; flex-direction: column; gap: 6px; }
+.bg-info .bg-rn { font-size: 17px; }
+.bg-info .bg-now { font-size: 13px; }
+.bg-info .bg-now::before { content: "▶ "; color: var(--accent); }
+@media (max-width: 900px) { .bg-stage { grid-template-columns: minmax(0, 1fr); } }
 /* hubs */
 body[data-hub="listen"] #bDrive, body[data-hub="watch"] #bDrive, body[data-hub="archive"] #bDrive, body[data-hub="github"] #bDrive, body[data-hub="drive"]:not(.drvpage) #bDrive { display: none !important; }
 #mdock.radio #mdWatch { display: none; }
@@ -5030,17 +5040,18 @@ function wxOpen() { const p = $("wxPanel");
   wxLoad(); WX.timer = setInterval(() => wxLoad(), 15 * 60 * 1000);
 })();
 /* ---------- Binge: CyTube rooms playing shows and films around the clock ---------- */
-const bg = { list: [], q: "", sort: lsGet("kha.binge.sort", "live"), pins: new Set(lsGet("kha.binge.pins", [])), busy: 0 };
+const bg = { on: null, cur: null, timer: 0, list: [], q: "", sort: lsGet("kha.binge.sort", "live"), pins: new Set(lsGet("kha.binge.pins", [])), busy: 0 };
 function bgOpen(q) {
   if (q) bg.q = q;
   $("bView").innerHTML = `<div class="ia bg"><div class="ia-head"><h1 class="vh">Binge</h1><span class="ia-logo">🍿 Binge</span></div>
+    <div class="bg-stage" id="bgStage" hidden><div class="bg-scr" id="bgScreen"></div><div class="bg-info" id="bgInfo"></div></div>
     <div class="bg-tools"><input id="bgQ" value="${esc(bg.q)}" placeholder="Find a show or room (Simpsons, horror, anime…)" aria-label="Find a room">
       <span class="seg"><button data-bgs="live" class="${bg.sort === "live" ? "on" : ""}">Most watched</button><button data-bgs="az" class="${bg.sort === "az" ? "on" : ""}">A–Z</button></span>
       <button data-bgr title="Refresh">⟳</button></div>
     <div id="bgMain"><p class="hint">Loading rooms…</p></div>
-    <p class="hint">Rooms on CyTube, where people play shows and films for everyone at once. Open one to watch along and chat. Rooms are run by their owners, not by the portal; adult rooms are left out. CyTube won't show inside another page, so each room opens in its own window.</p></div>`;
+    <p class="hint">Rooms on CyTube, where people play shows and films for everyone at once. Open one to watch along and chat. Pick one and it plays right here, in step with the room. Rooms are run by their owners, not by the portal; adult rooms are left out.</p></div>`;
   $("bgQ").oninput = (e) => { bg.q = e.target.value; bgDraw(); };
-  bgLoad();
+  bgLoad(); bg.cur = null; if (bg.on && md.item && md.item.id === "binge:" + bg.on) bgWatch(bg.on);
 }
 async function bgLoad(force) {
   const m = $("bgMain"); if (!m) return; const my = ++bg.busy;
@@ -5062,13 +5073,46 @@ function bgDraw() {
       <div class="bg-b"><b>${esc(r.name)}</b>${r.now ? `<span class="bg-now">${esc(r.now)}</span>` : ""}</div></div>`).join("")}</div>`
     : `<p class="hint">${bg.list.length ? "No rooms match." : "No rooms right now."}</p>`;
 }
-function bgWatch(slug) { const r = bg.list.find(x => x.slug === slug); if (!r) return;
-  const url = r.url || `https://cytu.be/r/${encodeURIComponent(slug)}`;
-  if (!nativeOpen(url)) window.open(url, "_blank", "noopener");
-  setStatus(`Opened ${r.name} in its own window`); try { actLog("page", `Binge: ${r.name}`, url); } catch {} }
+function bgRoomPage(slug) { const url = `https://cytu.be/r/${encodeURIComponent(slug)}`; if (!nativeOpen(url)) window.open(url, "_blank", "noopener"); }
+function bgInfo(r, n, msg) {
+  const el = $("bgInfo"); if (!el) return;
+  el.innerHTML = `<b class="bg-rn">${esc(r.name)}</b>${n && n.title ? `<div class="bg-now">${esc(n.title)}</div>` : ""}
+    <div class="hint">${r.users ? `${r.users} watching in the room` : "Quiet room"}${n && n.dur ? ` · ${Math.round(n.dur / 60)} min` : ""}</div>
+    ${msg ? `<p class="hint">${esc(msg)}</p>` : ""}
+    <div class="row"><button class="mini" data-bgchat="${esc(r.slug)}" title="CyTube's own page, with the room's chat">💬 Room chat ↗</button><button class="mini" data-bgstop>■ Stop</button></div>
+    <p class="hint">Plays in step with the room. When an episode ends, the next one the room plays starts here.</p>`;
+}
+async function bgWatch(slug, quiet) {
+  const r = bg.list.find(x => x.slug === slug) || { slug, name: slug, users: 0 }; const st = $("bgStage"), sc = $("bgScreen");
+  if (!st || !sc) return; st.hidden = false; bg.on = slug; clearInterval(bg.timer);
+  if (!quiet) { sc.innerHTML = `<div class="bg-wait">Joining ${esc(r.name)}…</div>`; bgInfo(r, null); st.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+  let n; try { n = await apiJson(`/api/binge/now?room=${encodeURIComponent(slug)}`); }
+  catch (e) { if (bg.on !== slug) return; sc.innerHTML = `<div class="bg-wait">${esc(e.message)}<br><br><button class="mini" data-bgchat="${esc(slug)}">Open the room's page ↗</button></div>`; bgInfo(r, null); return; }
+  if (bg.on !== slug) return;
+  const same = bg.cur && bg.cur.slug === slug && bg.cur.title === n.title && bg.cur.kind === (n.src ? "src" : n.yt ? "yt" : "page");
+  bg.cur = { slug, title: n.title, kind: n.src ? "src" : n.yt ? "yt" : "page" };
+  bgInfo(r, n, n.why);
+  if (!same) {
+    if (n.src) {
+      sc.innerHTML = "";
+      const it = { type: "tv", id: "binge:" + slug, name: r.name, cats: [n.title || "Binge"], logo: safeUrl(r.poster) ? r.poster : "", url: n.src,
+        streams: [{ src: n.src, play: n.src }], binge: { slug, at: n.at, t0: Date.now() } };
+      await playMedia(it); try { actLog("page", `Binge: ${r.name}`, `https://cytu.be/r/${slug}`); } catch {}
+      $("mdVideo").onended = () => { if (md.item === it) setTimeout(() => bgWatch(slug, true), 1500); };
+    } else if (n.yt || n.page) {
+      if (md.item) stopMedia();
+      const src = n.yt ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(n.yt)}?autoplay=1&start=${Math.floor(n.at || 0)}` : n.page;
+      sc.innerHTML = `<iframe src="${esc(src)}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen title="${esc(r.name)}"></iframe>`;
+    } else { if (md.item) stopMedia(); sc.innerHTML = `<div class="bg-wait">${esc(n.why || "Nothing to show here")}<br><br><button class="mini" data-bgchat="${esc(slug)}">Open the room's page ↗</button></div>`; }
+  }
+  bg.timer = setInterval(() => { if (bg.on === slug && $("bgScreen")) bgWatch(slug, true); else clearInterval(bg.timer); }, 60000);
+}
+function bgStop() { clearInterval(bg.timer); bg.on = null; bg.cur = null; if (md.item && /^binge:/.test(md.item.id || "")) stopMedia(); const st = $("bgStage"); if (st) { st.hidden = true; $("bgScreen").innerHTML = ""; } }
 document.addEventListener("click", (e) => {
   const pin = e.target.closest("[data-bgpin]"); if (pin) { e.stopPropagation(); const k = pin.dataset.bgpin; bg.pins.has(k) ? bg.pins.delete(k) : bg.pins.add(k); lsSet("kha.binge.pins", [...bg.pins]); bgDraw(); return; }
   const o = e.target.closest("[data-bgo]"); if (o) { bgWatch(o.dataset.bgo); return; }
+  const ch = e.target.closest("[data-bgchat]"); if (ch) { bgRoomPage(ch.dataset.bgchat); return; }
+  if (e.target.closest("[data-bgstop]")) { bgStop(); return; }
   const sb = e.target.closest("[data-bgs]"); if (sb) { bg.sort = sb.dataset.bgs; lsSet("kha.binge.sort", bg.sort); document.querySelectorAll("[data-bgs]").forEach(b => b.classList.toggle("on", b === sb)); bgDraw(); return; }
   if (e.target.closest("[data-bgr]")) bgLoad(true);
 });
@@ -5510,12 +5554,13 @@ async function mdPlaySrc(src, hlsish, el) {
     } catch (e) { fail(e.message); }
     return;
   }
+  if (it.binge) el.addEventListener("loadedmetadata", () => { if (md.item !== it) return; const t = it.binge.at + (Date.now() - it.binge.t0) / 1000; if (t > 2 && (!el.duration || t < el.duration - 3)) el.currentTime = t; }, { once: true });
   el.src = src; el.play().catch((e) => { if (e && e.name === "NotAllowedError") mdMsg("Press ▶ to start."); });
 }
 function dockPlace() {
   const dock = $("mdock"); if (dock.hidden || document.documentElement.classList.contains("mini")) return;
   const ws = $("wmSlot"), inWatch = md.item && ws && screens.includes("m:" + md.item.id) && (tab === "watch" || document.body.classList.contains("pip"));
-  const slot = inWatch ? ws : md.item && md.item.type === "tv" && tab === "browse" && ($("awScreen") || $("netScreen"));
+  const slot = inWatch ? ws : md.item && md.item.type === "tv" && tab === "browse" && ($("awScreen") || $("netScreen") || (/^binge:/.test(md.item.id || "") && $("bgScreen")));
   if (slot && slot.offsetWidth) { const r = slot.getBoundingClientRect(); Object.assign(dock.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", bottom: "auto", height: r.height + "px" }); dock.classList.add("docked"); dock.classList.toggle("inwatch", !!inWatch); }
   else { Object.assign(dock.style, { left: "", top: "", width: "", bottom: "", height: "" }); dock.classList.remove("docked", "inwatch"); }
 }
