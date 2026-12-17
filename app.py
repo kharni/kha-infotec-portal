@@ -129,12 +129,20 @@ class Api:
         MAIN and MAIN.destroy()
         return True
 
+    def win_move(self, x, y):
+        """Move the window, for dragging the mini player."""
+        try:
+            MAIN and MAIN.move(int(x), int(y))
+        except Exception:
+            return False
+        return True
+
     def win_geom(self, x, y, w, h):
-        """Move and resize together, for dragging the window's edges."""
+        """Move and resize together, for dragging the window's edges. Small sizes turn the portal into the mini player."""
         if not MAIN:
             return False
         try:
-            w, h = max(900, int(w)), max(600, int(h))
+            w, h = max(320, int(w)), max(120, int(h))
             MAIN.move(int(x), int(y))
             MAIN.resize(w, h)
         except Exception:

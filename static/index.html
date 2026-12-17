@@ -933,7 +933,7 @@ html.native.maxed .wrs { display: none; }
 #mdMini, #mdHide { display: none; }
 html.native #mdMini { display: inline-block; }
 html.mini #mdHide { display: inline-block; }
-html.mini body > *:not(#mdock):not(#toast):not(#updBar):not(#miniIdle), html.mini .app { visibility: hidden !important; }
+html.mini body > *:not(#mdock):not(#toast):not(#updBar):not(#miniIdle):not(#wrs), html.mini .app { visibility: hidden !important; }
 html.mini, html.mini body { background: transparent !important; overflow: hidden; }
 html.mini body::before, html.mini body::after { display: none; }
 html.mini #mdock { visibility: visible !important; position: fixed !important; inset: 0 !important; width: auto !important; height: auto !important; border-radius: 0 !important; z-index: 1000 !important; }
@@ -965,6 +965,22 @@ html.mini #mdock { display: flex !important; flex-direction: column; }
 html.mini #mdock[hidden] { display: none !important; }
 html.mini #mdock .mdscreen { flex: 1; aspect-ratio: auto; min-height: 0; }
 html.mini #mdock .mdbar { order: 0; } html.mini #mdViz { order: 1; } html.mini #mdock .mdscreen { order: 1; } html.mini #mdock .mdpod { order: 2; }
+.main { grid-template-columns: var(--sideW, 220px) minmax(0, 1fr); position: relative; }
+.chat { grid-template-columns: minmax(0, 1fr) var(--nickW, 200px); position: relative; }
+.bdrive { width: var(--bdW, 230px); }
+.bbody { position: relative; }
+.hive { grid-template-columns: var(--hiveW, 250px) minmax(0, 1fr); position: relative; }
+.split { position: absolute; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 5; touch-action: none; }
+.split::after { content: ""; position: absolute; left: 3px; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: transparent; transition: background .15s; }
+.split:hover::after, .split.on::after { background: rgba(var(--a-rgb),.55); box-shadow: 0 0 8px rgba(var(--a-rgb),.6); }
+.main > .split.left { left: calc(var(--sideW, 220px) + 2px); }
+.chat > .split.right { right: calc(var(--nickW, 200px) - 4px); }
+.bbody > .split.left { left: calc(var(--bdW, 230px) - 4px); }
+.hive > .split.left { left: calc(var(--hiveW, 250px) - 4px); }
+body.tab-browse .main > .split, .bbody:has(#bDrive[hidden]) > .split, .bbody:has(#bDrive[style*="none"]) > .split { display: none; }
+html.mini .split { display: none; }
+html.mini .wrs { visibility: visible !important; }
+html.mini .wrs i { z-index: 2000 !important; }
 /* hubs */
 body[data-hub="listen"] #bDrive, body[data-hub="watch"] #bDrive, body[data-hub="archive"] #bDrive, body[data-hub="github"] #bDrive, body[data-hub="drive"]:not(.drvpage) #bDrive { display: none !important; }
 #mdock.radio #mdWatch { display: none; }
@@ -4495,7 +4511,7 @@ function feedsList() { return lsGet("kha.feeds", []); }
         const mv = (ev) => { let { l: x, t: y, w, h } = s0; const dx = ev.screenX - s0.x, dy = ev.screenY - s0.y;
           if (ed.includes("e")) w = s0.w + dx; if (ed.includes("s")) h = s0.h + dy;
           if (ed.includes("w")) { w = s0.w - dx; x = s0.l + dx; } if (ed.includes("n")) { h = s0.h - dy; y = s0.t + dy; }
-          if (w < 900) { if (ed.includes("w")) x -= 900 - w; w = 900; } if (h < 600) { if (ed.includes("n")) y -= 600 - h; h = 600; }
+          if (w < 320) { if (ed.includes("w")) x -= 320 - w; w = 320; } if (h < 120) { if (ed.includes("n")) y -= 120 - h; h = 120; }
           pend = { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) }; go(); };
         const up = () => { e.target.removeEventListener("pointermove", mv); e.target.removeEventListener("pointerup", up); };
         e.target.addEventListener("pointermove", mv); e.target.addEventListener("pointerup", up);
@@ -4806,7 +4822,7 @@ async function xfAct(a, id) {
 function syncMini() {
   const small = innerWidth < 700 || innerHeight < 420, root = document.documentElement, was = root.classList.contains("mini");
   root.classList.toggle("mini", small);
-  if (small !== was) { $("mdock").querySelectorAll(".mdtx, .mdlogo").forEach(x => x.classList.toggle("pywebview-drag-region", small)); $("miniIdle").querySelectorAll(".mi-drag").forEach(x => x.classList.toggle("pywebview-drag-region", small)); if (!small) dockPlace(); }
+  if (small !== was && !small) dockPlace();
 }
 addEventListener("resize", syncMini); setTimeout(syncMini, 0);
 $("miniFull").onclick = () => { if (window.khaMiniOff) window.khaMiniOff(); else { const a = window.pywebview && window.pywebview.api; if (a && a.win_geom) a.win_geom(80, 60, 1280, 800); } };
@@ -4830,6 +4846,39 @@ $("miniMin").onclick = () => { const a = window.pywebview && window.pywebview.ap
   }
   requestAnimationFrame(frame);
 })();
+
+/* dragging the small player around, and the window's edge handles on top of everything */
+(function () {
+  const wrs = $("wrs"); if (wrs) document.body.appendChild(wrs);
+  let d = null;
+  document.addEventListener("pointerdown", (e) => {
+    if (!document.documentElement.classList.contains("mini") || e.button !== 0) return;
+    const api = window.pywebview && window.pywebview.api; if (!api || !api.win_move) return;
+    const grip = e.target.closest("#mdock .mdbar, #mdViz, #miniIdle"); if (!grip || e.target.closest("button, input, select, a, video")) return;
+    d = { sx: e.screenX, sy: e.screenY, x: window.screenX, y: window.screenY, busy: false, pend: null }; e.preventDefault();
+  });
+  addEventListener("pointermove", (e) => { if (!d) return; d.pend = [d.x + e.screenX - d.sx, d.y + e.screenY - d.sy];
+    const go = () => { if (!d || d.busy || !d.pend) return; const [x, y] = d.pend; d.pend = null; d.busy = true; window.pywebview.api.win_move(Math.round(x), Math.round(y)).finally(() => { if (d) { d.busy = false; go(); } }); }; go(); });
+  addEventListener("pointerup", () => { d = null; });
+})();
+/* panels you can resize: drag the line between them (double-click puts it back) */
+const SPLITS = [
+  { box: ".main", v: "--sideW", side: "left", def: 220, min: 150, max: 520 },
+  { box: ".chat", v: "--nickW", side: "right", def: 200, min: 120, max: 480 },
+  { box: ".bbody", v: "--bdW", side: "left", def: 230, min: 140, max: 520, only: "#bDrive" },
+  { box: ".hive", v: "--hiveW", side: "left", def: 250, min: 160, max: 560 },
+];
+function splitApply() { const w = lsGet("kha.splits", {}); for (const sp of SPLITS) document.documentElement.style.setProperty(sp.v, (w[sp.v] || sp.def) + "px"); }
+splitApply();
+for (const sp of SPLITS) document.querySelectorAll(sp.box).forEach(box => {
+  const h = document.createElement("div"); h.className = "split " + sp.side; h.title = "Drag to resize · double-click to reset"; box.appendChild(h);
+  h.addEventListener("pointerdown", (e) => { e.preventDefault(); h.setPointerCapture(e.pointerId); h.classList.add("on");
+    const mv = (ev) => { const r = box.getBoundingClientRect(); let w = sp.side === "left" ? ev.clientX - r.left - 4 : r.right - ev.clientX - 4;
+      w = Math.round(Math.max(sp.min, Math.min(sp.max, w))); document.documentElement.style.setProperty(sp.v, w + "px"); const all = lsGet("kha.splits", {}); all[sp.v] = w; lsSet("kha.splits", all); };
+    const up = () => { h.classList.remove("on"); h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); dispatchEvent(new Event("resize")); };
+    h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up); });
+  h.addEventListener("dblclick", () => { const all = lsGet("kha.splits", {}); delete all[sp.v]; lsSet("kha.splits", all); splitApply(); dispatchEvent(new Event("resize")); });
+});
 
 /* ---------- hubs: Browse, Watch, Listen, Chat, Drive ---------- */
 const HUBSEC = { browse: ["tab:browse"], watch: ["tab:watch", "go:tv:", "go:networks:", "tab:streams", "tab:map"], listen: ["go:podcasts:", "go:books:", "go:radio:"], chat: ["tab:chat"], drive: ["go:drive:/all", "tab:hive", "go:storage:", "go:privacy:", "tab:stats"], archive: ["go:archive:"], github: ["go:github:"] };
