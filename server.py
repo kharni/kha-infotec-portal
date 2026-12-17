@@ -65,6 +65,14 @@ try:
     import shield
 except Exception:
     shield = None
+try:
+    import ghub
+except Exception:
+    ghub = None
+try:
+    import cast
+except Exception:
+    cast = None
 FLAGS = {}  # which feeds and features are switched on, for the privacy panel
 CHAT = None  # the peer-to-peer chat node, made in main()
 import reader
@@ -1092,6 +1100,27 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                 return self._json({"error": f"Torrent engine error: {e}"}, 500)
             return self._json({"error": "not found"}, 404)
 
+        def _cast(self, verb):
+            if not cast or not FLAGS.get("cast", True):
+                return self._json({"error": "Cast is switched off." if cast else "cast.py is missing. Copy every file from the latest zip, then restart."}, 503)
+            u = urllib.parse.urlparse(self.path)
+            try:
+                if verb == "GET" and u.path == "/api/cast/devices":
+                    qs = urllib.parse.parse_qs(u.query)
+                    return self._json({"devices": cast.scan(bool((qs.get("force") or [""])[0]))}, 200)
+                if verb == "POST":
+                    n = int(self.headers.get("Content-Length") or 0)
+                    b = json.loads(self.rfile.read(min(n, 64_000)) or b"{}") if n else {}
+                    if u.path == "/api/cast/play":
+                        return self._json(cast.play(str(b.get("dev", "")), str(b.get("url", "")), str(b.get("title", ""))[:200],
+                                                    str(b.get("art", "")), str(b.get("kind", "video")), str(b.get("mime", ""))), 200)
+                    if u.path == "/api/cast/control":
+                        return self._json(cast.control(str(b.get("dev", "")), str(b.get("op", "")), float(b.get("t") or 0)), 200)
+            except Exception as e:
+                msg = str(e) if isinstance(e, ValueError) else f"The TV didn't answer ({e.__class__.__name__})"
+                return self._json({"error": msg}, 502)
+            return self._json({"error": "not found"}, 404)
+
         def do_POST(self):
             if not self._gate():
                 return
@@ -1101,6 +1130,8 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                 return self._p2p("POST")
             if self.path.startswith("/api/app"):
                 return self._app("POST")
+            if self.path.startswith("/api/cast/"):
+                return self._cast("POST")
             if self.path.startswith("/api/summarise"):
                 n = int(self.headers.get("Content-Length") or 0)
                 b = json.loads(self.rfile.read(min(n, 400_000)) or b"{}") if n else {}
@@ -1151,6 +1182,24 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                 except Exception as e:
                     msg = str(e) if e.__class__.__name__ in ("Blocked", "ValueError") else f"Couldn't load that ({e.__class__.__name__})"
                     return self._json({"error": msg}, 502)
+                return self._json({"error": "not found"}, 404)
+            if self.path.startswith("/api/cast/"):
+                return self._cast("GET")
+            if self.path.startswith("/api/github/"):
+                if not ghub:
+                    return self._json({"error": "ghub.py is missing. Copy every file from the latest zip, then restart."}, 500)
+                u = urllib.parse.urlparse(self.path)
+                qs = urllib.parse.parse_qs(u.query)
+                g = lambda k: (qs.get(k) or [""])[0]
+                try:
+                    if u.path == "/api/github/repos":
+                        return self._json(ghub.repos(g("kind") or "trending", g("period") or "week", g("lang")), 200)
+                    if u.path == "/api/github/search":
+                        return self._json(ghub.search(g("q"), g("lang")), 200)
+                    if u.path == "/api/github/rundown":
+                        return self._json(ghub.rundown(g("name")), 200)
+                except Exception as e:
+                    return self._json({"error": str(e) if isinstance(e, ValueError) else f"Couldn't reach GitHub ({e.__class__.__name__})"}, 502)
                 return self._json({"error": "not found"}, 404)
             if self.path.startswith(("/api/news", "/api/quotes")):
                 if not news or os.environ.get("KHA_NO_NEWS"):
@@ -1539,13 +1588,17 @@ def main(argv=None):
     ap.add_argument("--no-update-check", action="store_true", help="don't check GitHub for new versions")
     ap.add_argument("--no-news", action="store_true", help="don't fetch headlines and prices for the new-tab page")
     ap.add_argument("--no-shield", action="store_true", help="switch off the ad and tracker shield")
+    ap.add_argument("--no-cast", action="store_true", help="switch off Cast to TV (no scanning your home network)")
     args = ap.parse_args(argv)
     if args.no_shield:
         os.environ["KHA_NO_SHIELD"] = "1"
         if shield:
             shield.OFF = True
     FLAGS.update(news=not args.no_news, update_check=not args.no_update_check, torrents=not args.no_torrents, p2p=not args.no_p2p,
-                 tiktok=not (args.no_tiktok or args.official_only), official_only=args.official_only, shield=not args.no_shield, phone=args.phone)
+                 tiktok=not (args.no_tiktok or args.official_only), official_only=args.official_only, shield=not args.no_shield, phone=args.phone,
+                 cast=bool(cast) and not args.no_cast)
+    if cast:
+        cast.PORTAL_PORT = args.port
     if args.no_news:
         os.environ["KHA_NO_NEWS"] = "1"
     if args.no_update_check:

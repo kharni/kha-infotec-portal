@@ -4,8 +4,8 @@ import sys
 from PyInstaller.utils.hooks import collect_submodules
 
 name = "KHA INFOTECH PORTAL"
-hidden = ["server", "auth", "media", "torrent", "p2pchat", "providers", "reader", "kickchat", "locations", "trends", "ytfeed", "paths", "version", "news", "listen", "shield"]
-for opt in ("libtorrent", "cryptography", "webview"):
+hidden = ["server", "auth", "media", "torrent", "p2pchat", "providers", "reader", "kickchat", "locations", "trends", "ytfeed", "paths", "version", "news", "listen", "shield", "ghub", "cast"]
+for opt in ("libtorrent", "cryptography", "webview", "pychromecast", "zeroconf", "ifaddr", "casttube", "google.protobuf"):
     try:
         __import__(opt)
         hidden += collect_submodules(opt) if opt != "libtorrent" else ["libtorrent"]

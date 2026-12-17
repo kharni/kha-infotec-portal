@@ -12,12 +12,21 @@ The top bar has five hubs. Each one has its own row of sections under it.
 - **Chat** (Ctrl+4): the portal chat, Friends and private messages.
 - **Drive** (Ctrl+5): My Drive, Hive folders, Storage, Privacy and Your stats.
 - **Archive** (Ctrl+6): search the Internet Archive and play films, music, radio shows, books and games right in the portal.
+- **GitHub** (Ctrl+7): the repositories getting the most stars this week (or today, this month, this year), the all-time most popular, and search, each with a short rundown of what it is.
 
 **Find** (Ctrl+K) opens the command bar. Type anything to search pages you've visited, your Drive, bookmarks, your shows, friends, podcasts, audiobooks and radio at once, or run a command: `/radio jazz`, `/tv news`, `/pod history`, `/book holmes`, `/net`, `/w` (web search), `/dm name`. Press **?** for every keyboard shortcut.
 
 ## Archive
 
 **Archive** searches the whole Internet Archive (archive.org): films, TV, cartoons, old time radio, live concerts, 78s, books, magazines, software and games. Shelves on its start page open the best-known collections. Videos play on the page or in Watch, recordings play in the corner player (with resume, speed and the sleep timer), books open in the Archive's book reader, and old games run in the page. Type a web address to open the Wayback Machine's latest saved copy of that site. In the command bar, `/ia` searches it.
+
+## GitHub
+
+**GitHub** lists trending repositories (new ones gathering the most stars today, this week, this month or this year) and the all-time most popular, filtered by language if you like. Each one shows its description, stars, language and a short rundown drawn from its README, made on your computer. It reads GitHub's public API, so no sign-in is needed. GitHub allows about 60 lookups an hour without one; lists are kept for 30 minutes and rundowns for 6 hours, so normal use stays well under that.
+
+## Cast to TV
+
+Press **📺** in the player to send what's playing to a Chromecast, Google TV or a smart TV or speaker that supports DLNA (most Samsung, LG, Sony, Panasonic, Philips and Hisense TVs). It works for videos, TV channels, Archive films, torrents, radio, podcasts and audiobooks. The TV fetches online streams itself. Torrents and channels that only play through this computer are shared with the TV over your home network behind a one-off private link, until you stop casting, so keep the portal open while you watch. Your firewall may ask to let the portal talk to your home network the first time: allow it for private networks. Start with `--no-cast` to switch it off.
 
 ## Everything built in
 

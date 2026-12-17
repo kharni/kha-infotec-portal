@@ -1,0 +1,290 @@
+"""Cast to the TV: send what's playing in the portal to a Chromecast, Google TV or any smart TV that
+speaks DLNA (most Samsung, LG, Sony, Panasonic, Philips and Hisense sets, plus Xbox and many speakers).
+
+The TV fetches the video or audio itself, straight from where it lives. Things only this computer can
+play (torrents, relayed TV channels) go through a small relay on your home network: it answers only
+for the one stream being cast, behind a long random link, and stops when you stop casting.
+Switch it off with --no-cast.
+"""
+import http.server
+import ipaddress
+import json
+import re
+import secrets
+import socket
+import socketserver
+import threading
+import time
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from xml.sax.saxutils import escape as xesc
+
+try:
+    import pychromecast
+except Exception:
+    pychromecast = None
+
+_lock = threading.Lock()
+_devices = {}     # id -> {"id", "name", "kind": "chromecast"|"dlna", ...}
+_cc = {}          # chromecast id -> pychromecast.Chromecast
+_scan = {"at": 0, "busy": False}
+PORTAL_PORT = 8787
+
+
+def _private(host):
+    try:
+        ip = ipaddress.ip_address(socket.gethostbyname(host))
+        return ip.is_private and not ip.is_loopback
+    except Exception:
+        return False
+
+
+# ---------- finding TVs ----------
+
+def _ssdp(timeout=3.0):
+    msg = ("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\n"
+           "ST: urn:schemas-upnp-org:service:AVTransport:1\r\n\r\n").encode()
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+    s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 2)
+    s.settimeout(0.5)
+    locs = set()
+    try:
+        for _ in range(2):
+            s.sendto(msg, ("239.255.255.250", 1900))
+        end = time.time() + timeout
+        while time.time() < end:
+            try:
+                data, _ = s.recvfrom(65507)
+            except socket.timeout:
+                continue
+            m = re.search(rb"(?im)^location:\s*(\S+)", data)
+            if m:
+                locs.add(m.group(1).decode("ascii", "ignore"))
+    finally:
+        s.close()
+    return locs
+
+
+def _dlna_describe(loc):
+    u = urllib.parse.urlsplit(loc)
+    if u.scheme != "http" or not u.hostname or not _private(u.hostname):
+        return None
+    with urllib.request.urlopen(urllib.request.Request(loc, headers={"User-Agent": "KHA-Infotech-Portal"}), timeout=4) as r:
+        root = ET.fromstring(r.read(400_000))
+    tag = lambda e: e.tag.split("}")[-1]
+    name = next((e.text for e in root.iter() if tag(e) == "friendlyName" and e.text), u.hostname)
+    model = next((e.text for e in root.iter() if tag(e) == "modelName" and e.text), "")
+    ctl = None
+    for svc in root.iter():
+        if tag(svc) != "service":
+            continue
+        st = next((c.text for c in svc if tag(c) == "serviceType"), "") or ""
+        if "AVTransport" in st:
+            ctl = next((c.text for c in svc if tag(c) == "controlURL"), None)
+            break
+    if not ctl:
+        return None
+    return {"id": "dlna:" + u.hostname + ":" + str(u.port or 80), "name": name.strip()[:80], "model": (model or "").strip()[:80], "kind": "dlna",
+            "control": urllib.parse.urljoin(loc, ctl), "host": u.hostname}
+
+
+def scan(force=False):
+    with _lock:
+        if _scan["busy"] or (not force and time.time() - _scan["at"] < 60 and _devices):
+            return list_devices()
+        _scan["busy"] = True
+    found = {}
+    try:
+        def dlna():
+            for loc in _ssdp():
+                try:
+                    d = _dlna_describe(loc)
+                    if d:
+                        found[d["id"]] = d
+                except Exception:
+                    pass
+        t = threading.Thread(target=dlna, daemon=True)
+        t.start()
+        if pychromecast:
+            try:
+                casts, browser = pychromecast.get_chromecasts(timeout=4)
+                for c in casts:
+                    cid = "cc:" + str(c.uuid)
+                    _cc[cid] = c
+                    info = getattr(c, "cast_info", None)
+                    found[cid] = {"id": cid, "name": getattr(info, "friendly_name", None) or getattr(c, "name", "Chromecast"),
+                                  "model": getattr(info, "model_name", "") or "", "kind": "chromecast", "host": getattr(info, "host", "")}
+                try:
+                    browser.stop_discovery()
+                except Exception:
+                    pass
+            except Exception:
+                pass
+        t.join(5)
+    finally:
+        with _lock:
+            _devices.clear()
+            _devices.update(found)
+            _scan.update(at=time.time(), busy=False)
+    return list_devices()
+
+
+def list_devices():
+    with _lock:
+        return [{k: d[k] for k in ("id", "name", "model", "kind")} for d in sorted(_devices.values(), key=lambda d: d["name"].lower())]
+
+
+# ---------- the relay for things only this computer can play ----------
+
+_relay = {"srv": None, "port": 0, "tokens": {}}
+
+
+class _RelayHandler(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def _go(self, head=False):
+        m = re.fullmatch(r"/c/([A-Za-z0-9_-]{20,})", urllib.parse.urlsplit(self.path).path)
+        t = m and _relay["tokens"].get(m.group(1))
+        if not t or t["until"] < time.time():
+            self.send_error(404)
+            return
+        hdr = {"User-Agent": "KHA-cast-relay"}
+        if self.headers.get("Range"):
+            hdr["Range"] = self.headers["Range"]
+        req = urllib.request.Request(f"http://127.0.0.1:{PORTAL_PORT}{t['path']}", headers={**hdr, "Host": f"127.0.0.1:{PORTAL_PORT}"}, method="HEAD" if head else "GET")
+        try:
+            r = urllib.request.urlopen(req, timeout=120)
+        except urllib.error.HTTPError as e:
+            r = e
+        self.send_response(r.status if hasattr(r, "status") else r.code)
+        for k in ("Content-Type", "Content-Length", "Content-Range", "Accept-Ranges"):
+            if r.headers.get(k):
+                self.send_header(k, r.headers[k])
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.end_headers()
+        if head:
+            return
+        try:
+            while True:
+                b = r.read(256 * 1024)
+                if not b:
+                    break
+                self.wfile.write(b)
+        except Exception:
+            pass
+
+    def do_GET(self):
+        self._go()
+
+    def do_HEAD(self):
+        self._go(True)
+
+
+class _TS(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+
+
+def _lan_ip(toward):
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect((toward or "192.168.1.1", 9))
+        return s.getsockname()[0]
+    finally:
+        s.close()
+
+
+def relay_url(path, toward):
+    """A link the TV can open for a stream only this computer can play (path is the portal's own /api/... path)."""
+    if not re.fullmatch(r"/api/(torrent|tv|radio|stremio)/[^\s]{1,1800}", path):
+        raise ValueError("That can't be cast")
+    ip = _lan_ip(toward)
+    with _lock:
+        if not _relay["srv"]:
+            srv = _TS((ip, 0), _RelayHandler)
+            _relay.update(srv=srv, port=srv.server_address[1])
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+        tok = secrets.token_urlsafe(24)
+        _relay["tokens"] = {k: v for k, v in _relay["tokens"].items() if v["until"] > time.time()}
+        _relay["tokens"][tok] = {"path": path, "until": time.time() + 6 * 3600}
+    return f"http://{ip}:{_relay['port']}/c/{tok}"
+
+
+def relay_stop():
+    with _lock:
+        _relay["tokens"].clear()
+
+
+# ---------- playing ----------
+
+def _soap(dev, action, args):
+    body = "".join(f"<{k}>{v}</{k}>" for k, v in args)
+    env = ('<?xml version="1.0" encoding="utf-8"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" '
+           's:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body>'
+           f'<u:{action} xmlns:u="urn:schemas-upnp-org:service:AVTransport:1"><InstanceID>0</InstanceID>{body}</u:{action}></s:Body></s:Envelope>')
+    req = urllib.request.Request(dev["control"], data=env.encode(), method="POST", headers={
+        "Content-Type": 'text/xml; charset="utf-8"', "SOAPACTION": f'"urn:schemas-upnp-org:service:AVTransport:1#{action}"'})
+    with urllib.request.urlopen(req, timeout=8) as r:
+        return r.read()
+
+
+def _mime(url, kind):
+    u = url.lower().split("?")[0]
+    for ext, m in ((".m3u8", "application/x-mpegURL"), (".mp3", "audio/mpeg"), (".m4a", "audio/mp4"), (".aac", "audio/aac"), (".ogg", "audio/ogg"),
+                   (".flac", "audio/flac"), (".mp4", "video/mp4"), (".m4v", "video/mp4"), (".webm", "video/webm"), (".mkv", "video/x-matroska"), (".ts", "video/mp2t")):
+        if u.endswith(ext):
+            return m
+    return "audio/mpeg" if kind == "audio" else "video/mp4"
+
+
+def play(dev_id, url, title="", art="", kind="video", mime=""):
+    with _lock:
+        dev = _devices.get(dev_id)
+    if not dev:
+        raise ValueError("That TV isn't on the list any more. Search again.")
+    if url.startswith("/"):
+        url = relay_url(url, dev.get("host"))
+    if not re.match(r"^https?://", url):
+        raise ValueError("That can't be cast")
+    mime = mime or _mime(url, kind)
+    if dev["kind"] == "chromecast":
+        c = _cc.get(dev_id)
+        if not c:
+            raise ValueError("Search for TVs again")
+        c.wait(timeout=10)
+        mc = c.media_controller
+        mc.play_media(url, mime, title=title or None, thumb=art or None, stream_type="LIVE" if mime == "application/x-mpegURL" and kind == "live" else "BUFFERED")
+        mc.block_until_active(timeout=10)
+        return {"ok": True, "device": dev["name"]}
+    cls = "object.item.audioItem.musicTrack" if mime.startswith("audio") else "object.item.videoItem"
+    didl = ('<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:dc="http://purl.org/dc/elements/1.1/" '
+            'xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/"><item id="0" parentID="-1" restricted="1">'
+            f'<dc:title>{xesc(title or "KHA INFOTECH PORTAL")}</dc:title><upnp:class>{cls}</upnp:class>'
+            f'<res protocolInfo="http-get:*:{mime}:*">{xesc(url)}</res></item></DIDL-Lite>')
+    try:
+        _soap(dev, "Stop", [])
+    except Exception:
+        pass
+    _soap(dev, "SetAVTransportURI", [("CurrentURI", xesc(url)), ("CurrentURIMetaData", xesc(didl))])
+    _soap(dev, "Play", [("Speed", "1")])
+    return {"ok": True, "device": dev["name"]}
+
+
+def control(dev_id, op, t=0):
+    with _lock:
+        dev = _devices.get(dev_id)
+    if not dev:
+        raise ValueError("Not casting")
+    if dev["kind"] == "chromecast":
+        mc = _cc[dev_id].media_controller
+        {"pause": mc.pause, "play": mc.play, "stop": mc.stop}.get(op, lambda: mc.seek(float(t)))()
+    else:
+        if op == "seek":
+            t = int(float(t))
+            _soap(dev, "Seek", [("Unit", "REL_TIME"), ("Target", f"{t // 3600}:{t // 60 % 60:02d}:{t % 60:02d}")])
+        else:
+            _soap(dev, {"pause": "Pause", "play": "Play", "stop": "Stop"}[op], [("Speed", "1")] if op == "play" else [])
+    if op == "stop":
+        relay_stop()
+    return {"ok": True}
