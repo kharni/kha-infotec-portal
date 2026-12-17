@@ -104,59 +104,97 @@ def read(q):
     return {"type": kind, "genres": genres[:3], "years": yr, "best": best, "deep": deep}
 
 
-def _local(q, years=None):
+def _kinds(q, kind):
+    """Films and series both, unless the words name one of them."""
+    t = " " + q.lower() + " "
+    if kind == "series":
+        return ["series"]
+    if re.search(r"\b(movie|movies|film|films|flick|flicks|cinema)\b", t):
+        return ["movie"]
+    return ["movie", "series"]
+
+
+PAGE = 500  # titles each "Load more" reaches into every catalog
+
+
+def _local(q, years=None, page=0):
     p = read(q)
     if years:
         p["years"] = years
-    kind, gs, yr = p["type"], p["genres"] or [None], p["years"]
-    urls = []
-    for g in gs[:1]:
-        ge = f"genre={urllib.parse.quote(g)}" if g else ""
-        sort = ["imdbRating", "top"] if p["best"] else ["top", "imdbRating"]
-        skips = [0, 100, 200, 300, 400] if (yr or p["deep"]) else [0, 100]
-        for c in sort:
-            for s in skips:
-                extra = "&".join(x for x in (ge, f"skip={s}" if s else "") if x)
-                urls.append(f"{BASE}/catalog/{kind}/{c}{'/' + extra if extra else ''}.json")
-    if yr and yr[1] >= 1997 and not p["genres"]:  # the year catalogs: every title from a year (they carry no genres to filter by)
-        for y in range(max(yr[0], 1997), min(yr[1], time.gmtime().tm_year) + 1):
-            urls.append(f"{BASE}/catalog/{kind}/year/genre={y}.json")
-    seen, out = set(), []
-    with ThreadPoolExecutor(8) as ex:
-        res = list(ex.map(lambda u: (_safe(u)), urls))
-    for d in res:
-        for m in (d or {}).get("metas", []):
-            k = m.get("imdb_id") or m.get("id")
-            if not k or k in seen:
-                continue
-            y = _year(m)
-            if yr and not (yr[0] <= y <= yr[1]):
-                continue
-            mg = m.get("genres") or m.get("genre") or []
-            if p["genres"] and mg and not set(p["genres"]) & set(mg):
-                continue
-            seen.add(k)
-            out.append(m)
-    if len(out) < 8:  # thin catalogs: fall back to searching titles for the words themselves
+    gs, yr = p["genres"], p["years"]
+    kinds = _kinds(q, p["type"])
+    p["kinds"] = kinds
+    sort = ["imdbRating", "top"] if p["best"] else ["top", "imdbRating"]
+    skips = list(range(page * PAGE, (page + 1) * PAGE, 100))
+    last, groups = [], {k: [] for k in kinds}
+    browse = bool(gs or yr or p["best"] or p["deep"])  # just words (a name, a title): search for them instead
+    for kind in (kinds if browse else []):
+        for g in (gs[:3] or [None]):
+            ge = f"genre={urllib.parse.quote(g)}" if g else ""
+            for c in sort:
+                for s in skips:
+                    extra = "&".join(x for x in (ge, f"skip={s}" if s else "") if x)
+                    u = f"{BASE}/catalog/{kind}/{c}{'/' + extra if extra else ''}.json"
+                    groups[kind].append(u)
+                    if s == skips[-1]:
+                        last.append(u)
+    for kind in kinds:
+        if yr and yr[1] >= 1997 and not gs:  # the year catalogs: every title from a year (they carry no genres to filter by)
+            for y in range(max(yr[0], 1997), min(yr[1], time.gmtime().tm_year) + 1):
+                u = f"{BASE}/catalog/{kind}/year/genre={y}" + (f"&skip={page * 100}" if page else "") + ".json"
+                groups[kind].append(u)
+                last.append(u)
+    urls = [u for k in kinds for u in groups[k]]
+    with ThreadPoolExecutor(12) as ex:
+        got = dict(zip(urls, ex.map(_safe, urls)))
+    more = any((got.get(u) or {}).get("metas") for u in last)
+    seen, per = set(), {k: [] for k in kinds}
+    for kind in kinds:
+        for u in groups[kind]:
+            for m in (got.get(u) or {}).get("metas", []):
+                k = m.get("imdb_id") or m.get("id")
+                if not k or k in seen:
+                    continue
+                y = _year(m)
+                if yr and not (yr[0] <= y <= yr[1]):
+                    continue
+                mg = m.get("genres") or m.get("genre") or []
+                if gs and mg and not set(gs) & set(mg):
+                    continue
+                seen.add(k)
+                m.setdefault("type", kind)
+                per[kind].append(m)
+    if p["best"]:
+        for k in per:
+            per[k].sort(key=lambda m: -float(m.get("imdbRating") or 0))
+    out = []  # two films, then a series, and so on
+    mv, sr = per.get("movie", []), per.get("series", [])
+    i = j = 0
+    while i < len(mv) or j < len(sr):
+        out += mv[i:i + 2]
+        i += 2
+        out += sr[j:j + 1]
+        j += 1
+    if len(out) < 8 and not page:  # thin catalogs: fall back to searching titles for the words themselves
         stop = r"\b(i|want|wanna|to|watch|a|an|the|some|something|movie|movies|film|films|show|shows|series|tv|me|find|from|of|with|and|or|that|is|good|best|really|very|\d0'?s|\d{4})\b"
         words = re.sub(stop, " ", q.lower())
         words = re.sub(r"[^a-z0-9 ]", " ", words).split()
         for w in [" ".join(words[:3])] + words[:4]:
             if len(out) >= 30 or not w:
                 break
-            for m in (_safe(f"{BASE}/catalog/{kind}/top/search={urllib.parse.quote(w)}.json") or {}).get("metas", []):
-                k = m.get("imdb_id") or m.get("id")
-                if k and k not in seen and (not yr or yr[0] <= _year(m) <= yr[1]):
-                    seen.add(k)
-                    out.append(m)
-    if p["deep"]:
+            for kind in kinds:
+                for m in (_safe(f"{BASE}/catalog/{kind}/top/search={urllib.parse.quote(w)}.json") or {}).get("metas", []):
+                    k = m.get("imdb_id") or m.get("id")
+                    if k and k not in seen and (not yr or yr[0] <= _year(m) <= yr[1]):
+                        seen.add(k)
+                        m.setdefault("type", kind)
+                        out.append(m)
+    if p["deep"] and not page:
         out = out[len(out) // 3:] + out[:len(out) // 3]
-    elif p["best"]:
-        out.sort(key=lambda m: -float(m.get("imdbRating") or 0))
-    bits = [("series" if kind == "series" else "films"), ", ".join(g.lower() for g in p["genres"]) or "",
+    bits = [" and ".join("series" if k == "series" else "films" for k in kinds), ", ".join(g.lower() for g in gs) or "",
             f"{yr[0]}-{yr[1]}" if yr and yr[0] != yr[1] else (str(yr[0]) if yr else "")]
     note = "Looking for " + " · ".join(b for b in bits if b)
-    return {"items": [_card(m) for m in out[:60]], "note": note, "plan": p}
+    return {"items": [_card(m) for m in out], "note": note, "plan": p, "more": more}
 
 
 def _safe(u):
@@ -244,18 +282,32 @@ def _years(a, b):
     return (min(a, b), max(a, b))
 
 
-def ask(q, yfrom="", yto=""):
+def _plan(p):
+    yr = p.get("years")
+    return {"genres": p.get("genres") or [], "kinds": p.get("kinds") or [p.get("type") or "movie"], "years": list(yr) if yr else None}
+
+
+def ask(q, yfrom="", yto="", page=0):
     q = re.sub(r"\s+", " ", str(q or "")).strip()[:500]
     yr = _years(yfrom, yto)
+    try:
+        page = max(0, min(40, int(page or 0)))
+    except ValueError:
+        page = 0
     if not q and yr:
         q = "great films"
     if not q:
         raise ValueError("Say what you're in the mood for")
+    if page:  # "Load more": straight from the catalogs
+        r = _local(q, yr, page)
+        return {"q": q, "by": "local", "note": r["note"], "items": r["items"], "more": r["more"], "page": page, "plan": _plan(r["plan"])}
     if have_claude():
         try:
             plan = _claude(q + (f" (released {yr[0]}" + (f" to {yr[1]})" if yr[1] != yr[0] else ")") if yr else ""))
             with ThreadPoolExecutor(8) as ex:
                 found = list(ex.map(_find, plan.get("picks", [])[:30]))
+                wide = ex.submit(_local, q, yr, 0)
+                r = wide.result()
             items, seen = [], set()
             for p, m in zip(plan.get("picks", []), found):
                 if m and yr and not (yr[0] <= _year(m) <= yr[1]):
@@ -263,10 +315,15 @@ def ask(q, yfrom="", yto=""):
                 if m and (m.get("imdb_id") or m.get("id")) not in seen:
                     seen.add(m.get("imdb_id") or m.get("id"))
                     items.append(_card(m, p.get("why", "")))
-            return {"q": q, "by": "claude", "note": plan.get("note", ""), "items": items}
+            picked = len(items)
+            if r["plan"]["genres"]:  # then everything else in the catalogs that fits
+                items += [c for c in r["items"] if c["id"] not in seen]
+            return {"q": q, "by": "claude", "note": plan.get("note", ""), "items": items, "picked": picked,
+                    "more": bool(r["plan"]["genres"]) and r["more"], "page": 0, "plan": _plan(r["plan"])}
         except Exception as e:
             print(f"ask (Claude): {e.__class__.__name__}: {e}", file=sys.stderr)
             r = _local(q, yr)
-            return {"q": q, "by": "local", "note": r["note"] + f" (Claude didn't answer: {e.__class__.__name__})", "items": r["items"]}
+            return {"q": q, "by": "local", "note": r["note"] + f" (Claude didn't answer: {e.__class__.__name__})", "items": r["items"],
+                    "more": r["more"], "page": 0, "plan": _plan(r["plan"])}
     r = _local(q, yr)
-    return {"q": q, "by": "local", "note": r["note"], "items": r["items"]}
+    return {"q": q, "by": "local", "note": r["note"], "items": r["items"], "more": r["more"], "page": 0, "plan": _plan(r["plan"])}

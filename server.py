@@ -1347,7 +1347,7 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                     return self._json({"error": "ask.py is missing. Copy every file from the latest zip, then restart."}, 500)
                 q_ = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
                 try:
-                    return self._json(ask.ask((q_.get("q") or [""])[0], (q_.get("from") or [""])[0][:4], (q_.get("to") or [""])[0][:4]), 200)
+                    return self._json(ask.ask((q_.get("q") or [""])[0], (q_.get("from") or [""])[0][:4], (q_.get("to") or [""])[0][:4], (q_.get("page") or ["0"])[0][:3]), 200)
                 except ValueError as e:
                     return self._json({"error": str(e)}, 400)
                 except Exception as e:

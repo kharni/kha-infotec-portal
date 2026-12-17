@@ -1120,6 +1120,8 @@ html.mini .fxp { display: none; }
 .ask-note b { color: var(--accent); }
 .ask .bg-b .why { font-size: 11px; opacity: .85; font-style: italic; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ask .bg-b .meta { font-size: 11px; opacity: .7; }
+.ask-more { display: flex; justify-content: center; margin: 16px 0 8px; }
+.ask-more button { border-radius: 22px; padding: 8px 26px; }
 .ask-busy { display: flex; align-items: center; gap: 10px; padding: 30px 4px; }
 /* hubs */
 .rd.home { max-width: none; padding: 16px clamp(14px, 2.4vw, 36px) 30px; }
@@ -5240,7 +5242,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.
 })();
 /* ---------- Ask: say what you're in the mood for, get films and shows to play ---------- */
 const ASK_SUG = ["a hectic 90s horror movie", "funny 80s comedy", "mind-bending sci-fi", "cosy anime series", "underrated 2000s thriller", "best war films", "true crime series", "a feel-good family film"];
-const askState = { q: "", busy: 0, res: null, from: lsGet("kha.ask.from", ""), to: lsGet("kha.ask.to", ""), sort: lsGet("kha.ask.sort", "match") };
+const askState = { q: "", busy: 0, res: null, shown: 120, from: lsGet("kha.ask.from", ""), to: lsGet("kha.ask.to", ""), sort: lsGet("kha.ask.sort", "match") };
 const ASK_DEC = [["Any", "", ""], ["70s", 1970, 1979], ["80s", 1980, 1989], ["90s", 1990, 1999], ["00s", 2000, 2009], ["10s", 2010, 2019], ["20s", 2020, ""]];
 function askOpen(q) {
   $("bView").innerHTML = `<div class="ia bg ask"><div class="ia-head"><h1 class="vh">Ask</h1><span class="ia-logo">✦ Ask</span></div>
@@ -5261,27 +5263,80 @@ function askOpen(q) {
   if (q) askRun(q); else if (askState.res && askState.q) askDraw(askState.res); else $("askQ").focus();
 }
 async function askRun(q) {
-  const my = ++askState.busy; askState.q = q; const out = $("askOut"); if (!out) return;
+  const my = ++askState.busy; askState.q = q; askState.shown = 120; const out = $("askOut"); if (!out) return;
   out.innerHTML = `<div class="ask-busy"><div class="spin" style="width:22px;height:22px;border-radius:50%;border:3px solid rgba(var(--a-rgb),.25);border-top-color:var(--accent);animation:webspin .8s linear infinite"></div><span class="hint">Finding things to watch…</span></div>`;
-  let d; try { d = await apiJson(`/api/ask?q=${encodeURIComponent(q)}&from=${encodeURIComponent(askState.from)}&to=${encodeURIComponent(askState.to)}`); } catch (e) { d = { error: e.message }; }
+  let d; try { d = await apiJson(askUrl(q, 0)); } catch (e) { d = { error: e.message }; }
   if (my !== askState.busy || !$("askOut")) return;
   if (d.error) { $("askOut").innerHTML = `<p>${esc(d.error)}</p>`; return; }
-  askState.res = d; askDraw(d); actLog("search", "Ask: " + q);
+  d.addons = []; askState.res = d; askDraw(d); actLog("search", "Ask: " + q);
+  askAddons(d, 0, my);
+}
+const askUrl = (q, page) => `/api/ask?q=${encodeURIComponent(q)}&from=${encodeURIComponent(askState.from)}&to=${encodeURIComponent(askState.to)}&page=${page}`;
+/* your installed add-ons: every catalog that can list by the same genre joins in */
+function askAddonCats(plan) {
+  const want = (plan.genres || []).map((g) => g.toLowerCase()), out = [];
+  if (!want.length) return out;
+  for (const a of netAddons || []) { if (/v3-cinemeta\.strem\.io/.test(a.url)) continue;
+    for (const c of a.m.catalogs || []) {
+      if (!(plan.kinds || ["movie"]).includes(c.type)) continue;
+      const ge = (c.extra || []).find((e) => e.name === "genre") || ((c.extraSupported || []).includes("genre") ? { options: c.genres || [] } : null);
+      if (!ge) continue;
+      const opt = (ge.options || []).find((o) => want.includes(String(o).toLowerCase()) || want.some((w) => String(o).toLowerCase().replace(/[^a-z]/g, "") === w.replace(/[^a-z]/g, "")));
+      if (!opt) continue;
+      if (netNeeds(c).some((n) => n !== "genre")) continue;
+      const skip = (c.extra || []).some((e) => e.name === "skip") || (c.extraSupported || []).includes("skip");
+      out.push({ a, c, genre: opt, skip });
+    } }
+  return out.slice(0, 24);
+}
+async function askAddons(d, page, my) {
+  const cats = askAddonCats(d.plan || {}).filter((x) => page === 0 || x.skip); if (!cats.length) return;
+  const yr = (d.plan || {}).years, have = new Set((askState.res.items || []).map((m) => m.id));
+  let more = false, n = 0;
+  const one = async (x) => { const pages = x.skip ? [0, 1, 2].map((k) => (page * 3 + k) * 100) : [0];
+    for (const sk of pages) { let r; try { r = await netGet(netCatUrl(x.a, x.c, Object.assign({ genre: x.genre }, sk ? { skip: sk } : {}))); } catch { break; }
+      if (my !== askState.busy) return;
+      const ms = (r.metas || []).filter((m) => m && m.id); if (!ms.length) break;
+      if (x.skip && sk === pages[pages.length - 1]) more = true;
+      for (const m of ms) { const y = +(String(m.releaseInfo || m.year || "").match(/\d{4}/) || [0])[0];
+        if (yr && y && (y < yr[0] || y > yr[1])) continue; if (have.has(m.id)) continue; have.add(m.id); n++;
+        askState.res.items.push({ id: m.id, type: m.type || x.c.type, name: m.name || m.id, poster: m.poster || "", year: y || "", rating: m.imdbRating || "", about: (m.description || "").slice(0, 300), src: x.a.m.name || hostOf(x.a.url) }); } } };
+  let next = 0; const worker = async () => { while (next < cats.length && my === askState.busy) await one(cats[next++]); };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  if (my !== askState.busy) return;
+  askState.res.addonMore = more; askState.res.addons = [...new Set(cats.map((x) => x.a.m.name || hostOf(x.a.url)))];
+  if (n || more) askDraw(askState.res);
+}
+async function askMore() {
+  const d = askState.res; if (!d) return;
+  if ((d.items || []).length > askState.shown) { askState.shown += 120; askDraw(d); return; }
+  if (!(d.more || d.addonMore)) return;
+  const my = askState.busy, page = (d.page || 0) + 1, b = $("askMoreB"); if (b) { b.disabled = true; b.textContent = "Loading more…"; }
+  let r = null; if (d.more) { try { r = await apiJson(askUrl(askState.q, page)); } catch {} }
+  if (my !== askState.busy) return;
+  const have = new Set(d.items.map((m) => m.id));
+  for (const m of (r && r.items) || []) if (!have.has(m.id)) { have.add(m.id); d.items.push(m); }
+  d.page = page; d.more = !!(r && r.more); askState.shown += 120;
+  const addonMore = d.addonMore; d.addonMore = false; askDraw(d);
+  if (addonMore) askAddons(d, page, my);
 }
 function askDraw(d) {
   const out = $("askOut"); if (!out) return;
   const items = (d.items || []).slice(), so = askState.sort, yr = (m) => +m.year || 0;
   if (so === "new") items.sort((a, b) => yr(b) - yr(a)); else if (so === "old") items.sort((a, b) => (yr(a) || 9999) - (yr(b) || 9999)); else if (so === "rating") items.sort((a, b) => (+b.rating || 0) - (+a.rating || 0));
-  const cards = items.map((m) => { const po = safeUrl(m.poster), h = [...(m.name || "?")].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
+  const all = items.length, more = all > askState.shown || d.more || d.addonMore;
+  const cards = items.slice(0, askState.shown).map((m) => { const po = safeUrl(m.poster), h = [...(m.name || "?")].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
     return `<button class="bg-c" data-go="${esc(netHref(`item/${encodeURIComponent(m.type)}/${encodeURIComponent(m.id)}`))}" title="${esc(m.about || m.name)}">
       <div class="bg-art" style="--h:${h}"><span class="bg-ini">${esc((m.name || "?").split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase())}</span>${po ? `<img src="${esc(po)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</div>
-      <div class="bg-b"><b>${esc(m.name)}</b><span class="meta">${esc([m.year, m.type === "series" ? "Series" : "Film", m.rating ? "★ " + m.rating : ""].filter(Boolean).join(" · "))}</span>${m.why ? `<span class="why">${esc(m.why)}</span>` : ""}</div></button>`; }).join("");
-  out.innerHTML = `<p class="ask-note">${d.by === "claude" ? "<b>✦ Claude:</b> " : ""}${esc(d.note || "")}${d.items && d.items.length ? ` · ${d.items.length} picks` : ""}</p>` +
-    (cards ? `<div class="bg-grid">${cards}</div>` : `<p>Nothing matched. Try other words, like a genre, a decade or a mood.</p>`);
+      <div class="bg-b"><b>${esc(m.name)}</b><span class="meta">${esc([m.year, m.type === "series" ? "Series" : m.type === "movie" ? "Film" : m.type, m.rating ? "★ " + m.rating : "", m.src || ""].filter(Boolean).join(" · "))}</span>${m.why ? `<span class="why">${esc(m.why)}</span>` : ""}</div></button>`; }).join("");
+  out.innerHTML = `<p class="ask-note">${d.by === "claude" ? "<b>✦ Claude:</b> " : ""}${esc(d.note || "")}${all ? ` · ${d.picked ? `${d.picked} picked, ` : ""}${all.toLocaleString()} titles${more ? " so far" : ""}` : ""}${d.addons && d.addons.length ? ` · also from ${esc(d.addons.join(", "))}` : ""}</p>` +
+    (cards ? `<div class="bg-grid">${cards}</div>` : `<p>Nothing matched. Try other words, like a genre, a decade or a mood.</p>`) +
+    (cards && more ? `<div class="ask-more"><button type="button" id="askMoreB" data-askmore><b>Load more</b>${all > askState.shown ? ` <span class="hint">(${(all - askState.shown).toLocaleString()} more ready)</span>` : ""}</button></div>` : "");
   const f = $("askFoot"); if (f && d.by !== "claude") { f.innerHTML = `Read here on your computer and matched to Cinemeta's catalog. For smarter picks, add your own Anthropic API key (from platform.claude.com → API Keys) in <a href="#" data-cmd="keys">Setup</a>. Only your words are sent, and only then. Open a poster to see where it plays.`; return; }
   if (f) f.textContent = d.by === "claude" ? "Picked by Claude with your own Anthropic key, then matched to Cinemeta's catalog. Open one to see where it plays." :
     "Read here on your computer and matched to Cinemeta's catalog. For smarter picks, add your own Anthropic API key in Setup (only your words are sent, and only then). Open one to see where it plays.";
 }
+$("bView").addEventListener("click", (e) => { if (e.target.closest("[data-askmore]")) askMore(); });
 $("bView").addEventListener("click", (e) => { const b = e.target.closest("[data-asks]"); if (!b) return; $("askQ").value = b.dataset.asks; const cur = br.hist[br.idx]; if (cur && cur.media === "ask") cur.q = b.dataset.asks; askRun(b.dataset.asks); });
 
 /* ---------- full browser: a real browser engine laid over the Browse panel (desktop app only) ---------- */
