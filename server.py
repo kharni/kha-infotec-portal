@@ -782,19 +782,32 @@ def lookup(live, q):
     for label, cl in (("Trovo", live.trovo), ("Vaughn Live", live.vaughn), ("TikTok", live.tiktok)):
         if cl:
             jobs.append((label, (lambda c=cl: [r for r in [c.find(one)] if r])))
-    with ThreadPoolExecutor(max_workers=6) as ex:
-        futs = [(label, ex.submit(fn)) for label, fn in jobs]
-        for label, f in futs:
-            try:
-                results += f.result()
-            except Exception as e:
-                notes.append(f"{label}: {e}")
+    # every platform at once, and never wait on a slow one for long: answer with what came back in time
+    from concurrent.futures import wait as _wait
+    ex = ThreadPoolExecutor(max_workers=max(1, len(jobs)))
+    futs = [(label, ex.submit(fn)) for label, fn in jobs]
+    _wait([f for _, f in futs], timeout=9)
+    slow = []
+    for label, f in futs:
+        if not f.done():
+            slow.append(label)
+            continue
+        try:
+            results += f.result() or []
+        except Exception as e:
+            notes.append(f"{label}: {str(e)[:160]}")
+    ex.shutdown(wait=False)
+    if slow:
+        notes.append(", ".join(slow) + " didn't answer in time. Try again in a moment.")
+    if not jobs:
+        notes.append("No platforms are switched on. Add your Kick or Twitch keys in Options → Setup to search them.")
     if live.client:
         notes.append("Kick can only match an exact channel name, so type it the way it appears in kick.com/<name>.")
     if live.youtube:
         notes.append("YouTube matches an exact @handle.")
     payload = {"q": q, "results": results, "notes": notes}
-    lookup_cache[q.lower()] = (time.time(), payload)
+    if not slow:
+        lookup_cache[q.lower()] = (time.time(), payload)
     return payload
 
 

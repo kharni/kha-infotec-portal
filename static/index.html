@@ -6367,8 +6367,10 @@ async function runFind() {
   let d;
   try {
     if (STATIC) d = demoFind(q);
-    else { const r = await fetch(`/api/lookup?q=${encodeURIComponent(q)}`); d = await r.json(); if (!r.ok || d.error) throw new Error(d.error || r.statusText); }
-  } catch (e) { $("fdRes").innerHTML = `<p class="hint" style="padding:8px">Couldn't search: ${esc(e.message)}</p>`; return; }
+    else { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 20000);
+      try { const r = await fetch(`/api/lookup?q=${encodeURIComponent(q)}`, { signal: ac.signal }); d = await r.json(); if (!r.ok || d.error) throw new Error(d.error || r.statusText); } finally { clearTimeout(tm); } }
+  } catch (e) { if ($("fdQ").value.trim() !== q) return; $("fdRes").innerHTML = `<p class="hint" style="padding:8px">Couldn't search: ${esc(e.name === "AbortError" ? "the platforms took too long to answer. Try again." : e.message)}</p>`; return; }
+  if ($("fdQ").value.trim() !== q) return;
   const liveHere = data ? data.streams.filter(s => { const t = q.toLowerCase(); return (s.name || s.slug).toLowerCase().includes(t) || (s.display || "").toLowerCase().includes(t); }) : [];
   const rows = new Map();
   for (const s of liveHere.slice(0, 15)) rows.set(s.slug, { platform: platOf(s), key: s.slug, name: s.name || s.slug, display: s.display || s.name || s.slug, url: urlOf(s), avatar: s.avatar, live: true, viewers: s.viewers, title: s.title, category: s.category, inList: true });
