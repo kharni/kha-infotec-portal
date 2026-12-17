@@ -511,7 +511,22 @@ class Node:
             self.friends.pop(pub, None)
             self._save_json("chat-friends.json", self.friends)
 
-    def dm(self, pub, text, url=""):
+    def _share_clean(self, sh):
+        """Something to watch or listen to, sent to a friend: a title page in the portal, or a playable item."""
+        if not isinstance(sh, dict):
+            return None
+        if sh.get("kind") == "title":
+            go = str(sh.get("go") or "")
+            if not re.fullmatch(r"networks:/item/[a-z]{2,12}/[A-Za-z0-9:._%-]{1,120}", go):
+                return None
+            po = sh.get("poster") if isinstance(sh.get("poster"), str) and re.match(r"^https://", sh.get("poster") or "") and len(sh["poster"]) < 500 else ""
+            return {"kind": "title", "go": go, "name": str(sh.get("name") or "")[:150], "poster": po, "year": str(sh.get("year") or "")[:12], "type": str(sh.get("type") or "")[:12]}
+        if sh.get("kind") == "media":
+            c = self._party_clean({"op": "invite", "item": sh.get("item")})
+            return {"kind": "media", "item": c["item"]} if c and c.get("item") else None
+        return None
+
+    def dm(self, pub, text, url="", share=None):
         if not self.key:
             raise ChatError("Sign in to the portal chat first")
         f = self.friends.get(pub)
@@ -521,9 +536,12 @@ class Node:
         url = (url or "").strip()
         if url and not re.match(r"^https?://", url):
             url = ""
-        if not text and not url:
+        sh = self._share_clean(share) if share else None
+        if share and not sh:
+            raise ChatError("That can't be sent to a friend")
+        if not text and not url and not sh:
             return
-        self._send_dm(pub, {"text": text, "url": url[:2000]})
+        self._send_dm(pub, {"text": text, "url": url[:2000], **({"share": sh} if sh else {})})
 
     @staticmethod
     def _party_clean(p):
@@ -623,6 +641,9 @@ class Node:
                 return True
             item = {"pub": other, "nick": m["nick"], "tag": m["pub"][:4], "ts": m["ts"], "text": str(d.get("text", ""))[:MAX_TEXT * 4],
                     "url": d.get("url") if isinstance(d.get("url"), str) and re.match(r"^https?://", d.get("url") or "") else "", "mine": sent}
+            sh = self._share_clean(d.get("share")) if d.get("share") else None
+            if sh:
+                item["share"] = sh
             lst = self.dms[other]
             if any(x["ts"] == item["ts"] and x["text"] == item["text"] and x["mine"] == sent for x in lst):
                 return True

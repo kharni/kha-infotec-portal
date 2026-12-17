@@ -1173,7 +1173,7 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                 elif what == "friend-remove":
                     CHAT.remove_friend(str(b.get("pub", "")))
                 elif what == "dm":
-                    CHAT.dm(str(b.get("pub", "")), str(b.get("text", "")), str(b.get("url", "")))
+                    CHAT.dm(str(b.get("pub", "")), str(b.get("text", "")), str(b.get("url", "")), b.get("share") if isinstance(b.get("share"), dict) else None)
                 elif what == "mode":
                     note = CHAT.set_mode(str(b.get("mode", "")))
                     return self._json({"ok": True, "note": note, **CHAT.status()}, 200)

@@ -106,6 +106,9 @@ input[type=checkbox] { min-height: 0; }
 /* chat: the line under the pointer lights up */
 #ircLog > p, #chanLog > p, #wChatLog > p { border-radius: 4px; transition: background .08s; }
 #ircLog > p:hover, #chanLog > p:hover, #wChatLog > p:hover { background: rgba(var(--a-rgb),.14); box-shadow: inset 2px 0 var(--accent); }
+.shcard { display: inline-flex; gap: 8px; align-items: center; margin: 4px 0 2px; padding: 6px 10px 6px 6px; border: 1px solid rgba(var(--a-rgb),.45); border-radius: 8px; background: rgba(var(--a-rgb),.07); }
+.shcard img { width: 40px; height: 56px; object-fit: cover; border-radius: 4px; }
+.shcard > span { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
 .ctabs { display: flex; gap: 2px; flex-wrap: wrap; flex: none; }
 .ctabs button { font-size: 12px; padding: 1px 8px; display: inline-flex; gap: 5px; align-items: center; }
 .ctabs button.on { color: var(--accent); border-color: var(--accent); }
@@ -1590,7 +1593,7 @@ html .app { transition: opacity .9s ease; }
 </section>
 <div id="tip"></div>
 <div id="mdock" hidden><div class="mdbar"><span class="mdlogo" id="mdLogo"></span><div class="mdtx"><b id="mdName"></b><span class="hint" id="mdSub"></span></div>
-  <button class="mini" id="mdSave" title="Save to a Drive folder">+</button><button class="mini" id="mdWatch" title="Play in Watch">⧉</button><button class="mini" id="mdParty" title="Watch or listen together with a friend">👥</button><button class="mini" id="mdCast" title="Cast to TV">📺</button><button class="mini" id="mdOpen" title="Open the radio or TV page">⤢</button><button class="mini" id="mdFx" title="Sound FX: equaliser, reverb, bitcrusher and more">🎚</button><input type="range" id="mdVol" min="0" max="1" step="0.05" aria-label="Volume" title="Volume"><button class="mini" id="mdMini" title="Mini player: keep playing in a small window on top">▣</button><button class="mini" id="mdHide" title="Hide the mini player">—</button><button class="mini" id="mdStop" title="Stop">■</button></div>
+  <button class="mini" id="mdSave" title="Save to a Drive folder">+</button><button class="mini" id="mdWatch" title="Play in Watch">⧉</button><button class="mini" id="mdParty" title="Watch or listen together with a friend">👥</button><button class="mini" id="mdShare" title="Send this to a friend">➦</button><button class="mini" id="mdCast" title="Cast to TV">📺</button><button class="mini" id="mdOpen" title="Open the radio or TV page">⤢</button><button class="mini" id="mdFx" title="Sound FX: equaliser, reverb, bitcrusher and more">🎚</button><input type="range" id="mdVol" min="0" max="1" step="0.05" aria-label="Volume" title="Volume"><button class="mini" id="mdMini" title="Mini player: keep playing in a small window on top">▣</button><button class="mini" id="mdHide" title="Hide the mini player">—</button><button class="mini" id="mdStop" title="Stop">■</button></div>
   <div class="mdpod" id="mdPod"><button class="mini" id="mdBack" title="Back 15 seconds">−15</button><button class="mini" id="mdPlay" title="Play or pause">▶</button><button class="mini" id="mdFwd" title="Forward 30 seconds">+30</button><input type="range" id="mdSeek" min="0" max="1000" value="0" aria-label="Position"><span class="hint" id="mdTime">0:00</span><select id="mdRate" aria-label="Speed" title="Speed"><option value="0.8">0.8×</option><option value="1">1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select><button class="mini" id="mdSleep" title="Sleep timer">☾</button></div>
   <canvas id="mdViz" aria-hidden="true"></canvas><div class="mdscreen" id="mdScreen"><video id="mdVideo" playsinline controls></video><audio id="mdAudio"></audio><p class="mdmsg" id="mdMsg"></p></div></div>
 <div id="miniIdle"><div class="mi-drag"><b class="mi-drag">KHA INFOTECH PORTAL</b><span class="hint mi-drag">Nothing playing</span></div><div class="row"><button id="miniFull"><b>▣ Full portal</b></button><button id="miniMin" title="Minimise">—</button></div></div><div id="xfers" hidden></div><div id="updBar" hidden></div><input type="file" id="xfPick" hidden><div id="toast" hidden></div>
@@ -2871,7 +2874,7 @@ function pxEvent(e) {
   if (e.type === "msg" && !e.mine && !e.old && px.st && px.st.nick && new RegExp(`(^|\\W)@?${px.st.nick.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\W|$)`, "i").test(e.text || "")) messageTone();
   if (e.type === "dm") {
     if (activeDm === e.pub) frLine(e);
-    else if (!e.mine && e.friend) { dmTabAdd(e.pub); dmUnread[e.pub] = (dmUnread[e.pub] || 0) + 1; renderChatTabs(); setStatus(`🔒 Message from ${e.nick}`); }
+    else if (!e.mine && e.friend) { dmTabAdd(e.pub); dmUnread[e.pub] = (dmUnread[e.pub] || 0) + 1; renderChatTabs(); setStatus(e.share ? `➦ ${e.nick} sent you ${(e.share.item && e.share.item.name) || e.share.name || "something"}. Open Chat to see it.` : `🔒 Message from ${e.nick}`); }
     else if (!e.mine) { say("j b", `*** 🔒 Private message from <b>${esc(e.nick)}#${esc(e.tag)}</b>${e.friend ? "" : " (not a friend yet: add them in Friends to reply)"}: ${esc(e.text.slice(0, 80))}${e.url ? " [link]" : ""}`); setStatus(`🔒 Message from ${e.nick}`); }
     (px.dm === e.pub ? fetch(`/api/p2p/dms?pub=${encodeURIComponent(e.pub)}`).catch(() => {}) : Promise.resolve()).then(pxStatus).then(renderFriends); return;
   }
@@ -3018,7 +3021,7 @@ function frLine(m, f) {
   if (px.ignore.has(m.pub) && !m.mine) return;
   const who = m.mine ? `<span class="pxn" style="color:${pxCol(px.st.account.pub)}">${esc(px.st.nick)}</span>` : `<span class="pxn" style="color:${pxCol(m.pub)}">${esc(m.nick)}<span class="pxt">#${esc(m.tag)}</span></span>`;
   const link = m.url ? ` <a href="${esc(m.url)}" data-go="${esc(m.url)}" class="frlink">${esc(m.url.length > 70 ? m.url.slice(0, 70) + "…" : m.url)}</a>` : "";
-  const html = `<p class="cm pm dm${m.mine ? " mine" : ""}"><span class="ts">[${ts(m.ts)}]</span> &lt;${who}&gt; ${esc(m.text)}${link}</p>`;
+  const html = `<p class="cm pm dm${m.mine ? " mine" : ""}"><span class="ts">[${ts(m.ts)}]</span> &lt;${who}&gt; ${esc(m.text)}${link}${m.share ? (m.text ? "<br>" : "") + shareHtml(m.share, m.pub.slice(0, 6) + m.ts) : ""}</p>`;
   if (activeDm !== m.pub) return; const l = $("chanLog"), atEnd = l.scrollHeight - l.scrollTop - l.clientHeight < 60;
   l.insertAdjacentHTML("beforeend", html); if (atEnd) l.scrollTop = l.scrollHeight;
 }
@@ -3061,6 +3064,38 @@ function frSendTo(url, title) {
   $("hdForm").onclick = async (e) => { const b = e.target.closest("[data-frto]"); if (!b) return;
     try { await pxPost("dm", { pub: b.dataset.frto, text: $("frNote").value.trim() || title || "", url }); $("hdlg").hidden = true; setStatus(`Sent to ${b.textContent}`); } catch (err) { setStatus(err.message); } };
 }
+/* send a film, show, podcast, station or video to a friend: it arrives as a card they can open or play */
+function shareDlg(share, label) {
+  const s = px.st; if (!s || !s.signedIn) { pxAccount(); return; }
+  const fr = [...(s.friends || [])].sort((a, b) => b.online - a.online || a.nick.localeCompare(b.nick)); if (!fr.length) { frAddDialog(); return; }
+  hd("Send to a friend", `<p>Send <b>${esc(label)}</b> to:</p>
+    <div class="frpick">${fr.map(f => `<button type="button" data-shto="${esc(f.pub)}" title="${f.online ? "Online" : "Offline: it arrives when they're back"}"><span class="dot${f.online ? " on" : ""}"></span>${esc(f.nick)}#${esc(f.tag)}</button>`).join("")}</div>
+    <input id="frNote" placeholder="Add a note (optional)" style="width:100%;margin-top:8px">
+    <p class="hint">It goes over your private, end-to-end encrypted link. They get a card they can open or play straight away.</p>
+    <div class="row"><div class="spacer"></div><button type="button" data-act="hdclose">Cancel</button></div>`);
+  $("hdForm").onsubmit = (e) => e.preventDefault();
+  $("hdForm").onclick = async (e) => { const b = e.target.closest("[data-shto]"); if (!b) return; b.disabled = true;
+    try { await pxPost("dm", { pub: b.dataset.shto, text: $("frNote").value.trim(), share }); $("hdlg").hidden = true; setStatus(`Sent ${label} to ${b.textContent}`); }
+    catch (err) { b.disabled = false; setStatus(err.message); } };
+}
+const shareItems = {};
+function shareHtml(sh, key) {
+  if (!sh) return "";
+  if (sh.kind === "title") { const po = safeUrl(sh.poster);
+    return `<span class="shcard">${po ? `<img src="${esc(po)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span><b>${esc(sh.name || "A title")}</b><span class="hint">${esc([sh.year, sh.type === "series" ? "Series" : sh.type === "movie" ? "Film" : sh.type].filter(Boolean).join(" · "))}</span><button type="button" class="mini" data-go="${esc(sh.go)}">▶ Open</button></span></span>`; }
+  shareItems[key] = sh.item; const it = sh.item || {}, lg = safeUrl(it.logo);
+  return `<span class="shcard">${lg ? `<img src="${esc(lg)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span><b>${esc(it.name || "Something to play")}</b><span class="hint">${esc(it.type === "pod" ? (it.show || "Podcast") : it.type === "radio" ? "Radio" : it.type === "tv" ? "TV / video" : "")}</span><button type="button" class="mini" data-shplay="${esc(key)}">▶ Play</button></span></span>`;
+}
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-shtitle]") && net.meta) { const m = net.meta, t = m.type || "movie";
+    shareDlg({ kind: "title", go: netHref(`item/${encodeURIComponent(t)}/${encodeURIComponent(m.id)}`), name: m.name || "", poster: m.poster || "", year: m.releaseInfo || m.year || "", type: t }, m.name || "this"); return; }
+  if (e.target.closest("#mdShare")) { const it = md.item, sh = it && partyShareable(it);
+    if (!sh) { setStatus(it && /^tor:/.test(it.id || "") ? "Torrents can't be sent to a friend yet. Open the film's page and send that instead." : "Play something first."); return; }
+    shareDlg({ kind: "media", item: sh }, it.name || "this"); return; }
+  const g = e.target.closest(".shcard [data-go]"); if (g) { e.preventDefault(); e.stopPropagation(); showTab("browse"); browseTo(g.dataset.go); return; }
+  const p = e.target.closest("[data-shplay]"); if (p) { const it = shareItems[p.dataset.shplay]; if (!it) return; const x = { ...it, cats: [] };
+    if (x.streams) x.streams = x.streams.map(s => ({ ...s, play: s.src })); if (!x.id) x.id = "share:" + p.dataset.shplay; playMedia(x); }
+});
 $("bFriend").onclick = () => { const u = $("bAddr").value.trim(); if (!/^https?:\/\//.test(u)) { setStatus("Open a web page first, then send it."); return; } frSendTo(u, (typeof br !== "undefined" && br.title) || ""); };
 $("friends").onclick = (e) => {
   if (e.target.closest("[data-fr-acct]")) { e.preventDefault(); showTab("chat"); pxAccount(); return; }
@@ -6224,7 +6259,7 @@ async function netItem(my, type, id) {
       <h1>${esc(meta.name || id)}</h1><div class="hint">${esc([meta.releaseInfo || meta.year, meta.runtime, meta.imdbRating ? "★ " + meta.imdbRating : "", type].filter(Boolean).join(" · "))}</div>
       <div class="tags">${(Array.isArray(genres) ? genres : [genres]).slice(0, 8).map(g => `<span>${esc(g)}</span>`).join("")}</div>
       <p>${esc((meta.description || "").slice(0, 900))}</p>
-      <div class="row">${trailer ? `<button data-nyt="${esc(trailer.ytId)}"><b>▶ Trailer</b></button>` : ""}${netLink(meta, type) ? `<button data-savelink="${esc(netLink(meta, type))}" data-title="${esc(meta.name || id)}">+ Save to Drive</button><a class="btn" href="${esc(netLink(meta, type))}" target="_blank" rel="noopener" style="text-decoration:none">↗</a>` : ""}</div></div></div></div>
+      <div class="row">${trailer ? `<button data-nyt="${esc(trailer.ytId)}"><b>▶ Trailer</b></button>` : ""}${netLink(meta, type) ? `<button data-savelink="${esc(netLink(meta, type))}" data-title="${esc(meta.name || id)}">+ Save to Drive</button><a class="btn" href="${esc(netLink(meta, type))}" target="_blank" rel="noopener" style="text-decoration:none">↗</a>` : ""}<button data-shtitle="1" title="Send this to a friend">➦ Send to a friend</button></div></div></div></div>
     <div class="ngrid"><div><div class="nscreen" id="netScreen">${vids.length ? "Pick an episode or video" : "Pick a source on the right"}</div>
       ${vids.length ? `<div class="row" style="margin:6px 0">${seasons.length > 1 ? `<select id="netSeason" aria-label="Season">${seasons.map(x => `<option value="${x}">${x ? "Season " + x : "Specials"}</option>`).join("")}</select>` : ""}<span class="hint">${vids.length} ${type === "series" ? "episodes" : "videos"}</span></div><div class="eps" id="netEps"></div>` : ""}</div>
       <div><h3 style="margin-top:0">Sources</h3><div id="netStreams"><p class="hint">${vids.length ? "Pick an episode first." : "Looking for sources…"}</p></div></div></div>`);
