@@ -1426,6 +1426,11 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                 one = lambda k, n=200: qs.get(k, [""])[0][:n]
                 if path.path == "/api/relay":
                     return media.relay(self, qs)
+                if path.path == "/api/relay/sign":   # same-origin copy of an audio link, so the visualiser can read its real frequencies
+                    u_ = one("u", 4000); pu = urllib.parse.urlparse(u_)
+                    if pu.scheme not in ("http", "https") or not pu.hostname:
+                        return self._json({"error": "Not a web link"}, 400)
+                    return self._json({"url": media.proxy_url(u_)}, 200)
                 try:
                     if path.path == "/api/radio":
                         return self._json({"stations": media.radio_search(one("q"), one("cc", 2), one("tag", 60), one("limit", 4) or 120)}, 200)

@@ -7,6 +7,7 @@ what these directories already publish.
 """
 import hashlib
 import hmac
+import http.client
 import ipaddress
 import json
 import os
@@ -254,6 +255,26 @@ def _rewrite(text, base, ref, ua):
     return "\n".join(out) + "\n"
 
 
+class _IcyResponse(http.client.HTTPResponse):
+    """Older internet radio servers answer "ICY 200 OK" instead of "HTTP/1.0 200 OK"; read those as HTTP/1.0."""
+    def _read_status(self):
+        try:
+            head = self.fp.peek(4)[:4]
+        except Exception:
+            head = b""
+        if head == b"ICY ":
+            line = str(self.fp.readline(65537), "iso-8859-1").split(None, 2)
+            try:
+                return "HTTP/1.0", int(line[1]), (line[2].strip() if len(line) > 2 else "")
+            except (IndexError, ValueError):
+                raise http.client.BadStatusLine(" ".join(line))
+        return super()._read_status()
+
+
+http.client.HTTPConnection.response_class = _IcyResponse
+http.client.HTTPSConnection.response_class = _IcyResponse
+
+
 def relay(handler, qs):
     """Serve /api/relay for the HTTP handler. Returns nothing; writes the response."""
     u, s, ref, ua = qs.get("u", [""])[0], qs.get("s", [""])[0], qs.get("r", [""])[0], qs.get("a", [""])[0]
@@ -311,7 +332,7 @@ def relay(handler, qs):
         handler.end_headers()
         try:
             while True:
-                chunk = r.read(64 * 1024)
+                chunk = r.read1(64 * 1024) if hasattr(r, "read1") else r.read(64 * 1024)   # pass live audio on as it arrives
                 if not chunk:
                     break
                 handler.wfile.write(chunk)
