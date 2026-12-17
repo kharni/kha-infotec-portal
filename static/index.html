@@ -1122,6 +1122,10 @@ html.mini .fxp { display: none; }
 .ask .bg-b .meta { font-size: 11px; opacity: .7; }
 .ask-busy { display: flex; align-items: center; gap: 10px; padding: 30px 4px; }
 /* hubs */
+.rd.home { max-width: none; padding: 16px clamp(14px, 2.4vw, 36px) 30px; }
+.rd.home .nt-cols { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+.rd.home .nt-list { max-height: max(560px, calc(100vh - 360px)); }
+.rd.home .start { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .btabsrow { display: flex; align-items: flex-end; gap: 8px; min-width: 0; }
 .btabsrow #bTabs { flex: 1; min-width: 0; }
 #bStatus { flex: 0 1 auto; max-width: 40%; font-size: 11px; padding: 0 8px 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -4159,7 +4163,7 @@ function browserHome() {
   const starters = [["Random Wikipedia article", "https://en.wikipedia.org/wiki/Special:Random", "Start anywhere and follow the links"], ["Hacker News", "https://news.ycombinator.com/", "Tech and internet rabbit holes"],
     ["Wikipedia: Internet culture", "https://en.wikipedia.org/wiki/Internet_culture", "Memes, forums, streaming history"], ["Wikipedia: Live streaming", "https://en.wikipedia.org/wiki/Live_streaming", "Where all this came from"],
     ["Know Your Meme", "https://knowyourmeme.com/", "Meme history and lore"], ["The Internet Archive", "https://archive.org/", "Old web pages, videos, software"]];
-  $("bView").innerHTML = `<div class="rd"><h1 class="t vh">New tab</h1>
+  $("bView").innerHTML = `<div class="rd home"><h1 class="t vh">New tab</h1>
     <form class="bigq" id="bHomeQ"><input id="bHomeIn" placeholder="Search the web, type an address, or a streamer's name" aria-label="Search or address" list="bSuggest"><button><b>Go</b></button></form>
     ${bms.length ? `<h3>Bookmarks</h3><div class="start">${bms.slice(0, 12).map(b => `<a data-go="${esc(b.url)}" href="${esc(b.url)}"><b>${esc(b.title)}</b>${liveDot(keyFromUrl(b.url))}<br><span class="hint">${esc(hostOf(b.url))}</span></a>`).join("")}</div>` : ""}
     <div id="ntDeck"></div>
