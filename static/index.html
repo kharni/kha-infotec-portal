@@ -5250,7 +5250,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.
 })();
 /* ---------- Ask: say what you're in the mood for, get films and shows to play ---------- */
 const ASK_SUG = ["a hectic 90s horror movie", "funny 80s comedy", "mind-bending sci-fi", "cosy anime series", "underrated 2000s thriller", "best war films", "true crime series", "a feel-good family film"];
-const askState = { q: "", busy: 0, res: null, shown: 120, from: lsGet("kha.ask.from", ""), to: lsGet("kha.ask.to", ""), sort: lsGet("kha.ask.sort", "match") };
+const askState = { q: "", busy: 0, res: null, shown: 120, top: 0, from: lsGet("kha.ask.from", ""), to: lsGet("kha.ask.to", ""), sort: lsGet("kha.ask.sort", "match") };
 const ASK_DEC = [["Any", "", ""], ["70s", 1970, 1979], ["80s", 1980, 1989], ["90s", 1990, 1999], ["00s", 2000, 2009], ["10s", 2010, 2019], ["20s", 2020, ""]];
 function askOpen(q) {
   $("bView").innerHTML = `<div class="ia bg ask"><div class="ia-head"><h1 class="vh">Ask</h1><span class="ia-logo">✦ Ask</span></div>
@@ -5268,10 +5268,11 @@ function askOpen(q) {
   for (const id of ["askFrom", "askTo"]) { $(id).onchange = () => { yrs(); if (askState.q || $("askQ").value.trim()) go(); }; $(id).onkeydown = (e) => { if (e.key === "Enter") { yrs(); go(); } }; }
   document.querySelectorAll("[data-askdec]").forEach((b) => b.onclick = () => { const [a, z] = b.dataset.askdec.split("|"); $("askFrom").value = a; $("askTo").value = z; yrs(); if (askState.q || $("askQ").value.trim()) go(); });
   $("askSort").onchange = (e) => { askState.sort = e.target.value; lsSet("kha.ask.sort", askState.sort); if (askState.res) askDraw(askState.res); };
-  if (q) askRun(q); else if (askState.res && askState.q) askDraw(askState.res); else $("askQ").focus();
+  if (askState.res && askState.q && (!q || q === askState.q)) { askDraw(askState.res); const t = askState.top || 0; requestAnimationFrame(() => { $("bView").scrollTop = t; }); }   // coming back: same results, same place
+  else if (q) askRun(q); else $("askQ").focus();
 }
 async function askRun(q) {
-  const my = ++askState.busy; askState.q = q; askState.shown = 120; const out = $("askOut"); if (!out) return;
+  const my = ++askState.busy; askState.q = q; askState.shown = 120; askState.top = 0; const out = $("askOut"); if (!out) return;
   out.innerHTML = `<div class="ask-busy"><div class="spin" style="width:22px;height:22px;border-radius:50%;border:3px solid rgba(var(--a-rgb),.25);border-top-color:var(--accent);animation:webspin .8s linear infinite"></div><span class="hint">Finding things to watch…</span></div>`;
   let d; try { d = await apiJson(askUrl(q, 0)); } catch (e) { d = { error: e.message }; }
   if (my !== askState.busy || !$("askOut")) return;
@@ -5344,7 +5345,11 @@ function askDraw(d) {
   if (f) f.textContent = d.by === "claude" ? "Picked by Claude with your own Anthropic key, then matched to Cinemeta's catalog. Open one to see where it plays." :
     "Read here on your computer and matched to Cinemeta's catalog. For smarter picks, add your own Anthropic API key in Setup (only your words are sent, and only then). Open one to see where it plays.";
 }
-$("bView").addEventListener("click", (e) => { if (e.target.closest("[data-askmore]")) askMore(); });
+$("bView").addEventListener("click", (e) => { if (e.target.closest("[data-askmore]")) askMore();
+  if (e.target.closest("#askOut [data-go]")) askState.top = $("bView").scrollTop;   // so Back lands where you were
+  if (e.target.closest("[data-netback]") && br.idx > 0) { br.idx--; loadEntry(br.hist[br.idx]); } });
+// the mouse's own back button
+addEventListener("mouseup", (e) => { if (e.button === 3 && $("bView").offsetParent && br.idx > 0) { e.preventDefault(); $("bBack").click(); } });
 $("bView").addEventListener("click", (e) => { const b = e.target.closest("[data-asks]"); if (!b) return; $("askQ").value = b.dataset.asks; const cur = br.hist[br.idx]; if (cur && cur.media === "ask") cur.q = b.dataset.asks; askRun(b.dataset.asks); });
 
 /* ---------- full browser: a real browser engine laid over the Browse panel (desktop app only) ---------- */
@@ -6141,7 +6146,8 @@ function netCard(m) {
 }
 function netShell(inner, q) {
   const types = [["", "All"], ["movie", "Movies"], ["series", "Series"], ["tv", "TV"], ["other", "Other"]];
-  return `<div class="nwk"><div class="ntop"><form id="netForm" style="display:contents"><input id="netQ" value="${esc(q || "")}" placeholder="Search every catalog: movies, series, TV…" aria-label="Search catalogs"><button><b>Search</b></button></form>
+  const pv = br.idx > 0 && br.hist[br.idx - 1], back = pv ? `<button type="button" data-netback title="Back">◀ ${pv.media === "ask" ? "Back to Ask" : "Back"}</button>` : "";
+  return `<div class="nwk"><div class="ntop">${back}<form id="netForm" style="display:contents"><input id="netQ" value="${esc(q || "")}" placeholder="Search every catalog: movies, series, TV…" aria-label="Search catalogs"><button><b>Search</b></button></form>
     <span class="seg">${types.map(([t, l]) => `<button data-nett="${t}" class="${net.type === t ? "on" : ""}">${l}</button>`).join("")}</span>
     <button data-go="${esc(netHref(""))}" title="Home">⌂</button><button data-go="${esc(netHref("addons"))}"><b>Add-ons</b> (${(netAddons || []).length})</button></div>${inner}</div>`;
 }
