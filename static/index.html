@@ -3322,7 +3322,7 @@ function playerFor(x, i) {
 }
 let screensKey = "";
 function sbarHtml(x, i) {
-  if (x && x.isMedia) return `<span>${i + 1}</span><b>${esc(x.kindLabel)} · ${esc(x.title)}</b><button class="pipOnly" data-pip="expand" title="Back to Watch">⤢</button><button data-close="${i}" title="Stop and close">×</button>`;
+  if (x && x.isMedia) return `<span>${i + 1}</span><b>${esc(x.kindLabel)} · ${esc(x.title)}</b><button class="pipOnly" data-pip="expand" title="Back to Watch">⤢</button><button class="pipOnly" data-close="${i}" title="Stop and close">×</button><button data-close="${i}" title="Stop and close">×</button>`;
   if (x && x.isLink) return `<span>${i + 1}</span><b>${pb(x.platform)}${esc(x.title)}</b><button class="pipOnly" data-pip="size" title="Bigger / smaller">⇲</button><button class="pipOnly" data-pip="expand" title="Back to Watch">⤢</button><button class="pipOnly" data-pip="close" title="Close the mini player">×</button><button data-savelink="${esc(x.url)}" data-title="${esc(x.title)}" title="Save to Hive">+</button><button data-close="${i}" title="Close">×</button>`;
   const pipBtns = `<button class="pipOnly" data-pip="size" title="Bigger / smaller">⇲</button><button class="pipOnly" data-pip="expand" title="Back to Watch">⤢</button><button class="pipOnly" data-pip="close" title="Close the mini player (the stream stops)">×</button>`;
   return `<span>${i + 1}</span><b>${x ? nm(x) + " · " + fmt.format(x.viewers) + " · " + esc(x.category) : "Empty"}</b>${pipBtns}` +
@@ -3353,7 +3353,9 @@ $("screens").onclick = (e) => {
     else if (a === "close") { pipClosed = true; setPip(false); $("pane-watch").hidden = tab !== "watch"; if (tab !== "watch") { screens = []; lsSet("kickscope.screens", screens); focusScreen = 0; screensKey = ""; $("screens").innerHTML = ""; $("tcWatch").textContent = ""; } }
     else if (a === "size") { pipSize = pipSize === 400 ? 560 : pipSize === 560 ? 300 : 400; lsSet("kickscope.pipw", pipSize); placePip(); }
     return; }
-  if (document.body.classList.contains("pip")) { if (!pipDragged && e.target.closest(".sbar")) showTab("watch"); return; }
+  if (document.body.classList.contains("pip")) { const c = e.target.closest("[data-close]");
+    if (c) { const k = screens[+c.dataset.close]; screens.splice(+c.dataset.close, 1); lsSet("kickscope.screens", screens); focusScreen = 0; screensKey = ""; if (k && k.startsWith("m:")) stopMedia(); pipTidy(); return; }
+    if (!pipDragged && e.target.closest(".sbar")) showTab("watch"); return; }
   if (hubClick(e)) { renderWatch(); return; }
   const c = e.target.closest("[data-close]"); if (c) { const k = screens[+c.dataset.close]; screens.splice(+c.dataset.close, 1); lsSet("kickscope.screens", screens); focusScreen = 0; if (k && k.startsWith("m:")) stopMedia(); renderWatch(); return; }
   const pr = e.target.closest("[data-props]"); if (pr) { openStreamer(pr.dataset.props); return; }
@@ -5993,6 +5995,16 @@ function stopMedia() {
   for (const el of [$("mdVideo"), $("mdAudio")]) { try { el.pause(); } catch {} el.removeAttribute("src"); el.load(); }
   const had = md.item; md.item = null; $("mdock").hidden = true;
   if (had && screens.includes("m:" + had.id)) { screens = screens.filter(k => k !== "m:" + had.id); screensKey = ""; if (tab === "watch") renderWatch(); } document.querySelectorAll(".aw .st.on").forEach(x => x.classList.remove("on")); awKick();
+  if (had) pipTidy();
+  // the small on-top window closes with what it was playing, and the full portal comes back
+  if (had && document.documentElement.classList.contains("mini") && window.khaMiniOff) setTimeout(() => { if (!md.item) window.khaMiniOff(); }, 0);
+}
+/* the floating player closes when nothing is left playing in it */
+function pipTidy() {
+  if (!document.body.classList.contains("pip")) return;
+  if (pipWanted()) { renderWatch(); setPip(true); return; }
+  setPip(false); $("pane-watch").hidden = tab !== "watch";
+  if (tab !== "watch") { screensKey = ""; $("screens").innerHTML = ""; $("tcWatch").textContent = ""; }
 }
 async function playMedia(it) {
   if (!it) return; stopMedia(); md.item = it; md.tries = 0;
