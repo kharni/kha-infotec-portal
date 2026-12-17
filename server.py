@@ -73,6 +73,10 @@ try:
     import cast
 except Exception:
     cast = None
+try:
+    import updater
+except Exception:
+    updater = None
 FLAGS = {}  # which feeds and features are switched on, for the privacy panel
 CHAT = None  # the peer-to-peer chat node, made in main()
 import reader
@@ -960,6 +964,8 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                                    "platform": sys.platform, "repo": GITHUB_REPO, "keys": sorted(k for k in KEY_NAMES if os.environ.get(k))}, 200)
             if method == "GET" and what == "update":
                 return self._json(check_update(force="force=1" in (u.query or "")), 200)
+            if method == "GET" and what == "update-status":
+                return self._json(updater.status() if updater else {"state": "idle", "can_install": False}, 200)
             if method == "GET" and what == "privacy":
                 chat = None
                 if CHAT is not None:
@@ -985,6 +991,19 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                 self._json({"ok": True, "restarting": True}, 200)
                 restart_soon()
                 return
+            if what.startswith("update-") and updater:
+                try:
+                    if what == "update-download":
+                        return self._json(updater.start(str(b.get("url", "")), str(b.get("version", ""))), 200)
+                    if what == "update-cancel":
+                        return self._json(updater.cancel(), 200)
+                    if what == "update-reveal":
+                        return self._json(updater.reveal(), 200)
+                    if what == "update-install":
+                        stop_children()
+                        return self._json(updater.install(), 200)
+                except Exception as e:
+                    return self._json({"error": str(e) if isinstance(e, ValueError) else f"Couldn't do that ({e.__class__.__name__})"}, 400)
             if what == "storage-clear":
                 return self._json({"ok": True, "freed": storage_clear(str(b.get("what", ""))), **storage_report()}, 200)
             if what == "shield-reset" and shield:
@@ -1456,6 +1475,17 @@ def save_keys(vals):
             os.environ[k] = v
 
 
+def stop_children():
+    """Stop helper programs (Tor) before the portal quits, so they don't keep files busy or linger."""
+    try:
+        t = CHAT and getattr(CHAT, "tor", None)
+        if t and t.poll() is None:
+            t.terminate()
+            t.wait(5)
+    except Exception:
+        pass
+
+
 def restart_soon(delay=0.8):
     """Start a fresh copy of the portal and quit this one (used after saving keys)."""
     import subprocess
@@ -1464,6 +1494,7 @@ def restart_soon(delay=0.8):
         time.sleep(delay)
         args = [sys.executable] + (sys.argv[1:] if FROZEN else [os.path.abspath(sys.argv[0])] + sys.argv[1:])
         flags = 0x00000008 if sys.platform == "win32" else 0  # DETACHED_PROCESS
+        stop_children()
         subprocess.Popen(args, close_fds=True, creationflags=flags, env={**os.environ, "KHA_RESTARTED": "1"})
         os._exit(0)
     threading.Thread(target=go, daemon=True).start()

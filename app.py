@@ -86,6 +86,22 @@ class Api:
         MAIN.maximize() if Api._maxed else MAIN.restore()
         return Api._maxed
 
+    def win_mini(self, on, x=0, y=0, w=0, h=0):
+        """The mini player: a small window that stays on top while the rest of the portal is tucked away."""
+        if not MAIN:
+            return False
+        try:
+            if on and getattr(Api, "_maxed", False):
+                MAIN.restore()
+                Api._maxed = False
+            MAIN.on_top = bool(on)
+            MAIN.resize(max(300, int(w)), max(110, int(h)))
+            MAIN.move(int(x), int(y))
+        except Exception as e:
+            print(f"mini player: {e}", file=sys.stderr)
+            return False
+        return True
+
     def win_full(self):
         MAIN and MAIN.toggle_fullscreen()
         return True
@@ -189,7 +205,7 @@ def main():
     except Exception:
         pass
     global MAIN
-    opts = dict(width=1440, height=900, min_size=(900, 600), background_color="#021018", js_api=Api())
+    opts = dict(width=1440, height=900, min_size=(300, 110), background_color="#021018", js_api=Api())
     try:  # no system title bar: the portal's own bar has the window buttons (KHA_FRAME=1 brings the system one back)
         MAIN = webview.create_window("KHA INFOTECH PORTAL", URL, frameless=not os.environ.get("KHA_FRAME"), easy_drag=False, shadow=True, **opts)
     except TypeError:  # older pywebview
@@ -199,6 +215,11 @@ def main():
     except Exception as e:  # the window couldn't start: keep the portal usable in the web browser
         print(f"The portal window couldn't start ({e}). Opening it in your web browser instead.", file=sys.stderr)
         _browser()
+    try:
+        import server
+        server.stop_children()
+    except Exception:
+        pass
     os._exit(0)  # window closed: stop the portal too
 
 
