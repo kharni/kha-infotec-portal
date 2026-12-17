@@ -59,6 +59,10 @@ try:
 except Exception:
     binge = None
 try:
+    import ask
+except Exception:
+    ask = None
+try:
     import weather
 except Exception:
     weather = None
@@ -1325,6 +1329,17 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                 except Exception as e:
                     print(f"binge: {e!r}", file=sys.stderr)
                     return self._json({"error": f"Couldn't reach CyTube ({e.__class__.__name__}: {str(e)[:120]})"}, 502)
+            if self.path.startswith("/api/ask"):
+                if not ask:
+                    return self._json({"error": "ask.py is missing. Copy every file from the latest zip, then restart."}, 500)
+                q_ = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                try:
+                    return self._json(ask.ask((q_.get("q") or [""])[0]), 200)
+                except ValueError as e:
+                    return self._json({"error": str(e)}, 400)
+                except Exception as e:
+                    print(f"ask: {e!r}", file=sys.stderr)
+                    return self._json({"error": f"Couldn't search ({e.__class__.__name__})"}, 502)
             if self.path.startswith("/api/weather"):
                 if not weather or not FLAGS.get("weather", True):
                     return self._json({"error": "Weather is switched off (--no-weather)"}, 501)
@@ -1566,7 +1581,7 @@ def load_keys_file(path=None):
         pass
 
 
-KEY_NAMES = ("KICK_CLIENT_ID", "KICK_CLIENT_SECRET", "TWITCH_CLIENT_ID", "TWITCH_CLIENT_SECRET", "YOUTUBE_API_KEY",
+KEY_NAMES = ("ANTHROPIC_API_KEY", "KICK_CLIENT_ID", "KICK_CLIENT_SECRET", "TWITCH_CLIENT_ID", "TWITCH_CLIENT_SECRET", "YOUTUBE_API_KEY",
              "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "TROVO_CLIENT_ID", "VAUGHN_CHANNELS")
 SETUP = {"needed": False}
 _UPD = {"t": 0, "d": None}

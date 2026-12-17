@@ -1103,6 +1103,20 @@ html.mini .wrs i { z-index: 2000 !important; }
 .fxm.eq .fxk input { writing-mode: vertical-lr; direction: rtl; height: 80px; width: 22px; justify-self: center; }
 .fxm.eq .fxk span { text-align: center !important; font-size: 10px; }
 html.mini .fxp { display: none; }
+/* Ask */
+.ask-bar { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border-radius: 30px; margin: 6px 0 10px;
+  background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.04)); border: 1px solid rgba(var(--a-rgb),.55); box-shadow: 0 0 24px rgba(var(--a-rgb),.25), inset 0 1px rgba(255,255,255,.25); }
+.ask-bar .ask-ic { font-size: 22px; color: var(--accent); text-shadow: 0 0 12px rgba(var(--a-rgb),.9); animation: askglow 2.4s ease-in-out infinite; }
+@keyframes askglow { 50% { opacity: .55; transform: scale(.9); } }
+.ask-bar input { flex: 1; font-size: 17px; background: transparent; border: 0; outline: 0; color: inherit; min-width: 0; padding: 8px 0; box-shadow: none; }
+.ask-bar button { border-radius: 22px; padding: 8px 20px; }
+.ask-sug { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.ask-sug button { border-radius: 16px; font-size: 12px; padding: 3px 12px; min-height: 0; }
+.ask-note { margin: 4px 2px 12px; font-size: 13px; }
+.ask-note b { color: var(--accent); }
+.ask .bg-b .why { font-size: 11px; opacity: .85; font-style: italic; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ask .bg-b .meta { font-size: 11px; opacity: .7; }
+.ask-busy { display: flex; align-items: center; gap: 10px; padding: 30px 4px; }
 /* hubs */
 body[data-hub="listen"] #bDrive, body[data-hub="watch"] #bDrive, body[data-hub="archive"] #bDrive, body[data-hub="github"] #bDrive, body[data-hub="drive"]:not(.drvpage) #bDrive { display: none !important; }
 #mdock.radio #mdWatch { display: none; }
@@ -1253,7 +1267,7 @@ html .app { transition: opacity .9s ease; }
     <span style="flex:1"></span><button id="topToggle" title="Hide or show the top panel (Ctrl+Shift+T)">▴ Hide top panel</button>
   </div>
   <div class="menu" id="mFile" hidden><button data-cmd="accounts">Sign in / accounts…</button><hr><button data-cmd="refresh" data-live>Refresh now</button><button data-cmd="/clear">Clear chat log</button><hr><button data-cmd="/reset">Reset everything</button></div>
-  <div class="menu" id="mView" hidden><button data-cmd="hub:browse">Browse</button><button data-cmd="hub:watch">Watch</button><button data-cmd="go:tv:">· TV</button><button data-cmd="go:networks:">· Networks</button><button data-cmd="tab:streams">· Streams</button><button data-cmd="go:binge:">· Kick Back</button><button data-cmd="hub:listen">Listen</button><button data-cmd="go:radio:">· Radio</button><button data-cmd="go:podcasts:">· Podcasts</button><button data-cmd="go:books:">· Audiobooks</button><button data-cmd="fx">· Sound FX</button><button data-cmd="hub:chat">Chat</button><button data-cmd="hub:drive">Drive</button><button data-cmd="hub:archive">Archive</button><button data-cmd="hub:github">GitHub</button><hr><button data-cmd="palette">Find anything… (Ctrl+K)</button><button data-cmd="shortcuts">Keyboard shortcuts (?)</button><hr><button data-cmd="filters">Show/hide filters</button><button data-cmd="toptoggle">Show/hide top panel</button><hr><button data-cmd="expand">Expand all folders</button><button data-cmd="collapse">Collapse all folders</button></div>
+  <div class="menu" id="mView" hidden><button data-cmd="hub:browse">Browse</button><button data-cmd="hub:watch">Watch</button><button data-cmd="go:tv:">· TV</button><button data-cmd="go:networks:">· Networks</button><button data-cmd="tab:streams">· Streams</button><button data-cmd="go:binge:">· Kick Back</button><button data-cmd="go:ask:">· ✦ Ask what to watch</button><button data-cmd="hub:listen">Listen</button><button data-cmd="go:radio:">· Radio</button><button data-cmd="go:podcasts:">· Podcasts</button><button data-cmd="go:books:">· Audiobooks</button><button data-cmd="fx">· Sound FX</button><button data-cmd="hub:chat">Chat</button><button data-cmd="hub:drive">Drive</button><button data-cmd="hub:archive">Archive</button><button data-cmd="hub:github">GitHub</button><hr><button data-cmd="palette">Find anything… (Ctrl+K)</button><button data-cmd="shortcuts">Keyboard shortcuts (?)</button><hr><button data-cmd="filters">Show/hide filters</button><button data-cmd="toptoggle">Show/hide top panel</button><hr><button data-cmd="expand">Expand all folders</button><button data-cmd="collapse">Collapse all folders</button></div>
   <div class="menu" id="mFilter" hidden><button data-cmd="adv">Advanced search…</button><hr><button data-cmd="/sure">Toggle: only sure locations</button><button data-cmd="/min 100">Only 100+ viewers</button><button data-cmd="/min 1000">Only 1,000+ viewers</button><button data-cmd="/min 0">Any viewers</button><hr><button data-cmd="/part">Leave channel</button><button data-cmd="/reset">Clear all filters</button></div>
   <div class="menu" id="mOpt" hidden><button data-cmd="themes">Themes…</button><button data-cmd="keys">Setup (Kick &amp; Twitch keys)…</button><button data-cmd="pxacct">Portal chat account…</button><button data-cmd="tab:stats">Your stats…</button><button data-cmd="go:privacy:">Privacy &amp; shield…</button><button data-cmd="go:storage:">Storage &amp; clear cache…</button><button data-cmd="x:portable">Portable mode…</button><button data-cmd="shortcuts">Keyboard shortcuts…</button><button data-cmd="splash" id="mSplash">Intro on start: On</button><button data-cmd="spacebg" id="mSpace">Moving background: On</button><button data-cmd="tone" id="mTone">Message sounds: On</button></div>
   <div class="menu" id="mHelp" hidden><button data-cmd="/help">Chat commands</button><button data-cmd="/syntax">Search syntax</button><button data-cmd="diag">Connection check</button><button data-cmd="checkupd">Check for updates…</button><button data-cmd="about">About KHA INFOTECH PORTAL</button></div>
@@ -1272,7 +1286,7 @@ html .app { transition: opacity .9s ease; }
     <span hidden><span id="tcWorlds"></span><span id="tcRandom"></span></span>
   </div>
   <div class="hubbar" id="hubBar" hidden>
-    <button class="hb" data-h="watch" data-hubgo="tab:watch">Screens</button><button class="hb" data-h="watch" data-hubgo="go:tv:">TV</button><button class="hb" data-h="watch" data-hubgo="go:networks:">Networks</button><button class="hb" data-h="watch" data-hubgo="tab:streams">Streams <span class="tc" id="tcStreams"></span></button><button class="hb" data-h="watch" data-hubgo="go:binge:">Kick Back</button><button class="hb" data-h="watch" data-hubgo="tab:map">Map</button><span class="spacer" data-h="watch"></span><button class="hb" data-h="watch" data-cmd="refresh" title="Fetch the latest live streams">⟳ Refresh streams</button>
+    <button class="hb" data-h="watch" data-hubgo="go:ask:">✦ Ask</button><button class="hb" data-h="watch" data-hubgo="tab:watch">Screens</button><button class="hb" data-h="watch" data-hubgo="go:tv:">TV</button><button class="hb" data-h="watch" data-hubgo="go:networks:">Networks</button><button class="hb" data-h="watch" data-hubgo="tab:streams">Streams <span class="tc" id="tcStreams"></span></button><button class="hb" data-h="watch" data-hubgo="go:binge:">Kick Back</button><button class="hb" data-h="watch" data-hubgo="tab:map">Map</button><span class="spacer" data-h="watch"></span><button class="hb" data-h="watch" data-cmd="refresh" title="Fetch the latest live streams">⟳ Refresh streams</button>
     <button class="hb" data-h="listen" data-hubgo="go:podcasts:">Podcasts</button><button class="hb" data-h="listen" data-hubgo="go:books:">Audiobooks</button><button class="hb" data-h="listen" data-hubgo="go:radio:">Radio</button><button class="hb" data-h="listen" data-fxopen="1">Sound FX</button>
     <button class="hb" data-h="drive" data-hubgo="go:drive:/all">My Drive</button><button class="hb" data-h="drive" data-hubgo="tab:hive">Hive folders</button><button class="hb" data-h="drive" data-hubgo="go:storage:">Storage</button><button class="hb" data-h="drive" data-hubgo="go:privacy:">Privacy</button><button class="hb" data-h="drive" data-hubgo="tab:stats">Your stats</button>
   </div>
@@ -3022,7 +3036,7 @@ const _winOpen = window.open; window.open = function (url, ...rest) { if (url &&
 async function appOpen(url) { if (nativeOpen(url)) return; try { const r = await fetch("/api/app/open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) }); if (!r.ok) throw 0; } catch { window.open(url, "_blank", "noopener"); } }
 function keysDialog(first) {
   const have = new Set((APP.info && APP.info.keys) || []);
-  const F = [["KICK_CLIENT_ID", "Kick client ID"], ["KICK_CLIENT_SECRET", "Kick client secret", 1], ["TWITCH_CLIENT_ID", "Twitch client ID"], ["TWITCH_CLIENT_SECRET", "Twitch client secret", 1],
+  const F = [["ANTHROPIC_API_KEY", "Anthropic API key (optional: Claude's picks in ✦ Ask)", 1], ["KICK_CLIENT_ID", "Kick client ID"], ["KICK_CLIENT_SECRET", "Kick client secret", 1], ["TWITCH_CLIENT_ID", "Twitch client ID"], ["TWITCH_CLIENT_SECRET", "Twitch client secret", 1],
     ["YOUTUBE_API_KEY", "YouTube API key", 1], ["GOOGLE_CLIENT_ID", "Google OAuth client ID (YouTube sign-in)"], ["GOOGLE_CLIENT_SECRET", "Google OAuth client secret", 1], ["TROVO_CLIENT_ID", "Trovo client ID"]];
   hd(first ? "Welcome to KHA INFOTECH PORTAL" : "Setup", `${first ? `<p>To show real live streams, add the keys for at least one platform. Until then you're looking at sample data.</p>` : ""}
     <details open class="setuphelp"><summary><b>Kick</b> (needed for Kick streams)</summary><p class="hint">kick.com → Settings → Developer → <b>Create new</b> (or edit your app). Redirect URL: <code style="user-select:all">http://localhost:8787/auth/kick/callback</code>. Tick <b>Read user information</b>. Then copy the <b>Client ID</b> and <b>Client Secret</b> below.</p></details>
@@ -4040,6 +4054,7 @@ async function loadEntry(entry) {
   if (entry.media === "networks") { br.page = { media: 1 }; br.url = ""; br.title = "Networks"; bChrome(entry); renderBTabs(); setStatus("Open catalogs from your add-ons"); netOpen(entry.q); return; }
   if (entry.media === "podcasts" || entry.media === "books") { br.page = { media: 1 }; br.url = ""; br.title = entry.media === "books" ? "Audiobooks" : "Podcasts"; bChrome(entry); renderBTabs(); setStatus(entry.media === "books" ? "Free audiobooks and your own" : "Podcasts from anywhere"); lsnOpen(entry.media, entry.q); return; }
   if (entry.media === "storage") { br.page = { media: 1 }; br.url = ""; br.title = "Storage"; bChrome(entry); renderBTabs(); setStatus("What the portal keeps on this computer"); storageOpen(); return; }
+  if (entry.media === "ask") { br.page = { media: 1 }; br.url = ""; br.title = "✦ Ask"; bChrome(entry); renderBTabs(); setStatus("Say what you're in the mood for"); askOpen(entry.q); return; }
   if (entry.media === "binge") { br.page = { media: 1 }; br.url = ""; br.title = "Kick Back"; bChrome(entry); renderBTabs(); setStatus("Shows and films playing around the clock in CyTube rooms"); bgOpen(entry.q); return; }
   if (entry.media === "github") { br.page = { media: 1 }; br.url = ""; br.title = "GitHub"; bChrome(entry); renderBTabs(); setStatus("Trending and most-starred projects on GitHub"); ghOpen(entry.q); return; }
   if (entry.media === "archive") { br.page = { media: 1 }; br.url = ""; br.title = "Archive"; bChrome(entry); renderBTabs(); setStatus("The Internet Archive: films, books, music, software and old web pages"); iaOpen(entry.q, entry.ia); return; }
@@ -5208,6 +5223,39 @@ document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.
   addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
   new MutationObserver(tag).observe($("bMode"), { attributes: true, subtree: true, attributeFilter: ["class"] }); tag();
 })();
+/* ---------- Ask: say what you're in the mood for, get films and shows to play ---------- */
+const ASK_SUG = ["a hectic 90s horror movie", "funny 80s comedy", "mind-bending sci-fi", "cosy anime series", "underrated 2000s thriller", "best war films", "true crime series", "a feel-good family film"];
+const askState = { q: "", busy: 0, res: null };
+function askOpen(q) {
+  $("bView").innerHTML = `<div class="ia bg ask"><div class="ia-head"><h1 class="vh">Ask</h1><span class="ia-logo">✦ Ask</span></div>
+    <form class="ask-bar" id="askF"><span class="ask-ic">✦</span><input id="askQ" value="${esc(q || askState.q)}" placeholder="What are you in the mood for? Try: a hectic 90s horror movie" aria-label="What do you want to watch?" autocomplete="off"><button><b>Find</b></button></form>
+    <div class="ask-sug">${ASK_SUG.map((x) => `<button type="button" data-asks="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+    <div id="askOut"></div>
+    <p class="hint" id="askFoot"></p></div>`;
+  $("askF").onsubmit = (e) => { e.preventDefault(); const v = $("askQ").value.trim(); if (v) { const cur = br.hist[br.idx]; if (cur && cur.media === "ask") cur.q = v; askRun(v); } };
+  if (q) askRun(q); else if (askState.res && askState.q) askDraw(askState.res); else $("askQ").focus();
+}
+async function askRun(q) {
+  const my = ++askState.busy; askState.q = q; const out = $("askOut"); if (!out) return;
+  out.innerHTML = `<div class="ask-busy"><div class="spin" style="width:22px;height:22px;border-radius:50%;border:3px solid rgba(var(--a-rgb),.25);border-top-color:var(--accent);animation:webspin .8s linear infinite"></div><span class="hint">Finding things to watch…</span></div>`;
+  let d; try { d = await apiJson(`/api/ask?q=${encodeURIComponent(q)}`); } catch (e) { d = { error: e.message }; }
+  if (my !== askState.busy || !$("askOut")) return;
+  if (d.error) { $("askOut").innerHTML = `<p>${esc(d.error)}</p>`; return; }
+  askState.res = d; askDraw(d); actLog("search", "Ask: " + q);
+}
+function askDraw(d) {
+  const out = $("askOut"); if (!out) return;
+  const cards = (d.items || []).map((m) => { const po = safeUrl(m.poster), h = [...(m.name || "?")].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
+    return `<button class="bg-c" data-go="${esc(netHref(`item/${encodeURIComponent(m.type)}/${encodeURIComponent(m.id)}`))}" title="${esc(m.about || m.name)}">
+      <div class="bg-art" style="--h:${h}"><span class="bg-ini">${esc((m.name || "?").split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase())}</span>${po ? `<img src="${esc(po)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</div>
+      <div class="bg-b"><b>${esc(m.name)}</b><span class="meta">${esc([m.year, m.type === "series" ? "Series" : "Film", m.rating ? "★ " + m.rating : ""].filter(Boolean).join(" · "))}</span>${m.why ? `<span class="why">${esc(m.why)}</span>` : ""}</div></button>`; }).join("");
+  out.innerHTML = `<p class="ask-note">${d.by === "claude" ? "<b>✦ Claude:</b> " : ""}${esc(d.note || "")}${d.items && d.items.length ? ` · ${d.items.length} picks` : ""}</p>` +
+    (cards ? `<div class="bg-grid">${cards}</div>` : `<p>Nothing matched. Try other words, like a genre, a decade or a mood.</p>`);
+  const f = $("askFoot"); if (f) f.textContent = d.by === "claude" ? "Picked by Claude with your own Anthropic key, then matched to Cinemeta's catalog. Open one to see where it plays." :
+    "Read here on your computer and matched to Cinemeta's catalog. For smarter picks, add your own Anthropic API key in Setup (only your words are sent, and only then). Open one to see where it plays.";
+}
+$("bView").addEventListener("click", (e) => { const b = e.target.closest("[data-asks]"); if (!b) return; $("askQ").value = b.dataset.asks; const cur = br.hist[br.idx]; if (cur && cur.media === "ask") cur.q = b.dataset.asks; askRun(b.dataset.asks); });
+
 /* ---------- full browser: a real browser engine laid over the Browse panel (desktop app only) ---------- */
 const WEB = { vis: false, url: "", geo: "", fail: false };
 const webApi = () => { const a = !WEB.fail && window.pywebview && window.pywebview.api; return a && a.web_show ? a : null; };
@@ -5457,7 +5505,7 @@ function fxPanelLoop() { cancelAnimationFrame(fxRaf); const go = () => { if ($("
 })();
 
 /* ---------- hubs: Browse, Watch, Listen, Chat, Drive ---------- */
-const HUBSEC = { browse: ["tab:browse"], watch: ["tab:watch", "go:tv:", "go:networks:", "tab:streams", "go:binge:", "tab:map"], listen: ["go:podcasts:", "go:books:", "go:radio:"], chat: ["tab:chat"], drive: ["go:drive:/all", "tab:hive", "go:storage:", "go:privacy:", "tab:stats"], archive: ["go:archive:"], github: ["go:github:"] };
+const HUBSEC = { browse: ["tab:browse"], watch: ["tab:watch", "go:ask:", "go:tv:", "go:networks:", "tab:streams", "go:binge:", "tab:map"], listen: ["go:podcasts:", "go:books:", "go:radio:"], chat: ["tab:chat"], drive: ["go:drive:/all", "tab:hive", "go:storage:", "go:privacy:", "tab:stats"], archive: ["go:archive:"], github: ["go:github:"] };
 let hubLast = lsGet("kha.hublast", {});
 function entrySec(e) { return !e ? "tab:browse" : e.media ? `go:${e.media}:` : e.drive ? "go:drive:/all" : "tab:browse"; }
 function curSection() { return tab === "browse" ? entrySec(br && br.hist[br.idx]) : "tab:" + tab; }
@@ -5505,7 +5553,8 @@ function entryFor(t) {
   t = String(t || "").trim();
   if (/^drive:/i.test(t)) return { drive: t.slice(6).replace(/^\/+/, "") || "all" };
   const nm = t.match(/^networks:\/*(.*)$/i); if (nm) return { media: "networks", q: nm[1] || "" };
-  const pm = t.match(/^(podcasts|books|storage|privacy|archive|github|binge|kickback):\/*(.*)$/i); if (pm) return { media: pm[1].toLowerCase().replace("kickback", "binge"), q: pm[2] ? decodeURIComponent(pm[2]) : "" };
+  if (/^(i\s+(want|wanna|feel like)\s+(to\s+)?watch|find me (a|some)|recommend (me )?(a|some)|what should i watch|something to watch)\b/i.test(t)) return { media: "ask", q: t };
+  const pm = t.match(/^(podcasts|books|storage|privacy|archive|github|binge|kickback|ask):\/*(.*)$/i); if (pm) return { media: pm[1].toLowerCase().replace("kickback", "binge"), q: pm[2] ? decodeURIComponent(pm[2]) : "" };
   const mm = t.match(/^(radio|tv):\/*(.*)$/i); if (mm) return { media: mm[1].toLowerCase(), q: mm[2] ? decodeURIComponent(mm[2]) : "" };
   if (looksLikeUrl(t)) return { url: /^https?:\/\//i.test(t) ? t : "https://" + t };
   const n = t.replace(/^@/, "").toLowerCase(), hit = data && data.streams.find(x => [x.name, x.display, bareName(x.slug)].some(v => v && String(v).toLowerCase() === n));
@@ -5519,7 +5568,7 @@ function bChrome(entry) {
   return pl;
 }
 function syncModeBtns() { [...$("bMode").children].forEach(x => x.classList.toggle("on", x.dataset.m === br.mode)); }
-const bTitle = (t) => t.title || (t.hist[t.idx] ? (t.hist[t.idx].drive ? "Drive" : t.hist[t.idx].media ? (t.hist[t.idx].media === "tv" ? "📺 TV" : t.hist[t.idx].media === "networks" ? (t.title || "Networks") : t.hist[t.idx].media === "podcasts" ? "Podcasts" : t.hist[t.idx].media === "books" ? "Audiobooks" : t.hist[t.idx].media === "storage" ? "Storage" : t.hist[t.idx].media === "privacy" ? "Privacy" : t.hist[t.idx].media === "archive" ? "🏛 Archive" : t.hist[t.idx].media === "github" ? "GitHub" : t.hist[t.idx].media === "binge" ? "🍿 Kick Back" : "📻 Radio") : t.hist[t.idx].q ? `“${t.hist[t.idx].q}”` : hostOf(t.hist[t.idx].url)) : "New tab");
+const bTitle = (t) => t.title || (t.hist[t.idx] ? (t.hist[t.idx].drive ? "Drive" : t.hist[t.idx].media ? (t.hist[t.idx].media === "tv" ? "📺 TV" : t.hist[t.idx].media === "networks" ? (t.title || "Networks") : t.hist[t.idx].media === "podcasts" ? "Podcasts" : t.hist[t.idx].media === "books" ? "Audiobooks" : t.hist[t.idx].media === "storage" ? "Storage" : t.hist[t.idx].media === "privacy" ? "Privacy" : t.hist[t.idx].media === "archive" ? "🏛 Archive" : t.hist[t.idx].media === "github" ? "GitHub" : t.hist[t.idx].media === "binge" ? "🍿 Kick Back" : t.hist[t.idx].media === "ask" ? "✦ Ask" : "📻 Radio") : t.hist[t.idx].q ? `“${t.hist[t.idx].q}”` : hostOf(t.hist[t.idx].url)) : "New tab");
 function tbMediaState() { renderHub(); }
 function renderBTabs() {
   if (!BT.tabs.length) return;
