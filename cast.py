@@ -198,7 +198,7 @@ class _RelayHandler(http.server.BaseHTTPRequestHandler):
 
     def _go(self, head=False):
         sp = urllib.parse.urlsplit(self.path)
-        m = re.fullmatch(r"/c/([A-Za-z0-9_-]{20,})", sp.path)
+        m = re.fullmatch(r"/c/([A-Za-z0-9_-]{20,})(?:/[\w.-]{1,60})?", sp.path)
         t = m and _relay["tokens"].get(m.group(1))
         if not t and sp.path == "/api/relay" and any(v["until"] > time.time() for v in _relay["tokens"].values()):
             t = {"path": self.path, "until": time.time() + 60}  # the parts of a cast live stream: links the portal signed itself
@@ -208,18 +208,25 @@ class _RelayHandler(http.server.BaseHTTPRequestHandler):
         hdr = {"User-Agent": "KHA-cast-relay"}
         if self.headers.get("Range"):
             hdr["Range"] = self.headers["Range"]
-        req = urllib.request.Request(f"http://127.0.0.1:{PORTAL_PORT}{t['path']}", headers={**hdr, "Host": f"127.0.0.1:{PORTAL_PORT}"}, method="HEAD" if head else "GET")
+        req = urllib.request.Request(f"http://127.0.0.1:{PORTAL_PORT}{t['path']}", headers={**hdr, "Host": f"127.0.0.1:{PORTAL_PORT}"}, method="GET")  # HEAD too: the portal's streams only answer GET; the body is just not sent on
         try:
             r = urllib.request.urlopen(req, timeout=120)
         except urllib.error.HTTPError as e:
             r = e
+        except Exception:
+            self.send_error(502)
+            return
         self.send_response(r.status if hasattr(r, "status") else r.code)
         for k in ("Content-Type", "Content-Length", "Content-Range", "Accept-Ranges"):
             if r.headers.get(k):
                 self.send_header(k, r.headers[k])
         self.send_header("Access-Control-Allow-Origin", "*")
+        if self.headers.get("getcontentFeatures.dlna.org"):   # smart TVs ask how they may play the file
+            self.send_header("contentFeatures.dlna.org", DLNA_FEATURES)
+        self.send_header("transferMode.dlna.org", "Streaming")
         self.end_headers()
         if head:
+            r.close()
             return
         try:
             while True:
@@ -250,7 +257,7 @@ def _lan_ip(toward):
         s.close()
 
 
-def relay_url(path, toward):
+def relay_url(path, toward, name=""):
     """A link the TV can open for a stream only this computer can play (path is the portal's own /api/... path)."""
     if not re.fullmatch(r"/api/((torrent|tv|radio|stremio)/|relay\?)[^\s]{1,3000}", path):
         raise ValueError("That can't be cast")
@@ -263,7 +270,7 @@ def relay_url(path, toward):
         tok = secrets.token_urlsafe(24)
         _relay["tokens"] = {k: v for k, v in _relay["tokens"].items() if v["until"] > time.time()}
         _relay["tokens"][tok] = {"path": path, "until": time.time() + 6 * 3600}
-    return f"http://{ip}:{_relay['port']}/c/{tok}"
+    return f"http://{ip}:{_relay['port']}/c/{tok}" + (f"/{name}" if name else "")
 
 
 def relay_stop():
@@ -273,6 +280,15 @@ def relay_stop():
 
 # ---------- playing ----------
 
+DLNA_FEATURES = "DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000"
+UPNP_ERR = {"701": "the TV can't do that right now", "714": "the TV doesn't accept this kind of video", "716": "the TV couldn't open the link",
+            "718": "the TV refused the link", "402": "the TV didn't understand the request", "501": "the TV hit an error", "712": "the TV can't play this format"}
+
+
+class TvSaid(Exception):
+    pass
+
+
 def _soap(dev, action, args):
     body = "".join(f"<{k}>{v}</{k}>" for k, v in args)
     env = ('<?xml version="1.0" encoding="utf-8"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" '
@@ -280,8 +296,15 @@ def _soap(dev, action, args):
            f'<u:{action} xmlns:u="urn:schemas-upnp-org:service:AVTransport:1"><InstanceID>0</InstanceID>{body}</u:{action}></s:Body></s:Envelope>')
     req = urllib.request.Request(dev["control"], data=env.encode(), method="POST", headers={
         "Content-Type": 'text/xml; charset="utf-8"', "SOAPACTION": f'"urn:schemas-upnp-org:service:AVTransport:1#{action}"'})
-    with urllib.request.urlopen(req, timeout=8) as r:
-        return r.read()
+    try:
+        with urllib.request.urlopen(req, timeout=8) as r:
+            return r.read()
+    except urllib.error.HTTPError as e:   # UPnP errors come back as HTTP 500 with a code inside
+        body = e.read(4000).decode("utf-8", "replace") if e.fp else ""
+        code = re.search(r"<errorCode>\s*(\d+)", body)
+        desc = re.search(r"<errorDescription>([^<]{1,120})", body)
+        c = code.group(1) if code else str(e.code)
+        raise TvSaid(f"{action}: {c} " + (UPNP_ERR.get(c) or (desc.group(1).strip() if desc else e.reason or "error"))) from None
 
 
 def _mime(url, kind):
@@ -309,7 +332,8 @@ def play(dev_id, url, title="", art="", kind="video", mime=""):
         except Exception:
             pass
     if url.startswith("/"):
-        url = relay_url(url, dev.get("host"))
+        ext = {"video/x-matroska": "mkv", "video/webm": "webm", "video/mp2t": "ts", "application/x-mpegURL": "m3u8"}.get(mime) or (mime.split("/")[-1] if mime.startswith("audio") else "mp4")
+        url = relay_url(url, dev.get("host"), f"{'media' if not title else re.sub(r'[^A-Za-z0-9]+', '-', title)[:40].strip('-') or 'media'}.{ext}")
     if not re.match(r"^https?://", url):
         raise ValueError("That can't be cast")
     if dev["kind"] == "chromecast":
@@ -323,17 +347,40 @@ def play(dev_id, url, title="", art="", kind="video", mime=""):
         mc.play_media(url, mime, title=title or None, thumb=art or None, stream_type="LIVE" if kind == "live" else "BUFFERED")
         mc.block_until_active(timeout=10)
         return {"ok": True, "device": dev["name"]}
-    cls = "object.item.audioItem.musicTrack" if mime.startswith("audio") else "object.item.videoItem"
-    didl = ('<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:dc="http://purl.org/dc/elements/1.1/" '
-            'xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/"><item id="0" parentID="-1" restricted="1">'
-            f'<dc:title>{xesc(title or "KHA INFOTECH PORTAL")}</dc:title><upnp:class>{cls}</upnp:class>'
-            f'<res protocolInfo="http-get:*:{mime}:*">{xesc(url)}</res></item></DIDL-Lite>')
+    cls = "object.item.audioItem.musicTrack" if mime.startswith("audio") else "object.item.videoItem.movie"
+
+    def didl(m, feats):
+        return ('<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:dc="http://purl.org/dc/elements/1.1/" '
+                'xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/"><item id="0" parentID="-1" restricted="1">'
+                f'<dc:title>{xesc(title or "KHA INFOTECH PORTAL")}</dc:title><upnp:class>{cls}</upnp:class>'
+                f'<res protocolInfo="http-get:*:{m}:{feats}">{xesc(url)}</res></item></DIDL-Lite>')
+    # TVs differ in what they accept, so try the common shapes in turn: full DLNA details, a plain type, then no details
+    tries = [didl(mime, DLNA_FEATURES), didl(mime, "*")]
+    if mime not in ("video/mp4", "audio/mpeg") and not mime.startswith("application/"):
+        tries.append(didl("audio/mpeg" if mime.startswith("audio") else "video/mp4", DLNA_FEATURES))
+    tries.append("")
     try:
         _soap(dev, "Stop", [])
     except Exception:
         pass
-    _soap(dev, "SetAVTransportURI", [("CurrentURI", xesc(url)), ("CurrentURIMetaData", xesc(didl))])
-    _soap(dev, "Play", [("Speed", "1")])
+    err = None
+    for meta in tries:
+        try:
+            _soap(dev, "SetAVTransportURI", [("CurrentURI", xesc(url)), ("CurrentURIMetaData", xesc(meta))])
+            err = None
+            break
+        except TvSaid as e:
+            err = e
+    if err:
+        raise ValueError(f"The TV said no ({err}). Try another source, or another TV or speaker.")
+    for i in range(3):   # some TVs need a moment after loading the link
+        try:
+            _soap(dev, "Play", [("Speed", "1")])
+            break
+        except TvSaid as e:
+            if i == 2:
+                raise ValueError(f"The TV took the link but wouldn't start ({e}).")
+            time.sleep(1.2)
     return {"ok": True, "device": dev["name"]}
 
 
