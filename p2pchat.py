@@ -1374,7 +1374,7 @@ class Conn:
         self.peer_id = None
         self.pub = None          # the account on the other end, once it has said so (signed)
         self.wlock = threading.Lock()
-        self.budget, self.budget_t = 60.0, time.time()
+        self.budget, self.budget_t = 800.0, time.time()
 
     def start(self):
         with self.node.lock:
@@ -1431,11 +1431,16 @@ class Conn:
             if n._file_chunk(self, d):
                 return True  # a file a friend is sending us: not counted against the chat rate limit
         t = time.time()
-        self.budget = min(60.0, self.budget + (t - self.budget_t) * 3)  # about 3 packets a second, bursts of 60
+        # about 3 packets a second, bursts of 60. A new link gets a bigger allowance, because the other portal
+        # catches us up on recent messages (up to a few hundred) as soon as it connects.
+        if self.budget < 60.0:
+            self.budget = min(60.0, self.budget + (t - self.budget_t) * 3)
         self.budget_t = t
         self.budget -= 1
         if self.budget < 0:
-            return False
+            if self.budget < -300:
+                return False  # a real flood: drop the link
+            return True  # over the limit: skip this one, but keep the link (dropping it cut friends off for good)
         if kind == "hello":
             if d.get("app") != "kha-infotec-portal" or d.get("v") != PROTO or d.get("node") == n.node_id or not isinstance(d.get("node"), str):
                 return False  # someone else's protocol, or ourselves
