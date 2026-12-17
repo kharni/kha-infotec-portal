@@ -2591,7 +2591,6 @@ Open in the Hive`)}"><span class="ti">${ICO.folder}</span>${esc(f.name || "Untit
     (sorted.length > 500 ? `<div class="nickhead">… ${fmt.format(sorted.length - 500)} more, narrow it down</div>` : "");
 }
 function joinChan(iso, region) {
-  px.custom = null;
   const cur = currentChan();
   if (iso) { $("fCountry").value = iso; $("fRegion").value = ""; }
   else { $("fCountry").value = ""; $("fRegion").value = region || ""; }
@@ -2767,6 +2766,7 @@ const HELP = [
   ["/me action", "say an action, like * you wave"], ["/peers", "who's connected and who's in each channel"], ["/connect ip:port", "add a friend's portal by address"],
   ["/ignore name#tag", "hide someone's messages (/unignore to undo)"], ["/logout", "sign out of the portal chat"],
   ["/join #channel", "join a country channel, e.g. /join #mexico (or /join #unknown-latin-america)"],
+  ["/room name", "move your portal chat to a room (browsing channels doesn't move it); /room lobby goes back"],
   ["/region name", "show a whole region, e.g. /region europe"], ["/part", "leave the channel and go back to everything"],
   ["/whois name", "streamer details, socials and stream (also: click any name)"], ["/lang code", "filter by language, e.g. /lang es (no code clears)"],
   ["/cat name", "filter by category, e.g. /cat just chatting"], ["/min n", "only streams with at least n viewers"],
@@ -2790,12 +2790,17 @@ function runCmd(line) {
   if (c === "clear") { $("ircLog").innerHTML = ""; logLines = 0; return; }
   if (c === "part") { if (px.custom) { px.custom = null; pxSync(); say("q", "* Left the channel"); return; } joinChan("", ""); return; }
   if (c === "reset") { $("clear").click(); say("n", "* All filters cleared"); return; }
+  if (c === "room") { const want = argl.replace(/^#/, ""); if (!px.st || !px.st.signedIn) { say("e", "* Sign in to the portal chat first (/login)"); return; }
+    if (!want) { say("n", `* You're talking in ${esc(px.ch || "#lobby")}. /room name moves you, /room lobby goes back.`); return; }
+    if (!/^[a-z0-9][a-z0-9-]{0,47}$/.test(want)) { say("e", "* Room names are letters, numbers and dashes"); return; }
+    px.custom = want === "lobby" ? null : "#" + want; pxSync(); return; }
   if (c === "join" || c === "j") {
     const want = argl.replace(/^#/, "");
     const x = data.streams.find(s => chanOf(s) === "#" + want) || data.streams.find(s => s.country && (s.country.toLowerCase() === want || chanOf(s).startsWith("#" + want)));
     if (!x) { if (px.st && px.st.signedIn && /^[a-z0-9][a-z0-9-]{0,47}$/.test(want)) { px.custom = "#" + want; pxSync(); return; }
       say("e", `* ${esc(arg || "?")}: No stream channel by that name. Sign in to the portal chat (/login) to make any #channel you like. Try /list`); return; }
-    if (x.country) joinChan(x.country); else joinChan("", x.region); return;
+    if (x.country) joinChan(x.country); else joinChan("", x.region);
+    if (px.st && px.st.signedIn && /^[a-z0-9][a-z0-9-]{0,47}$/.test(want)) { px.custom = "#" + want; pxSync(); } return;
   }
   if (c === "region") {
     const r = [...new Set(data.streams.map(s => s.region))].find(r => r.toLowerCase().includes(argl));
@@ -2828,7 +2833,7 @@ function runCmd(line) {
 }
 /* ---------- portal chat: peer to peer, account kept on this computer ---------- */
 var px = { st: null, since: 0, ch: null, custom: null, polling: false, ignore: new Set(lsGet("kickscope.pxignore", [])), hinted: false };
-const pxChan = () => { if (px.custom) return px.custom; const c = currentChan(); return c.startsWith("#") ? c.replace(/@.*$/, "") : "#lobby"; };
+const pxChan = () => px.custom || "#lobby";   // the portal chat room stays put while you browse stream channels; /join or /room moves it
 const pxCol = (pub) => { let h = 0; for (const c of pub || "") h = (h * 31 + c.charCodeAt(0)) >>> 0; return `hsl(${h % 360} 85% 70%)`; };
 async function pxPost(what, body) {
   const r = await fetch("/api/p2p/" + what, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
@@ -2880,7 +2885,6 @@ function pxEvent(e) {
   }
   if (e.type === "sys") { if (!e.ch || e.ch === px.ch) say("n", `*** ${esc(e.text)}`); return; }
   if (e.type !== "msg" || e.old) return;
-  if (e.ch === "#lobby" && px.ch !== "#lobby") return;
   pxLine(e, e.ch === px.ch);
 }
 async function pxLoop() {
