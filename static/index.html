@@ -1139,6 +1139,11 @@ body[data-hub="archive"] #hBrowse > .btabsrow, body[data-hub="archive"] #bForm, 
 body[data-hub="github"] #hBrowse > .btabsrow, body[data-hub="github"] #bForm, body[data-hub="github"] #bMarks { display: none !important; }
 body[data-hub="listen"] #bDrive, body[data-hub="watch"] #bDrive, body[data-hub="archive"] #bDrive, body[data-hub="github"] #bDrive, body[data-hub="drive"]:not(.drvpage) #bDrive { display: none !important; }
 #mdock.radio #mdWatch { display: none; }
+#mdock.intop { box-shadow: 0 0 12px rgba(var(--a-rgb),.25); border-width: 1px; border-radius: 10px; justify-content: center; z-index: 60; }
+#mdock.intop .mdbar { background: none; padding: 1px 4px; }
+#mdock.intop .mdpod { padding: 0 6px 1px; }
+html.mini #mdock.intop { border-radius: 0 !important; }
+
 
 .hubbar { display: flex; align-items: center; gap: 4px; padding: 4px 10px; flex: none; border-bottom: 1px solid rgba(0,0,0,.4); background: linear-gradient(180deg, rgba(var(--a-rgb),.10), rgba(0,0,0,.12)); }
 .hubbar[hidden], .hubbar [hidden] { display: none !important; }
@@ -6060,8 +6065,18 @@ function dockPlace() {
   const dock = $("mdock"); if (dock.hidden || document.documentElement.classList.contains("mini")) return;
   const ws = $("wmSlot"), inWatch = md.item && ws && screens.includes("m:" + md.item.id) && (tab === "watch" || document.body.classList.contains("pip"));
   const slot = inWatch ? ws : md.item && md.item.type === "tv" && tab === "browse" && ($("awScreen") || $("netScreen") || (/^binge:/.test(md.item.id || "") && $("bgScreen")));
-  if (slot && slot.offsetWidth) { const r = slot.getBoundingClientRect(); Object.assign(dock.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", bottom: "auto", height: r.height + "px" }); dock.classList.add("docked"); dock.classList.toggle("inwatch", !!inWatch); }
-  else { Object.assign(dock.style, { left: "", top: "", width: "", bottom: "", height: "" }); dock.classList.remove("docked", "inwatch"); }
+  if (slot && slot.offsetWidth) { const r = slot.getBoundingClientRect(); Object.assign(dock.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", bottom: "auto", height: r.height + "px" }); dock.classList.add("docked"); dock.classList.remove("intop"); dock.classList.toggle("inwatch", !!inWatch); }
+  else if (dock.classList.contains("radio") && dockTop(dock)) {}
+  else { Object.assign(dock.style, { left: "", top: "", width: "", bottom: "", height: "" }); dock.classList.remove("docked", "inwatch", "intop"); }
+}
+/* radio, podcasts and audiobooks sit in the empty end of the top bar, when there's room */
+function dockTop(dock) {
+  const bar = document.querySelector(".app > .toolbar"); if (!bar || !bar.offsetHeight || document.body.classList.contains("notop")) return false;
+  const tbs = [...bar.querySelectorAll(".tb")].filter((b) => b.offsetWidth); if (!tbs.length) return false;
+  const r = bar.getBoundingClientRect(), endX = Math.max(...tbs.map((b) => b.getBoundingClientRect().right)) + 14, room = r.right - 8 - endX;
+  const w = Math.min(dock.classList.contains("pod") ? 520 : 460, room); if (w < 330) return false;
+  Object.assign(dock.style, { left: (r.right - 8 - w) + "px", top: (r.top + 3) + "px", width: w + "px", bottom: "auto", height: (r.height - 6) + "px" });
+  dock.classList.remove("docked", "inwatch"); dock.classList.add("intop"); return true;
 }
 setInterval(dockPlace, 300); addEventListener("resize", dockPlace); document.addEventListener("scroll", dockPlace, true);
 $("mdStop").onclick = stopMedia;
