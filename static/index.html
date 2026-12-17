@@ -918,6 +918,10 @@ html.native.maxed .wrs { display: none; }
 .ia-wb { padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(var(--a2-rgb),.45); background: rgba(var(--a-rgb),.08); margin-bottom: 6px; }
 .ia-player video { width: 100%; max-height: 62vh; background: #000; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.6); margin: 8px 0; }
 .ia-embed iframe { width: 100%; height: 66vh; border: 0; border-radius: 10px; background: #000; margin: 8px 0; }
+.ia-embed.game { display: flex; flex-direction: column; align-items: center; }
+.ia-embed.game iframe { display: block; aspect-ratio: 4 / 3; height: auto; width: min(100%, calc((100vh - 230px) * 4 / 3)); min-width: 320px; margin: 8px auto 4px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08); }
+.ia-embed.game iframe:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; }
 .ia-item .gal { display: flex; flex-wrap: wrap; gap: 6px; } .ia-item .gal img { height: 120px; border-radius: 6px; cursor: zoom-in; }
 /* GitHub */
 .gh-list { display: flex; flex-direction: column; gap: 8px; }
@@ -4750,7 +4754,7 @@ function iaItemDraw() {
   const len = (s) => s ? fmtLen(s) : "";
   m.innerHTML = `<div class="ia-item"><button class="mini" data-iaback>← Back</button>
     ${v ? `<div class="ia-player"><video id="iaVideo" src="${esc(v.url)}" controls playsinline preload="metadata" poster="${esc(d.art)}"></video></div>` : ""}
-    ${embed ? `<div class="ia-embed"><iframe src="${esc(d.embed)}" allow="fullscreen; autoplay; gamepad" allowfullscreen title="${esc(d.title)}"></iframe></div>` : ""}
+    ${embed ? `<div class="ia-embed${d.type === "software" ? " game" : ""}"><iframe src="${esc(d.embed)}" allow="fullscreen; autoplay; gamepad" allowfullscreen title="${esc(d.title)}"></iframe>${d.type === "software" ? `<button class="mini" data-iafull>⛶ Full screen</button>` : ""}</div>` : ""}
     <div class="lsn-hero">${!v && !embed ? `<img src="${esc(d.art)}" alt="" onerror="this.remove()">` : ""}<div><h2>${esc(d.title)}</h2><p class="hint">${esc([iaKind(d.type), d.date, d.author].filter(Boolean).join(" · "))}</p>
       <div class="row">${v ? `<button data-iawatch="0"><b>▶ Play in Watch</b></button><button class="mini" data-iasave>+ Save</button>` : ""}${d.audio.length ? `<button data-iaaud="0"><b>▶ Play${d.audio.length > 1 ? " all" : ""}</b></button>` : ""}${d.type === "collection" ? `<button data-iacoll="${esc(d.id)}" data-name="${esc(d.title)}"><b>Browse this collection</b></button>` : ""}<button class="mini" data-go="${esc(d.link)}">On archive.org</button></div>
       <p class="about">${esc(d.about.slice(0, 900))}${d.about.length > 900 ? "…" : ""}</p></div></div>
@@ -4780,6 +4784,7 @@ $("bView").addEventListener("click", (e) => {
   const w = t.closest("[data-iawatch]"); if (w) { iaWatch(+w.dataset.iawatch); return; }
   const vv = t.closest("[data-iavid]"); if (vv) { const f = ia.item.videos[+vv.dataset.iavid], el = $("iaVideo"); if (el) { el.src = f.url; el.play().catch(() => {}); el.scrollIntoView({ block: "nearest" }); } return; }
   if (t.closest("[data-iasave]")) { openPicker({ url: ia.item.link, title: ia.item.title }); return; }
+  if (t.closest("[data-iafull]")) { const f = t.closest(".ia-embed").querySelector("iframe"); if (f && f.requestFullscreen) f.requestFullscreen().catch(() => {}); return; }
   if (t.closest("[data-iaembed]")) { const h = t.closest(".ia-item"); h.insertAdjacentHTML("afterbegin", `<div class="ia-embed"><iframe src="${esc(ia.item.embed)}" allowfullscreen title="${esc(ia.item.title)}"></iframe></div>`); t.closest("[data-iaembed]").remove(); }
 });
 $("bView").addEventListener("submit", (e) => { if (e.target.id !== "iaF") return; e.preventDefault(); const q = $("iaQ").value.trim(); iaNav({ ...iaState(), q, coll: q ? "" : ia.coll, collName: q ? "" : ia.collName, item: "" }); });
