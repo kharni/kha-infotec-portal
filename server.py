@@ -1125,7 +1125,7 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                 return self._p2p("GET")
             if self.path.startswith("/api/app"):
                 return self._app("GET")
-            if self.path.startswith(("/api/podcasts", "/api/feed", "/api/books", "/api/book?")):
+            if self.path.startswith(("/api/podcasts", "/api/feed", "/api/books", "/api/book?", "/api/archive")):
                 if not listen:
                     return self._json({"error": "listen.py is missing. Copy every file from the latest zip, then restart."}, 500)
                 u = urllib.parse.urlparse(self.path)
@@ -1142,6 +1142,12 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                         return self._json(listen.books(g("q"), g("genre")), 200)
                     if u.path == "/api/book":
                         return self._json(listen.book(g("id")), 200)
+                    if u.path == "/api/archive/search":
+                        return self._json(listen.archive_search(g("q"), g("type"), g("page") or 1, g("sort"), g("coll")), 200)
+                    if u.path == "/api/archive/item":
+                        return self._json(listen.archive_item(g("id")), 200)
+                    if u.path == "/api/archive/wayback":
+                        return self._json(listen.wayback(g("u")), 200)
                 except Exception as e:
                     msg = str(e) if e.__class__.__name__ in ("Blocked", "ValueError") else f"Couldn't load that ({e.__class__.__name__})"
                     return self._json({"error": msg}, 502)

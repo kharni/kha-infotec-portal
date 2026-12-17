@@ -59,7 +59,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install pyinstaller pywebview cryptography
-          pip install libtorrent || echo "libtorrent isn't available here: torrents will be off in this build"
+          pip install libtorrent && python -c "import libtorrent; print('libtorrent', libtorrent.__version__)" || echo "libtorrent isn't available here: torrents will be off in this build"
+      - name: Build Tor in
+        shell: bash
+        run: python tools/fetch_tor.py ${{ matrix.label == 'windows' && 'windows-x86_64' || matrix.label == 'mac' && 'macos-aarch64' || 'macos-x86_64' }}
       - name: Build
         run: pyinstaller --noconfirm kha-portal.spec
       - name: Package (Windows)

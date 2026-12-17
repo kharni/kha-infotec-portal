@@ -11,8 +11,17 @@ The top bar has five hubs. Each one has its own row of sections under it.
 - **Listen** (Ctrl+3): Podcasts, Audiobooks and Radio.
 - **Chat** (Ctrl+4): the portal chat, Friends and private messages.
 - **Drive** (Ctrl+5): My Drive, Hive folders, Storage, Privacy and Your stats.
+- **Archive** (Ctrl+6): search the Internet Archive and play films, music, radio shows, books and games right in the portal.
 
 **Find** (Ctrl+K) opens the command bar. Type anything to search pages you've visited, your Drive, bookmarks, your shows, friends, podcasts, audiobooks and radio at once, or run a command: `/radio jazz`, `/tv news`, `/pod history`, `/book holmes`, `/net`, `/w` (web search), `/dm name`. Press **?** for every keyboard shortcut.
+
+## Archive
+
+**Archive** searches the whole Internet Archive (archive.org): films, TV, cartoons, old time radio, live concerts, 78s, books, magazines, software and games. Shelves on its start page open the best-known collections. Videos play on the page or in Watch, recordings play in the corner player (with resume, speed and the sleep timer), books open in the Archive's book reader, and old games run in the page. Type a web address to open the Wayback Machine's latest saved copy of that site. In the command bar, `/ia` searches it.
+
+## Everything built in
+
+The app for Windows and Mac comes with everything it needs: the window, the torrent engine, the encryption for private messages and Tor for private chat. Nothing else to install.
 
 ## Podcasts and audiobooks
 

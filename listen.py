@@ -278,3 +278,97 @@ def book(ident):
                 "about": _clean(meta.get("description", ""), 1200), "art": f"https://archive.org/services/img/{ident}",
                 "link": f"https://archive.org/details/{ident}", "chapters": chapters}
     return _cached(("book", ident), 24 * 3600, build)
+
+
+# ---------- the Internet Archive (archive.org): search everything, open any item ----------
+
+IA_TYPES = {"": "", "texts": "texts", "movies": "movies", "audio": "audio", "software": "software", "image": "image", "etree": "etree", "collection": "collection"}
+
+
+def archive_search(q="", kind="", page=1, sort="", coll=""):
+    q = (q or "").strip()[:200]
+    coll = coll if re.fullmatch(r"[A-Za-z0-9._-]{1,80}", coll or "") else ""
+    kind = IA_TYPES.get(kind or "", "")
+    page = max(1, min(int(page or 1), 50))
+    sort = sort if sort in ("downloads desc", "publicdate desc", "date desc", "") else ""
+
+    def build():
+        parts = []
+        if q:
+            words = [w for w in re.sub(r"[^\w\s'-]", " ", q).split() if w.upper() not in ("AND", "OR", "NOT")][:12]
+            if words:
+                allw = " AND ".join(words)
+                parts.append(f"(title:({allw}) OR creator:({allw}) OR subject:({allw}))")
+        if kind:
+            parts.append(f"mediatype:({kind})")
+        if coll:
+            parts.append(f"collection:({coll})")
+        if not parts:
+            parts.append("mediatype:(movies OR audio OR texts OR software)")
+        query = " AND ".join(parts) + " AND -collection:(stream_only) AND -access-restricted-item:(true)"
+        u = "https://archive.org/advancedsearch.php?" + urllib.parse.urlencode(
+            [("q", query)] + [("fl[]", f) for f in ("identifier", "title", "creator", "mediatype", "year", "downloads", "description")] +
+            [("sort[]", sort or "downloads desc"), ("rows", "48"), ("page", str(page)), ("output", "json")])
+        r = json.loads(_get(u)).get("response", {})
+        def one(d):
+            c = d.get("creator") or ""
+            desc = d.get("description") or ""
+            return {"id": d.get("identifier", ""), "title": _clean(d.get("title", "") if isinstance(d.get("title"), str) else str(d.get("title")), 200),
+                    "author": _clean(", ".join(c) if isinstance(c, list) else c, 120), "type": d.get("mediatype", ""), "year": str(d.get("year") or "")[:4],
+                    "downloads": d.get("downloads") or 0, "about": _clean(" ".join(desc) if isinstance(desc, list) else desc, 240)}
+        return {"total": r.get("numFound", 0), "page": page, "items": [one(d) for d in r.get("docs", []) if d.get("identifier")]}
+    return _cached(("ia", q.lower(), kind, page, sort, coll), 1800, build)
+
+
+def archive_item(ident):
+    if not re.fullmatch(r"[A-Za-z0-9._-]{1,120}", ident or ""):
+        raise ValueError("Unknown item")
+
+    def build():
+        m = json.loads(_get(f"https://archive.org/metadata/{ident}"))
+        if not m or not m.get("metadata"):
+            raise ValueError("That item isn't on the Internet Archive")
+        meta = m["metadata"]
+        files = m.get("files", [])
+        dl = lambda f: f"https://archive.org/download/{ident}/{urllib.parse.quote(f['name'])}"
+        def pick(exts, prefer=None):
+            out = [f for f in files if f.get("name", "").lower().endswith(exts) and not f.get("private")]
+            if prefer:
+                best = [f for f in out if prefer(f)]
+                out = best or out
+            return out
+        vids = pick((".mp4", ".webm", ".ogv", ".m4v"), lambda f: f.get("source") == "derivative" or "h.264" in (f.get("format") or "").lower())
+        if any(f["name"].lower().endswith(".mp4") for f in vids):
+            vids = [f for f in vids if f["name"].lower().endswith(".mp4")]
+        auds = pick((".mp3",), lambda f: f["name"].lower().endswith("_64kb.mp3")) or pick((".mp3", ".ogg", ".flac", ".m4a"))
+        imgs = [f for f in pick((".jpg", ".jpeg", ".png", ".gif")) if not re.search(r"(_thumb|__ia_thumb|\.thumbs/)", f["name"], re.I)]
+        docs = pick((".pdf", ".epub", "_djvu.txt"))
+        def row(f):
+            dur = _dur(str(f.get("length") or ""))
+            return {"title": _clean(f.get("title") or f["name"].rsplit("/", 1)[-1].rsplit(".", 1)[0], 200), "url": dl(f), "name": f["name"], "dur": dur,
+                    "size": int(f.get("size") or 0)}
+        def order(f):
+            try:
+                return (int(re.match(r"\d+", str(f.get("track", "")) or "x").group()), f["name"])
+            except Exception:
+                return (99999, f["name"])
+        c = meta.get("creator") or ""
+        d = meta.get("description") or ""
+        return {"id": ident, "title": _clean(meta.get("title", "") if isinstance(meta.get("title"), str) else str(meta.get("title")), 300),
+                "author": _clean(", ".join(c) if isinstance(c, list) else c, 200), "type": meta.get("mediatype", ""), "date": str(meta.get("date") or meta.get("year") or "")[:20],
+                "about": _clean(" ".join(d) if isinstance(d, list) else d, 3000), "art": f"https://archive.org/services/img/{ident}",
+                "link": f"https://archive.org/details/{ident}", "embed": f"https://archive.org/embed/{ident}",
+                "videos": [row(f) for f in sorted(vids, key=order)][:200], "audio": [row(f) for f in sorted(auds, key=order)][:400],
+                "images": [row(f) for f in imgs][:60], "docs": [row(f) for f in docs][:20],
+                "collection": (meta.get("collection") if isinstance(meta.get("collection"), list) else [meta.get("collection")] if meta.get("collection") else [])[:5]}
+    return _cached(("iai", ident), 6 * 3600, build)
+
+
+def wayback(url):
+    """The newest saved copy of a web page, from the Wayback Machine."""
+    url = (url or "").strip()[:2000]
+    if not url:
+        raise ValueError("Type a web address")
+    d = json.loads(_get("https://archive.org/wayback/available?" + urllib.parse.urlencode({"url": url})))
+    s = (d.get("archived_snapshots") or {}).get("closest") or {}
+    return {"url": url, "snapshot": s.get("url", "").replace("http://", "https://", 1), "time": s.get("timestamp", ""), "available": bool(s.get("available"))}

@@ -651,10 +651,17 @@ class Node:
     def _tor_start(self):
         exe = find_tor()
         if not exe:
-            self.tor_note = ("Private mode needs Tor, and it isn't on this computer. Install Tor Browser (free, from torproject.org) "
-                             "and restart the portal: it uses Tor Browser's Tor engine without opening the browser.")
+            self.tor_note = ("Private mode needs Tor, which comes built into the KHA INFOTECH PORTAL app. This copy doesn't have it: "
+                             "download the latest app (Help → Check for updates), or switch the chat to direct mode.")
             self._event({"type": "sys", "text": self.tor_note})
             return
+        if sys.platform != "win32":   # the built-in Tor: make sure it can run (a zip can drop the run flag; macOS quarantines downloads)
+            try:
+                os.chmod(exe, os.stat(exe).st_mode | 0o111)
+                if sys.platform == "darwin":
+                    subprocess.run(["xattr", "-dr", "com.apple.quarantine", os.path.dirname(exe)], capture_output=True, timeout=10)
+            except Exception:
+                pass
         base = os.path.join(self.folder, "chat-tor")
         os.makedirs(os.path.join(base, "onion"), exist_ok=True)
         try:

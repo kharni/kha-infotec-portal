@@ -16,3 +16,4 @@ chat-*.txt
 chat-tor/
 *.tmp
 *.bak
+tor/

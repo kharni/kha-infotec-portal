@@ -12,7 +12,11 @@ for opt in ("libtorrent", "cryptography", "webview"):
     except Exception:
         pass
 
-a = Analysis(["app.py"], pathex=["."], datas=[("static", "static")], hiddenimports=hidden,
+import os
+datas = [("static", "static")]
+if os.path.isdir("tor"):  # Tor built in (release builds fetch it with tools/fetch_tor.py)
+    datas.append(("tor", "tor"))
+a = Analysis(["app.py"], pathex=["."], datas=datas, hiddenimports=hidden,
              excludes=["tkinter", "matplotlib", "numpy", "PIL"], noarchive=False)
 pyz = PYZ(a.pure)
 icon = "assets/icon.ico" if sys.platform == "win32" else "assets/icon.icns"
