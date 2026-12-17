@@ -104,8 +104,10 @@ def read(q):
     return {"type": kind, "genres": genres[:3], "years": yr, "best": best, "deep": deep}
 
 
-def _local(q):
+def _local(q, years=None):
     p = read(q)
+    if years:
+        p["years"] = years
     kind, gs, yr = p["type"], p["genres"] or [None], p["years"]
     urls = []
     for g in gs[:1]:
@@ -229,24 +231,42 @@ def _find(p):
     return ms[0] if ms and not want else None
 
 
-def ask(q):
+def _years(a, b):
+    now = time.gmtime().tm_year
+    try:
+        a = int(a) if str(a).strip() else 0
+        b = int(b) if str(b).strip() else 0
+    except ValueError:
+        return None
+    if not a and not b:
+        return None
+    a, b = max(1900, a or 1900), min(now + 1, b or now + 1)
+    return (min(a, b), max(a, b))
+
+
+def ask(q, yfrom="", yto=""):
     q = re.sub(r"\s+", " ", str(q or "")).strip()[:500]
+    yr = _years(yfrom, yto)
+    if not q and yr:
+        q = "great films"
     if not q:
         raise ValueError("Say what you're in the mood for")
     if have_claude():
         try:
-            plan = _claude(q)
+            plan = _claude(q + (f" (released {yr[0]}" + (f" to {yr[1]})" if yr[1] != yr[0] else ")") if yr else ""))
             with ThreadPoolExecutor(8) as ex:
                 found = list(ex.map(_find, plan.get("picks", [])[:30]))
             items, seen = [], set()
             for p, m in zip(plan.get("picks", []), found):
+                if m and yr and not (yr[0] <= _year(m) <= yr[1]):
+                    continue
                 if m and (m.get("imdb_id") or m.get("id")) not in seen:
                     seen.add(m.get("imdb_id") or m.get("id"))
                     items.append(_card(m, p.get("why", "")))
             return {"q": q, "by": "claude", "note": plan.get("note", ""), "items": items}
         except Exception as e:
             print(f"ask (Claude): {e.__class__.__name__}: {e}", file=sys.stderr)
-            r = _local(q)
+            r = _local(q, yr)
             return {"q": q, "by": "local", "note": r["note"] + f" (Claude didn't answer: {e.__class__.__name__})", "items": r["items"]}
-    r = _local(q)
+    r = _local(q, yr)
     return {"q": q, "by": "local", "note": r["note"], "items": r["items"]}

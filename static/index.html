@@ -1110,6 +1110,10 @@ html.mini .fxp { display: none; }
 @keyframes askglow { 50% { opacity: .55; transform: scale(.9); } }
 .ask-bar input { flex: 1; font-size: 17px; background: transparent; border: 0; outline: 0; color: inherit; min-width: 0; padding: 8px 0; box-shadow: none; }
 .ask-bar button { border-radius: 22px; padding: 8px 20px; }
+.ask-yr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 12px; }
+.ask-yr input { width: 74px; min-height: 0; padding: 4px 8px; }
+.ask-yr .seg button { min-height: 0; padding: 3px 10px; font-size: 12px; }
+.ask-yr select { min-height: 0; padding: 3px 6px; margin-left: auto; }
 .ask-sug { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .ask-sug button { border-radius: 16px; font-size: 12px; padding: 3px 12px; min-height: 0; }
 .ask-note { margin: 4px 2px 12px; font-size: 13px; }
@@ -5225,27 +5229,39 @@ document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.
 })();
 /* ---------- Ask: say what you're in the mood for, get films and shows to play ---------- */
 const ASK_SUG = ["a hectic 90s horror movie", "funny 80s comedy", "mind-bending sci-fi", "cosy anime series", "underrated 2000s thriller", "best war films", "true crime series", "a feel-good family film"];
-const askState = { q: "", busy: 0, res: null };
+const askState = { q: "", busy: 0, res: null, from: lsGet("kha.ask.from", ""), to: lsGet("kha.ask.to", ""), sort: lsGet("kha.ask.sort", "match") };
+const ASK_DEC = [["Any", "", ""], ["70s", 1970, 1979], ["80s", 1980, 1989], ["90s", 1990, 1999], ["00s", 2000, 2009], ["10s", 2010, 2019], ["20s", 2020, ""]];
 function askOpen(q) {
   $("bView").innerHTML = `<div class="ia bg ask"><div class="ia-head"><h1 class="vh">Ask</h1><span class="ia-logo">✦ Ask</span></div>
     <form class="ask-bar" id="askF"><span class="ask-ic">✦</span><input id="askQ" value="${esc(q || askState.q)}" placeholder="What are you in the mood for? Try: a hectic 90s horror movie" aria-label="What do you want to watch?" autocomplete="off"><button><b>Find</b></button></form>
+    <div class="ask-yr"><span>Released</span><input type="number" id="askFrom" min="1900" max="2030" placeholder="from" value="${esc(askState.from)}" aria-label="Released from year"><span>to</span><input type="number" id="askTo" min="1900" max="2030" placeholder="to" value="${esc(askState.to)}" aria-label="Released up to year">
+      <span class="seg">${ASK_DEC.map(([n, a, b]) => `<button type="button" data-askdec="${a}|${b}" class="${String(askState.from) === String(a) && String(askState.to) === String(b) ? "on" : ""}">${n}</button>`).join("")}</span>
+      <select id="askSort" aria-label="Sort">${[["match", "Best match"], ["new", "Newest first"], ["old", "Oldest first"], ["rating", "Top rated"]].map(([v, t]) => `<option value="${v}"${askState.sort === v ? " selected" : ""}>${t}</option>`).join("")}</select></div>
     <div class="ask-sug">${ASK_SUG.map((x) => `<button type="button" data-asks="${esc(x)}">${esc(x)}</button>`).join("")}</div>
     <div id="askOut"></div>
     <p class="hint" id="askFoot"></p></div>`;
-  $("askF").onsubmit = (e) => { e.preventDefault(); const v = $("askQ").value.trim(); if (v) { const cur = br.hist[br.idx]; if (cur && cur.media === "ask") cur.q = v; askRun(v); } };
+  const go = () => { const v = $("askQ").value.trim(); if (!v && !askState.from && !askState.to) { $("askQ").focus(); return; } const cur = br.hist[br.idx]; if (cur && cur.media === "ask") cur.q = v; askRun(v); };
+  const yrs = () => { askState.from = $("askFrom").value.trim(); askState.to = $("askTo").value.trim(); lsSet("kha.ask.from", askState.from); lsSet("kha.ask.to", askState.to);
+    document.querySelectorAll("[data-askdec]").forEach((b) => b.classList.toggle("on", b.dataset.askdec === `${askState.from}|${askState.to}`)); };
+  $("askF").onsubmit = (e) => { e.preventDefault(); go(); };
+  for (const id of ["askFrom", "askTo"]) { $(id).onchange = () => { yrs(); if (askState.q || $("askQ").value.trim()) go(); }; $(id).onkeydown = (e) => { if (e.key === "Enter") { yrs(); go(); } }; }
+  document.querySelectorAll("[data-askdec]").forEach((b) => b.onclick = () => { const [a, z] = b.dataset.askdec.split("|"); $("askFrom").value = a; $("askTo").value = z; yrs(); if (askState.q || $("askQ").value.trim()) go(); });
+  $("askSort").onchange = (e) => { askState.sort = e.target.value; lsSet("kha.ask.sort", askState.sort); if (askState.res) askDraw(askState.res); };
   if (q) askRun(q); else if (askState.res && askState.q) askDraw(askState.res); else $("askQ").focus();
 }
 async function askRun(q) {
   const my = ++askState.busy; askState.q = q; const out = $("askOut"); if (!out) return;
   out.innerHTML = `<div class="ask-busy"><div class="spin" style="width:22px;height:22px;border-radius:50%;border:3px solid rgba(var(--a-rgb),.25);border-top-color:var(--accent);animation:webspin .8s linear infinite"></div><span class="hint">Finding things to watch…</span></div>`;
-  let d; try { d = await apiJson(`/api/ask?q=${encodeURIComponent(q)}`); } catch (e) { d = { error: e.message }; }
+  let d; try { d = await apiJson(`/api/ask?q=${encodeURIComponent(q)}&from=${encodeURIComponent(askState.from)}&to=${encodeURIComponent(askState.to)}`); } catch (e) { d = { error: e.message }; }
   if (my !== askState.busy || !$("askOut")) return;
   if (d.error) { $("askOut").innerHTML = `<p>${esc(d.error)}</p>`; return; }
   askState.res = d; askDraw(d); actLog("search", "Ask: " + q);
 }
 function askDraw(d) {
   const out = $("askOut"); if (!out) return;
-  const cards = (d.items || []).map((m) => { const po = safeUrl(m.poster), h = [...(m.name || "?")].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
+  const items = (d.items || []).slice(), so = askState.sort, yr = (m) => +m.year || 0;
+  if (so === "new") items.sort((a, b) => yr(b) - yr(a)); else if (so === "old") items.sort((a, b) => (yr(a) || 9999) - (yr(b) || 9999)); else if (so === "rating") items.sort((a, b) => (+b.rating || 0) - (+a.rating || 0));
+  const cards = items.map((m) => { const po = safeUrl(m.poster), h = [...(m.name || "?")].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
     return `<button class="bg-c" data-go="${esc(netHref(`item/${encodeURIComponent(m.type)}/${encodeURIComponent(m.id)}`))}" title="${esc(m.about || m.name)}">
       <div class="bg-art" style="--h:${h}"><span class="bg-ini">${esc((m.name || "?").split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase())}</span>${po ? `<img src="${esc(po)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</div>
       <div class="bg-b"><b>${esc(m.name)}</b><span class="meta">${esc([m.year, m.type === "series" ? "Series" : "Film", m.rating ? "★ " + m.rating : ""].filter(Boolean).join(" · "))}</span>${m.why ? `<span class="why">${esc(m.why)}</span>` : ""}</div></button>`; }).join("");
