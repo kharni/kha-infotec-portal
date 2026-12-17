@@ -1,0 +1,23 @@
+name: mac-check
+on:
+  push:
+    branches: [claude/mac-check]
+jobs:
+  check:
+    runs-on: macos-latest
+    steps:
+      - name: Run the released Mac app like a user
+        run: |
+          curl -sL -o t.zip https://github.com/${{ github.repository }}/releases/latest/download/KHA-INFOTECH-PORTAL-mac.zip
+          mkdir u && cd u && ditto -x -k ../t.zip . && xattr -dr com.apple.quarantine "KHA INFOTECH PORTAL.app" || true
+          ("./KHA INFOTECH PORTAL.app/Contents/MacOS/KHA INFOTECH PORTAL" > ../run.out 2>&1 &)
+          sleep 50
+          echo "--- process"; pgrep -fl "KHA INFOTECH" || echo "NOT RUNNING"
+          echo "--- listening"; lsof -nP -iTCP -sTCP:LISTEN | grep -i kha || true
+          for u in /api/app "/api/weather/places?q=Sydney" /api/news /api/p2p/status "/api/github/trending" "/api/tv?q=news&limit=2"; do echo "--- $u"; curl -s -m 20 "http://127.0.0.1:8787$u" | head -c 300; echo; done
+          echo "--- page"; curl -s -m 5 -D - "http://localhost:8787/?v=1" -o /dev/null
+          screencapture -x ../shot.png || true
+          sips -Z 900 -s format jpeg -s formatOptions 45 ../shot.png --out ../shot.jpg >/dev/null 2>&1 && echo "SHOTB64 $(base64 -i ../shot.jpg | tr -d '\n')"
+          echo "--- stdout"; cat ../run.out
+          echo "--- app.log"; tail -60 ~/Library/Application\ Support/KHA\ INFOTEC\ PORTAL/app.log || true
+          pkill -f "KHA INFOTECH" || true
