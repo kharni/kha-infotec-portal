@@ -235,6 +235,36 @@ class Api:
             return False
         return True
 
+    # The full browser in the Browse panel (see webpane.py)
+    def web_show(self, url, x, y, w, h, dpr=1):
+        try:
+            import webpane
+            return webpane.show(MAIN, url, x, y, w, h, dpr, _shield, ShieldApi())
+        except Exception as e:
+            print(f"web pane: {e}", file=sys.stderr)
+            return False
+
+    def web_place(self, x, y, w, h, dpr=1):
+        try:
+            import webpane
+            return webpane.place(x, y, w, h, dpr)
+        except Exception:
+            return False
+
+    def web_hide(self):
+        try:
+            import webpane
+            return webpane.hide()
+        except Exception:
+            return False
+
+    def web_cmd(self, op):
+        try:
+            import webpane
+            return webpane.cmd(str(op))
+        except Exception:
+            return False
+
     def open(self, url):
         """Open a real web page in its own portal window, for sites that refuse to show inside the portal."""
         import urllib.parse

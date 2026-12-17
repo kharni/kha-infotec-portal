@@ -1075,6 +1075,10 @@ html.mini .wrs i { z-index: 2000 !important; }
 .bpop > button[hidden] { display: none; }
 .bpop .seg { display: flex; } .bpop .seg button { flex: 1; }
 .bpop hr { border: 0; border-top: 1px solid rgba(255,255,255,.12); margin: 3px 0; width: 100%; }
+/* full browser placeholder (the real page sits on top of it) */
+.webph { height: 100%; min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #fff1; }
+.webph .spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid rgba(var(--a-rgb),.25); border-top-color: var(--accent); animation: webspin 0.8s linear infinite; }
+@keyframes webspin { to { transform: rotate(360deg); } }
 /* sound FX panel */
 .fxp { width: 480px; right: 12px; top: 64px; }
 .fxp .wxh select { min-height: 0; font-size: 11px; padding: 2px 4px; }
@@ -1376,7 +1380,7 @@ html .app { transition: opacity .9s ease; }
           <input id="bAddr" placeholder="Type an address, or anything to search the web" aria-label="Address" list="bSuggest" style="flex:1 1 200px"><datalist id="bSuggest"></datalist><button type="button" id="bStar" title="Bookmark this page">☆</button><button><b>Go</b></button></form>
         <div class="row bnav"><button id="bMenuBtn" class="bmenubtn" title="Page options: view mode, Drive, save, send, Trail" aria-haspopup="true" aria-expanded="false">☰ Page <span id="bModeTag" class="bmode-tag">Auto</span> ▾</button>
           <span class="hint" id="bStatus" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span></div>
-        <div class="bpop" id="bPop" hidden><div class="bpop-h">View</div><span class="seg" id="bMode"><button data-m="auto" class="on" title="Videos play, pages open in Reader">Auto</button><button data-m="reader" title="Text, links, pictures and videos, no ads or scripts">Reader</button><button data-m="live" title="The real page. Many sites refuse to show inside another app">Live page</button></span><div class="bpop-h">Page</div><button id="bSave" title="Save this page to a Hive folder"><b>★ Save page</b></button><button id="bFriend" title="Send this page to a friend, privately">✉ Send</button><button id="bWatch" title="Play in the Watch tab" hidden>▶ To Watch</button><button id="bTrailBtn" title="Every page you've opened">Trail</button><button hidden id="bLiveBtn" title="Show or hide who's live">● Live</button><a id="bOpen" class="btn" target="_blank" rel="noopener" title="Open in your normal browser" style="text-decoration:none;display:inline-flex;align-items:center">↗</a><hr><button id="bDriveBtn" title="Your Drive: everything you've saved, as folders">▤ Drive</button></div>
+        <div class="bpop" id="bPop" hidden><div class="bpop-h">View</div><span class="seg" id="bMode"><button data-m="web" class="on" title="A real browser: every site works, YouTube included">Browser</button><button data-m="auto" title="Videos play, pages open in Reader">Auto</button><button data-m="reader" title="Text, links, pictures and videos, no ads or scripts">Reader</button><button data-m="live" title="The real page. Many sites refuse to show inside another app">Live page</button></span><div class="bpop-h">Page</div><button id="bSave" title="Save this page to a Hive folder"><b>★ Save page</b></button><button id="bFriend" title="Send this page to a friend, privately">✉ Send</button><button id="bWatch" title="Play in the Watch tab" hidden>▶ To Watch</button><button id="bTrailBtn" title="Every page you've opened">Trail</button><button hidden id="bLiveBtn" title="Show or hide who's live">● Live</button><a id="bOpen" class="btn" target="_blank" rel="noopener" title="Open in your normal browser" style="text-decoration:none;display:inline-flex;align-items:center">↗</a><hr><button id="bDriveBtn" title="Your Drive: everything you've saved, as folders">▤ Drive</button></div>
         <div class="bmarks" id="bMarks"></div>
         <div class="bbody"><div class="sunken bdrive" id="bDrive"></div><div class="sunken bview" id="bView"></div><div class="sunken btrail" id="bTrail" hidden></div><div class="sunken blive" id="bLive"></div></div>
       </div>
@@ -4004,7 +4008,7 @@ function confirmDel(w) {
 /* ---------- Hive browser ---------- */
 let trail = lsGet("kickscope.trail", []), bms = lsGet("kickscope.bm", []);
 const BT = { tabs: [], n: 0, shown: false };
-const newBr = (entry) => ({ id: ++BT.n, hist: entry ? [entry] : [], idx: entry ? 0 : -1, mode: "auto", page: null, url: "", busy: 0, title: "", html: "", top: 0 });
+const newBr = (entry) => ({ id: ++BT.n, hist: entry ? [entry] : [], idx: entry ? 0 : -1, mode: "web", page: null, url: "", busy: 0, title: "", html: "", top: 0 });
 let br = newBr();
 let hiveView = "folder";
 function setHiveView(v) {
@@ -4022,7 +4026,7 @@ function browseTo(input, opts = {}) {
   if (!opts.noPush) { br.hist = br.hist.slice(0, br.idx + 1); br.hist.push(entry); br.idx = br.hist.length - 1; }
   loadEntry(entry);
 }
-function navState() { $("bBack").disabled = br.idx <= 0; $("bFwd").disabled = br.idx >= br.hist.length - 1; }
+function navState() { const w = !!(br.webUrl && webApi()); $("bBack").disabled = !w && br.idx <= 0; $("bFwd").disabled = !w && br.idx >= br.hist.length - 1; }
 function addTrail(url, title) {
   if (!url || /html\.duckduckgo\.com/.test(url)) return;
   trail = trail.filter(t => t.url !== url); trail.unshift({ url, title: title || url, at: Date.now() }); trail = trail.slice(0, 200);
@@ -4030,7 +4034,7 @@ function addTrail(url, title) {
 }
 function setStatus(t) { $("bStatus").textContent = t || ""; }
 async function loadEntry(entry) {
-  navState();
+  navState(); br.webUrl = "";
   const me = br, my = ++br.busy, view = $("bView");
   br.url = entry.url || ""; br.page = null; br.html = ""; br.title = entry.q ? `“${entry.q}”` : (vmeta[entry.url] || hostOf(entry.url) || entry.url);
   if (entry.media === "networks") { br.page = { media: 1 }; br.url = ""; br.title = "Networks"; bChrome(entry); renderBTabs(); setStatus("Open catalogs from your add-ons"); netOpen(entry.q); return; }
@@ -4051,6 +4055,11 @@ async function loadEntry(entry) {
     return;
   }
   let mode = br.mode;
+  if (mode === "web" && webApi()) {   // the full browser: a real browser engine fills the panel
+    const u = entry.url ? safeUrl(entry.url) : `https://search.brave.com/search?q=${encodeURIComponent(entry.q || "")}`;
+    if (u) { webShow(u); if (entry.url) addTrail(entry.url, vmeta[entry.url] || entry.url); return; }
+  }
+  if (mode === "web") mode = "auto";
   const noFrame = entry.url && NOFRAME.test(hostOf(entry.url));
   if (entry.url && mode === "live" && noFrame) mode = "auto";
   if (entry.url && mode === "live") { showLive(entry.url); }
@@ -4120,7 +4129,7 @@ function readerHtml(d, entry, under) {
   return `<div class="rd">${body}${d.truncated ? `<p class="hint">This page is very long, so only the first part is shown.</p>` : ""}</div>`;
 }
 function browserHome() {
-  br.url = ""; br.title = ""; br.html = ""; $("bAddr").value = ""; $("bWatch").hidden = true; setStatus(""); bStarState(); renderBTabs();
+  br.webUrl = ""; br.url = ""; br.title = ""; br.html = ""; $("bAddr").value = ""; $("bWatch").hidden = true; setStatus(""); bStarState(); renderBTabs();
   const starters = [["Random Wikipedia article", "https://en.wikipedia.org/wiki/Special:Random", "Start anywhere and follow the links"], ["Hacker News", "https://news.ycombinator.com/", "Tech and internet rabbit holes"],
     ["Wikipedia: Internet culture", "https://en.wikipedia.org/wiki/Internet_culture", "Memes, forums, streaming history"], ["Wikipedia: Live streaming", "https://en.wikipedia.org/wiki/Live_streaming", "Where all this came from"],
     ["Know Your Meme", "https://knowyourmeme.com/", "Meme history and lore"], ["The Internet Archive", "https://archive.org/", "Old web pages, videos, software"]];
@@ -5199,6 +5208,50 @@ document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.
   addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
   new MutationObserver(tag).observe($("bMode"), { attributes: true, subtree: true, attributeFilter: ["class"] }); tag();
 })();
+/* ---------- full browser: a real browser engine laid over the Browse panel (desktop app only) ---------- */
+const WEB = { vis: false, url: "", geo: "", fail: false };
+const webApi = () => { const a = !WEB.fail && window.pywebview && window.pywebview.api; return a && a.web_show ? a : null; };
+function webShow(url) {
+  br.webUrl = url; br.url = url; $("bAddr").value = url; $("bOpen").href = url; navState();
+  $("bView").innerHTML = `<div class="webph"><div class="spin"></div><p class="hint">Opening ${esc(hostOf(url) || url)}…</p></div>`;
+  setStatus("Browser"); webTick();
+}
+function webCovered(r) {   // something of the portal's (a menu, a panel, a dialog) is over the page: step aside for it
+  const v = $("bView");
+  for (const o of document.querySelectorAll("#bPop:not([hidden]), .menu:not([hidden]), .wxp:not([hidden]), #hdlg:not([hidden]), #bTrail:not([hidden])")) {
+    if (v.contains(o)) continue; const q = o.getBoundingClientRect();
+    if (q.width && q.height && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top) return true;
+  }
+  for (const fx of [0.08, 0.5, 0.92]) for (const fy of [0.06, 0.35, 0.65, 0.94]) {
+    const el = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy);
+    if (el && !v.contains(el) && !el.closest("#mdock, #tip, #toast")) return true;
+  }
+  return false;
+}
+function webTick() {
+  const a = webApi(); if (!a) return;
+  const v = $("bView"), url = br.webUrl;
+  let r = v && v.getBoundingClientRect();
+  const want = !!url && tab === "browse" && !document.documentElement.classList.contains("mini") && !document.hidden && r && r.width > 60 && r.height > 60 && !webCovered(r);
+  if (!want) { if (WEB.vis) { WEB.vis = false; WEB.geo = ""; a.web_hide(); } return; }
+  let bottom = r.bottom; const dock = $("mdock");
+  if (dock && !dock.hidden && !dock.classList.contains("docked")) { const d = dock.getBoundingClientRect(); if (d.top < bottom && d.bottom > r.top && d.left < r.right && d.right > r.left) bottom = Math.max(r.top + 120, d.top - 6); }
+  const geo = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(bottom - r.top)], key = geo.join(",") + "|" + devicePixelRatio;
+  if (!WEB.vis || url !== WEB.url) { WEB.vis = true; WEB.url = url; WEB.geo = key; Promise.resolve(a.web_show(url, ...geo, devicePixelRatio)).then((ok) => { if (ok !== false || WEB.fail) return;
+    WEB.fail = true; WEB.vis = false; br.webUrl = ""; const e = br.hist[br.idx]; if (e) loadEntry(e).then(() => setStatus("The full browser couldn't start on this computer, so this is the Reader view.")); }); }
+  else if (key !== WEB.geo) { WEB.geo = key; a.web_place(...geo, devicePixelRatio); }
+}
+setInterval(webTick, 120); addEventListener("resize", webTick);
+window.khaWebNav = (url, title) => {   // the page in the browser moved on by itself (a link, a search, a redirect)
+  if (!url || !/^https?:/i.test(url)) return;
+  const t = BT.tabs.includes(br) ? br : null; if (!t || !t.webUrl) return;
+  t.webUrl = url; WEB.url = url; t.url = url; if (title) t.title = title;
+  const cur = t.hist[t.idx]; if (cur && cur.url !== url && !cur.q) { t.hist = t.hist.slice(0, t.idx + 1); t.hist.push(entryFor(url)); t.idx = t.hist.length - 1; }
+  else if (cur && cur.q) { t.hist[t.idx] = entryFor(url); }
+  if (document.activeElement !== $("bAddr")) $("bAddr").value = url;
+  $("bOpen").href = url; setStatus(title || hostOf(url)); addTrail(url, title || url); if (title) vmeta[url] = title; renderBTabs(); bStarState(); navState();
+};
+
 /* ---------- sound: the real frequency spectrum, and an effects chain on everything the portal plays ---------- */
 const fxPct = (v) => Math.round(v * 100) + "%";
 const FX_DEF = { order: ["eq", "crush", "drive", "comp", "delay", "verb", "width"], out: 1, byp: false,
@@ -6195,9 +6248,9 @@ $("bTrail").onclick = async (e) => {
 window.__bt = 1;
 $("bTrailBtn").onclick = () => { const t = $("bTrail"); t.hidden = !t.hidden; if (!t.hidden) renderTrail(); };
 $("bForm").onsubmit = (e) => { e.preventDefault(); browseTo($("bAddr").value); };
-$("bBack").onclick = () => { if (br.idx > 0) { br.idx--; loadEntry(br.hist[br.idx]); } };
-$("bFwd").onclick = () => { if (br.idx < br.hist.length - 1) { br.idx++; loadEntry(br.hist[br.idx]); } };
-$("bReload").onclick = () => { if (br.idx >= 0) loadEntry(br.hist[br.idx]); };
+$("bBack").onclick = () => { if (br.webUrl && webApi()) { webApi().web_cmd("back"); return; } if (br.idx > 0) { br.idx--; loadEntry(br.hist[br.idx]); } };
+$("bFwd").onclick = () => { if (br.webUrl && webApi()) { webApi().web_cmd("fwd"); return; } if (br.idx < br.hist.length - 1) { br.idx++; loadEntry(br.hist[br.idx]); } };
+$("bReload").onclick = () => { if (br.webUrl && webApi()) { webApi().web_cmd("reload"); return; } if (br.idx >= 0) loadEntry(br.hist[br.idx]); };
 $("bHome").onclick = () => browserHome();
 $("bMode").onclick = (e) => { const b = e.target.closest("[data-m]"); if (!b) return; br.mode = b.dataset.m; syncModeBtns(); if (br.idx >= 0) loadEntry(br.hist[br.idx]); };
 $("bSave").onclick = () => { const u = br.url || (br.page && br.page.url); if (!u) { setStatus("Open a page first."); return; } openPicker({ url: u, title: (br.page && br.page.title) || vmeta[u] || u }); };
