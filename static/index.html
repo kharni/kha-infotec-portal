@@ -52,7 +52,7 @@ body.notop .toolbar, body.notop #banner, body.notop #ticker { display: none !imp
 
 .filterbar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 4px; flex: none; border-bottom: 1px solid var(--lo); box-shadow: 0 1px var(--hi); }
 .pb { display: inline-block; min-width: 13px; height: 13px; text-align: center; font: bold 9px/13px Tahoma, sans-serif; margin-right: 4px; vertical-align: 1px; color: #000; border: 1px solid #000; }
-.pb-kick { background: #53fc18; } .pb-twitch { background: #a970ff; } .pb-youtube { background: #ff4b4b; color: #fff; } .pb-trovo { background: #1fd1a5; } .pb-vaughn { background: #f7a700; } .pb-tiktok { background: #fe2c55; color: #fff; } .pb-web { background: #888; }
+.pb-kick { background: #53fc18; } .pb-twitch { background: #a970ff; } .pb-youtube { background: #ff4b4b; color: #fff; } .pb-trovo { background: #1fd1a5; } .pb-vaughn { background: #f7a700; } .pb-tiktok { background: #fe2c55; color: #fff; } .pb-web { background: #888; } .pb-portal { background: #38a6ff; color: #fff; }
 .qcount { font-size: 12px; color: #333; white-space: nowrap; min-width: 64px; }
 .qcount.bad { color: #c00000; }
 .filterbar label { display: inline-flex; gap: 4px; align-items: center; }
@@ -862,6 +862,7 @@ body button.on:not(.tb):not(#bStar):not(.bt) { color: var(--gel-ink); text-shado
 .ep { display: flex; gap: 10px; align-items: flex-start; padding: 8px 6px; border-bottom: 1px solid rgba(255,255,255,.06); }
 .ep.on { background: rgba(var(--a-rgb),.12); border-radius: 8px; }
 .ep .play { flex: none; width: 34px; height: 34px; border-radius: 50%; font-size: 13px; }
+.ep .epsave { flex: none; margin-top: 7px; opacity: .55; } .ep:hover .epsave { opacity: 1; }
 .ep img { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; flex: none; }
 .ept { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; } .ept b { font-size: 13.5px; line-height: 1.3; }
 .ept .about { margin: 2px 0 0; font-size: 12px; line-height: 1.4; }
@@ -1655,7 +1656,7 @@ function chatEmbedFor(x) {
   return null;
 }
 const urlOf = (x) => x.url || (OTHER_URL[platOf(x)] ? OTHER_URL[platOf(x)](x.name || bareName(x.slug)) : platOf(x) === "twitch" ? `https://www.twitch.tv/${encodeURIComponent(x.name)}` : platOf(x) === "youtube" ? (x.video_id ? `https://www.youtube.com/watch?v=${encodeURIComponent(x.video_id)}` : `https://www.youtube.com/@${encodeURIComponent(x.name)}`) : `https://kick.com/${encodeURIComponent(x.name || x.slug)}`);
-const pb = (p) => `<span class="pb pb-${esc(p)}" title="${esc((PLAT[p] || {}).label || p)}">${esc((PLAT[p] || {}).short || (p === "web" ? "W" : "?"))}</span>`;
+const pb = (p) => `<span class="pb pb-${esc(p)}" title="${esc((PLAT[p] || {}).label || (p === "portal" ? "Portal page" : p))}">${esc((PLAT[p] || {}).short || (p === "web" ? "W" : p === "portal" ? "★" : "?"))}</span>`;
 const nm = (x) => pb(platOf(x)) + esc(x.display || x.name || x.slug);
 const HOST = location.hostname || "localhost";
 const YT_CHAT_OK = /^(localhost|127\.0\.0\.1)$/.test(HOST);  // YouTube refuses its chat on other addresses
@@ -3416,7 +3417,7 @@ $("buddies").onclick = (e) => {
 function hubClick(e) {
   const bz = e.target.closest("[data-browse]"); if (bz) { e.preventDefault(); browseTo(bz.dataset.browse); return true; }
   const sv = e.target.closest("[data-save]"); if (sv) { e.preventDefault(); saveStream(sv.dataset.save); return true; }
-  const sl = e.target.closest("[data-savelink]"); if (sl) { e.preventDefault(); openPicker({ url: sl.dataset.savelink, title: sl.dataset.title || "" }); return true; }
+  const sl = e.target.closest("[data-savelink]"); if (sl) { e.preventDefault(); openPicker({ url: sl.dataset.savelink, title: sl.dataset.title || "", art: sl.dataset.art || "" }); return true; }
   const wl = e.target.closest("[data-watchlink]"); if (wl) { e.preventDefault(); watchLink(wl.dataset.watchlink, wl.dataset.title || ""); return true; }
   const w = e.target.closest("[data-watch]"); if (w) { e.preventDefault(); watch(w.dataset.watch); return true; }
   const st = e.target.closest("[data-star]"); if (st) { e.preventDefault(); toggleBuddy(st.dataset.star); return true; }
@@ -3585,7 +3586,14 @@ document.addEventListener("click", (e) => {
 });
 
 /* ---------- links: understand Kick / Twitch / YouTube URLs ---------- */
+const PORTAL_RE = /^(networks|podcasts|books|radio|tv|archive|play):/i;
+const PORTAL_KIND = { networks: "Film or show", podcasts: "Podcast", books: "Audiobook", radio: "Radio", tv: "TV channel", archive: "Archive", play: "Media" };
+function portalLink(raw) { const t = String(raw || "").trim(), m = t.match(PORTAL_RE); if (!m || t.length > 6000) return null;
+  const k = m[1].toLowerCase(); return { url: t, host: "KHA portal", platform: "portal", kind: "page", embed: null, label: PORTAL_KIND[k], kindLabel: PORTAL_KIND[k] + " (portal page)", portal: k }; }
+function playLink(it) { try { return "play:" + btoa(unescape(encodeURIComponent(JSON.stringify(it)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); } catch { return ""; } }
+function playFrom(u) { try { const b = String(u).slice(5).replace(/-/g, "+").replace(/_/g, "/"); const it = JSON.parse(decodeURIComponent(escape(atob(b)))); return it && typeof it === "object" && it.type ? it : null; } catch { return null; } }
 function parseLink(raw) {
+  const pl = portalLink(raw); if (pl) return pl;
   let u; try { u = new URL(String(raw).trim()); } catch { return null; }
   if (!/^https?:$/.test(u.protocol)) return null;
   const host = u.hostname.replace(/^www\.|^m\./, ""), parts = u.pathname.split("/").filter(Boolean), H = encodeURIComponent(HOST);
@@ -3804,7 +3812,7 @@ function renderFolder() {
   const reqs = hive.requests.filter(r => r.folder === f.id);
   const asked = reqs.some(r => r.by === hive.me);
   const row = (it, i) => { const p = parseLink(it.url) || { platform: "web", kindLabel: "Link", embed: null };
-    return `<tr class="${it.status === "pending" ? "pend" : i % 2 ? "odd" : ""}"><td class="act"><button class="mini" data-browse="${esc(it.url)}" title="Open in the Hive browser">🌐</button><button class="mini" data-watchlink="${esc(it.url)}" data-title="${esc(it.title)}" title="Play in Watch">▶</button><a class="btn mini" href="${esc(safeUrl(it.url) || "#")}" target="_blank" rel="noopener" title="Open" style="text-decoration:none;display:inline-flex;align-items:center">↗</a></td>
+    return `<tr class="${it.status === "pending" ? "pend" : i % 2 ? "odd" : ""}"><td class="act"><button class="mini" data-browse="${esc(it.url)}" title="Open in the Hive browser">🌐</button>${p.platform === "portal" ? "" : `<button class="mini" data-watchlink="${esc(it.url)}" data-title="${esc(it.title)}" title="Play in Watch">▶</button><a class="btn mini" href="${esc(safeUrl(it.url) || "#")}" target="_blank" rel="noopener" title="Open" style="text-decoration:none;display:inline-flex;align-items:center">↗</a>`}</td>
       <td>${pb(p.platform)}<a href="#" data-browse="${esc(it.url)}" style="color:inherit">${esc(it.title || it.url)}</a>${liveDot(keyFromUrl(it.url))}${it.note ? `<div class="hint" style="white-space:normal">${esc(it.note)}</div>` : ""}</td><td>${esc(p.kindLabel)}</td><td>${esc(who(it.by))}</td><td class="num">${esc(new Date(it.at).toLocaleDateString())}</td>
       <td class="act">${it.status === "pending" ? (canMod(f) ? `<button class="mini" data-approve="${esc(it.id)}">✓ Approve</button><button class="mini" data-reject="${esc(it.id)}">✗</button>` : `<span class="hint">waiting</span>`)
         : (canMod(f) || it.by === hive.me ? `<button class="mini" data-del="${esc(it.id)}" title="Remove">✗</button>` : "")}</td></tr>`; };
@@ -3823,9 +3831,10 @@ function renderFolder() {
   if (add) add.onsubmit = async (e) => { e.preventDefault(); await addLink(f, $("hUrl").value, $("hTitle").value, $("hNote").value); };
   $("hFilter").oninput = (e) => { hive.filter = e.target.value; const pos = e.target.selectionStart; renderFolder(); const el = $("hFilter"); el.focus(); el.setSelectionRange(pos, pos); };
 }
-async function addLink(f, url, title, note) {
+async function addLink(f, url, title, note, art) {
   const p = parseLink(url); if (!p) { say("e", "* Paste a full link starting with https://"); showTab("chat"); return false; }
   const it = { id: uid(), url: p.url, title: (title || "").trim() || p.label, note: (note || "").trim(), by: hive.me, at: Date.now(), status: canAdd(f) ? "ok" : "pending" };
+  if (safeUrl(art)) it.art = safeUrl(art);
   try { await store.saveItem(f, it); } catch (e) { say("e", `* Couldn't save: ${esc(e.message || e)}`); return false; }
   say("j", `* ${it.status === "pending" ? "Suggested" : "Saved"} “${esc(it.title)}” ${it.status === "pending" ? "to" : "in"} ${esc(f.name)}`);
   return true;
@@ -4190,6 +4199,7 @@ $("hTabs").onclick = (e) => { const b = e.target.closest("[data-h]"); if (b) set
 const looksLikeUrl = (t) => /^https?:\/\//i.test(t) || (/^[^\s]+\.[a-z]{2,}(\/|$|\?|:)/i.test(t) && !/\s/.test(t));
 function browseTo(input, opts = {}) {
   const t = String(input || "").trim(); if (!t) return;
+  if (/^play:/i.test(t)) { const it = playFrom(t); if (it) playMedia({ ...it, cats: [] }); else setStatus("That saved item couldn't be read."); return; }
   if (opts.newTab) { openBTab(t, opts.background); return; }
   if (tab !== "browse") showTab("browse");
   const entry = entryFor(t);
@@ -4263,7 +4273,7 @@ function errorHtml(d, entry) {
   return `<div class="rd"><h1 class="t">Couldn't open this page</h1><p>${esc(d.error || "Unknown error")}</p>
     <p>${u ? `<button data-bmode="live">Try Live page</button> <a class="btn" href="${esc(u)}" target="_blank" rel="noopener" style="text-decoration:none">Open in a new tab ↗</a> <button data-savelink="${esc(u)}" data-title="${esc(u)}">+ Save link anyway</button>` : ""}</p></div>`;
 }
-const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
+const hostOf = (u) => { if (portalLink(u)) return "KHA portal"; try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
 function segHtml(segs) { return segs.map(sg => { const h = safeUrl(sg.h); return h ? `<a data-go="${esc(h)}" href="${esc(h)}">${esc(sg.t)}</a>` : esc(sg.t); }).join(""); }
 function mediaOf(d) {
   const seen = new Set(), out = [];
@@ -4394,12 +4404,17 @@ const fmtDay = (ts) => { if (!ts) return ""; const d = new Date(ts * 1000), days
 function lsnLeft(url, dur) { const p = lpos[url]; if (!p) return ""; if (p.done) return "Played"; const d = p.d || dur; return d && p.t > 5 ? `${fmtLen(d - p.t)} left` : ""; }
 function lsnBar(url, dur) { const p = lpos[url]; if (!p || !(p.d || dur)) return ""; const pc = p.done ? 100 : Math.min(100, 100 * p.t / (p.d || dur)); return pc > 1 ? `<div class="pbar"><i style="width:${pc.toFixed(1)}%"></i></div>` : ""; }
 function lsnOpen(kind, q) {
+  const deep = String(q || "").match(/^(show|book)\/(.+)$/);   // a saved page: podcasts:/show/<feed>, books:/book/<id>
+  if (deep) q = "";
   lsn.kind = kind; lsn.q = q || ""; lsn.show = null; lsn.book = null;
   $("bView").innerHTML = `<div class="lsn"><div class="lsn-head"><h1 class="vh">${kind === "books" ? "Audiobooks" : "Podcasts"}</h1>
       <span class="seg"><button data-lsk="podcasts" class="${kind === "podcasts" ? "on" : ""}">🎙 Podcasts</button><button data-lsk="books" class="${kind === "books" ? "on" : ""}">📖 Audiobooks</button><button data-lsk="radio">📻 Radio</button></span>
       <form id="lsnF" class="lsn-q"><input id="lsnQ" value="${esc(lsn.q)}" placeholder="${kind === "books" ? "Search free audiobooks by title or author" : "Search any podcast"}" aria-label="Search"><button><b>Search</b></button></form></div>
     <div class="lsn-body"><aside class="lsn-side sunken" id="lsnSide"></aside><main class="lsn-main" id="lsnMain"></main></div></div>`;
-  lsnSide(); kind === "books" ? booksHome() : podsHome();
+  lsnSide();
+  if (deep && deep[1] === "show" && /^https?:\/\//i.test(deep[2])) podShow({ feed: deep[2] });
+  else if (deep && deep[1] === "book") bookOpen({ id: deep[2], title: "the audiobook" });
+  else kind === "books" ? booksHome() : podsHome();
 }
 function lsnSide() {
   const el = $("lsnSide"); if (!el) return;
@@ -4436,7 +4451,8 @@ function podsNewDraw() { const el = $("lsnNew"); if (!el) return; const eps = ls
   el.innerHTML = eps.length ? `<h3>New from your shows <button class="mini" id="lsnNewRe" title="Check again">⟳</button></h3><div class="eps">${eps.map((e, i) => epRow(e, i, "newep", true)).join("")}</div>` : ""; }
 function epRow(e, i, attr, withShow) {
   const on = md.item && md.item.url === e.audio;
-  return `<div class="ep${on ? " on" : ""}"><button class="mini play" data-${attr}="${i}" title="Play" ${e.audio ? "" : "disabled"}>${on ? "♫" : "▶"}</button>${withShow && safeUrl(e.art) ? `<img src="${esc(e.art)}" alt="" loading="lazy">` : ""}
+  const sv = attr !== "chap" && safeUrl(e.audio) ? (() => { const sh = lsn.show || {}; return playLink({ type: "pod", id: "pod:" + e.audio, name: e.title, show: e.show || sh.title || "", logo: e.art || sh.art || "", url: e.audio, feed: e.feed || sh.feed || "" }); })() : "";
+  return `<div class="ep${on ? " on" : ""}"><button class="mini play" data-${attr}="${i}" title="Play" ${e.audio ? "" : "disabled"}>${on ? "♫" : "▶"}</button>${sv ? `<button class="mini epsave" data-savelink="${esc(sv)}" data-title="${esc(e.title)}" data-art="${esc(safeUrl(e.art || (lsn.show || {}).art) || "")}" title="Save a link to this episode in a Drive folder">+</button>` : ""}${withShow && safeUrl(e.art) ? `<img src="${esc(e.art)}" alt="" loading="lazy">` : ""}
     <div class="ept"><b>${esc(e.title)}</b><span class="hint">${[withShow ? esc(e.show || "") : "", fmtDay(e.ts), fmtLen(e.dur), lsnLeft(e.audio, e.dur)].filter(Boolean).join(" · ")}</span>${lsnBar(e.audio, e.dur)}${e.about && !withShow ? `<p class="hint about">${esc(e.about.slice(0, 220))}</p>` : ""}</div></div>`;
 }
 async function podShow(s) {
@@ -4451,7 +4467,7 @@ async function podShow(s) {
 function podShowDraw() {
   const s = lsn.show, main = $("lsnMain"); if (!s || !main) return; const fol = pods.some(p => p.feed === s.feed);
   main.innerHTML = `<div class="lsn-hero">${safeUrl(s.art) ? `<img src="${esc(s.art)}" alt="">` : ""}<div><button class="mini" data-lsnback>← Back</button><h2>${esc(s.title)}</h2><p class="hint">${esc(s.author || "")}${s.items.length ? ` · ${s.items.length} episodes` : ""}</p>
-    <p class="about">${esc((s.about || "").slice(0, 500))}</p><div class="row"><button data-follow class="${fol ? "on" : ""}"><b>${fol ? "✓ Following" : "+ Follow"}</b></button>${s.items[0] && s.items[0].audio ? `<button data-showep="0">▶ Latest episode</button>` : ""}${safeUrl(s.link) ? `<button class="mini" data-go="${esc(s.link)}">Website</button>` : ""}</div></div></div>
+    <p class="about">${esc((s.about || "").slice(0, 500))}</p><div class="row"><button data-follow class="${fol ? "on" : ""}"><b>${fol ? "✓ Following" : "+ Follow"}</b></button>${s.items[0] && s.items[0].audio ? `<button data-showep="0">▶ Latest episode</button>` : ""}${safeUrl(s.link) ? `<button class="mini" data-go="${esc(s.link)}">Website</button>` : ""}<button class="mini" data-savelink="${esc("podcasts:/show/" + encodeURIComponent(s.feed))}" data-title="${esc(s.title)}" data-art="${esc(safeUrl(s.art) || "")}" title="Save a link to this show in a Drive folder">+ Save to Drive</button></div></div></div>
     <div class="eps">${s.items.slice(0, 200).map((e, i) => epRow(e, i, "showep")).join("")}</div>`;
 }
 function podPlayEp(e, show) {
@@ -4469,7 +4485,7 @@ async function booksHome() {
   } catch (e) { if (my === lsn.busy) $("lsnList").innerHTML = `<p>${esc(e.message)}</p>`; }
 }
 async function bookOpen(b) {
-  const main = $("lsnMain"); if (!main) return; const my = ++lsn.busy;
+  const main = $("lsnMain"); if (!main) return; const my = ++lsn.busy; lsn.bookId = b.id;
   main.innerHTML = `<p class="hint">Opening ${esc(b.title)}…</p>`;
   try { const d = await lsnApi(`/api/book?id=${encodeURIComponent(b.id)}`); if (my !== lsn.busy) return; lsn.book = d; bookDraw(); }
   catch (e) { if (my === lsn.busy) main.innerHTML = `<p>${esc(e.message)}</p>`; }
@@ -4479,7 +4495,7 @@ function bookDraw() {
   const last = b.chapters.reduce((a, c, i) => (lpos[c.audio] && lpos[c.audio].at > (a.at || 0)) ? { i, at: lpos[c.audio].at } : a, {});
   const total = b.chapters.reduce((a, c) => a + (c.dur || 0), 0);
   main.innerHTML = `<div class="lsn-hero"><img src="${esc(b.art)}" alt="" onerror="this.remove()"><div><button class="mini" data-lsnback>← Back</button><h2>${esc(b.title)}</h2><p class="hint">${esc(b.author)} · ${b.chapters.length} chapters${total ? " · " + fmtLen(total) : ""}</p>
-    <p class="about">${esc(b.about.slice(0, 600))}</p><div class="row"><button data-chap="${last.i != null ? last.i : 0}"><b>▶ ${last.i != null ? "Continue chapter " + (last.i + 1) : "Start listening"}</b></button><button class="mini" data-go="${esc(b.link)}">On the Internet Archive</button></div></div></div>
+    <p class="about">${esc(b.about.slice(0, 600))}</p><div class="row"><button data-chap="${last.i != null ? last.i : 0}"><b>▶ ${last.i != null ? "Continue chapter " + (last.i + 1) : "Start listening"}</b></button><button class="mini" data-go="${esc(b.link)}">On the Internet Archive</button>${lsn.bookId ? `<button class="mini" data-savelink="${esc("books:/book/" + encodeURIComponent(lsn.bookId))}" data-title="${esc(b.title)}" data-art="${esc(safeUrl(b.art) || "")}" title="Save a link to this audiobook in a Drive folder">+ Save to Drive</button>` : ""}</div></div></div>
     <div class="eps">${b.chapters.map((c, i) => epRow({ title: c.title, audio: c.audio, dur: c.dur }, i, "chap")).join("")}</div>`;
 }
 function bookPlay(i) {
@@ -4773,19 +4789,39 @@ async function storageOpen() {
   const total = d.parts.reduce((a, p) => a + p.bytes, 0), lsBytes = Object.keys(localStorage).reduce((a, k) => a + (localStorage.getItem(k) || "").length * 2, 0);
   v.innerHTML = `<div class="rd wide pv"><h1 class="t">Storage</h1>
     <div class="pv-big"><b>${fmtBytes(total)}</b><span>of downloads and caches${d.free != null ? ` · ${fmtBytes(d.free)} free on this drive` : ""}</span></div>
-    <section class="pv-card">${d.parts.map(p => `<div class="pv-row"><span class="pv-size">${fmtBytes(p.bytes)}</span><div><b>${esc(p.label)}</b><span class="hint">${esc(p.note)}</span></div><button class="mini" data-stclear="${esc(p.key)}" ${p.bytes ? "" : "disabled"}>Clear</button></div>`).join("")}
+    <section class="pv-card">${d.parts.map(p => `<div class="pv-row"><span class="pv-size">${fmtBytes(p.bytes)}</span><div><b>${esc(p.label)}</b><span class="hint">${esc(p.note)}</span></div><button class="mini" data-stopen="${esc(p.key)}" title="Show in ${/Mac/i.test(navigator.platform) ? "Finder" : "Explorer"}">📂 Open</button>${p.key === "torrents" ? `<button class="mini" data-stmove title="Pick where torrent downloads go">Change…</button>` : ""}<button class="mini" data-stclear="${esc(p.key)}" ${p.bytes ? "" : "disabled"}>Clear</button></div>`).join("")}
       <div class="row" style="margin-top:8px"><button id="stAll" ${total ? "" : "disabled"}><b>Clear downloads and caches</b></button><span class="hint">Your friends, chat identity, keys, Drive folders and settings are never touched here.</span></div></section>
     <section class="pv-card"><h3>In the portal window</h3>
       <div class="pv-row"><span class="pv-size">${fmtBytes(lsBytes)}</span><div><b>Trail, stats, tabs and listening progress</b><span class="hint">${fmt.format(trail.length)} trail pages · ${fmt.format(act.ev.length)} stats entries · ${fmt.format(Object.keys(lpos).length)} listening positions</span></div></div>
       <div class="row"><button class="mini" data-pvclear="trail">Clear trail</button><button class="mini" data-pvclear="act">Clear stats</button><button class="mini" data-pvclear="lpos">Clear listening progress</button></div></section>
-    <p class="hint">Data folder: ${esc(d.folder)}</p></div>`;
+    <section class="pv-card"><h3>Where things are kept</h3>
+      <div class="pv-row"><span class="pv-dot on">📁</span><div><b>Data folder</b><span class="hint" style="word-break:break-all">${esc(d.folder)} · friends, chat identity, keys, settings and the caches above</span></div><button class="mini" data-stopen="data">📂 Open</button></div>
+      <div class="pv-row"><span class="pv-dot on">⬇</span><div><b>Torrent downloads</b><span class="hint" style="word-break:break-all">${esc(d.cache)}${d.cacheCustom ? " · a folder you picked" : ""}</span></div><button class="mini" data-stmove>Change…</button>${d.cacheCustom ? `<button class="mini" data-stmove="reset">Back to default</button>` : ""}</div>
+      <p class="hint">Pick a bigger or faster drive for torrent downloads. The portal makes its own <b>KHA torrent cache</b> folder there and empties it on each start, so pick any folder: nothing else in it is touched. The portal restarts to switch.</p></section></div>`;
+}
+async function storageMove(reset) {
+  let folder = "";
+  if (!reset) {
+    const api = window.pywebview && window.pywebview.api;
+    if (api && api.pick_folder) folder = await api.pick_folder("");
+    else folder = (prompt("Folder for torrent downloads (a full path):") || "");
+    if (!folder) return;
+  }
+  try { const r = await fetch("/api/app/storage-cachedir", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ folder }) }); const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    $("bView").innerHTML = `<div class="rd"><h1 class="t">Storage</h1><p>Torrent downloads now go to ${esc(d.cache || "the data folder")}. Restarting…</p></div>`;
+    await new Promise(res => setTimeout(res, 1500));
+    for (let i = 0; i < 40; i++) { try { if ((await fetch("/api/app")).ok) { location.reload(); return; } } catch {} await new Promise(res => setTimeout(res, 500)); }
+  } catch (e) { setStatus(e.message); }
 }
 async function storageClear(what) {
   try { const r = await fetch("/api/app/storage-clear", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ what }) }); const d = await r.json();
     if (d.error) throw new Error(d.error); if (/^tor:/.test((md.item || {}).id || "") && (what === "torrents" || what === "all")) stopMedia();
     setStatus(`Cleared ${fmtBytes(d.freed || 0)}`); if (br.hist[br.idx] && br.hist[br.idx].media === "storage") storageOpen(); } catch (e) { setStatus(e.message); }
 }
-document.addEventListener("click", (e) => { const b = e.target.closest("[data-stclear]"); if (b) storageClear(b.dataset.stclear); if (e.target.closest("#stAll")) storageClear("all"); });
+document.addEventListener("click", (e) => { const o = e.target.closest("[data-stopen]"); if (o) { fetch("/api/app/storage-open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ what: o.dataset.stopen }) }).catch(() => {}); return; }
+  const mv = e.target.closest("[data-stmove]"); if (mv) { storageMove(mv.dataset.stmove === "reset"); return; }
+  const b = e.target.closest("[data-stclear]"); if (b) storageClear(b.dataset.stclear); if (e.target.closest("#stAll")) storageClear("all"); });
 
 /* ---------- portable mode ---------- */
 async function portableDlg() {
@@ -5897,8 +5933,10 @@ function peopleOf(d) {
   });
   return out.slice(0, 60);
 }
-const DKINDS = [["videos", "▶", "Videos"], ["people", "●", "Streams & people"], ["radio", "♫", "Radio"], ["tv", "▭", "TV channels"], ["pictures", "▣", "Pictures"], ["pages", "≡", "Pages"]];
+const DKINDS = [["films", "🎬", "Films & shows"], ["listen", "🎙", "Podcasts & audiobooks"], ["videos", "▶", "Videos"], ["people", "●", "Streams & people"], ["radio", "♫", "Radio"], ["tv", "▭", "TV channels"], ["pictures", "▣", "Pictures"], ["pages", "≡", "Pages"]];
 function kindOfUrl(u) {
+  const pl = portalLink(u); if (pl) { const k = pl.portal === "play" ? ((playFrom(u) || {}).type || "") : pl.portal;
+    return k === "networks" ? "films" : k === "radio" ? "radio" : k === "tv" ? "tv" : ["podcasts", "books", "pod", "book"].includes(k) ? "listen" : k === "archive" ? "pages" : "videos"; }
   if (mediaMeta[u]) return mediaMeta[u].type === "tv" ? "tv" : "radio";
   if (/\.(jpe?g|png|gif|webp|avif|bmp)(\?|#|$)/i.test(u)) return "pictures";
   const p = parseLink(u); if (!p) return "pages";
@@ -5941,7 +5979,7 @@ function renderDriveView(d) {
   if (d.startsWith("f/")) { f = hive.folders.find(x => x.id === d.slice(2)); items = f ? (drv.items.get(f.id) || []).map(i => ({ ...i, folder: f })) : []; }
   else if (d !== "all") items = items.filter(i => kindOfUrl(i.url) === d);
   items.sort((a, b) => b.at - a.at);
-  const card = (it) => { const k = kindOfUrl(it.url), th = thumbOf(it.url), ic = DKINDS.find(x => x[0] === k)[1];
+  const card = (it) => { const k = kindOfUrl(it.url), th = safeUrl(it.art) || thumbOf(it.url), ic = DKINDS.find(x => x[0] === k)[1];
     return `<div data-go="${esc(it.url)}" draggable="true" data-durl="${esc(it.url)}" data-dtitle="${esc(it.title)}" title="${esc(it.title)}\n${esc(it.url)}${it.note ? "\n" + esc(it.note) : ""}"><div class="th"${th ? ` style="background-image:url('${esc(th)}')"` : ""}>${th ? "" : k === "people" ? `<span style="transform:scale(2.4);display:inline-block">${pb(parseLink(it.url).platform)}</span>` : ic}</div><div class="fn">${esc(it.title || it.url)}${liveDot(keyFromUrl(it.url))}</div><div class="fm">${f ? esc(hostOf(it.url)) : esc(it.folder.name)} · ${esc(new Date(it.at).toLocaleDateString())}</div></div>`; };
   const groups = d === "all" || f ? DKINDS.map(([k, , label]) => [label, items.filter(i => kindOfUrl(i.url) === k)]).filter(g => g[1].length) : [[null, items]];
   $("bView").innerHTML = `<div class="rd" style="max-width:none"><h1 class="t">▤ ${esc(title)}</h1><p class="lede">${items.length} saved ${items.length === 1 ? "thing" : "things"}${f && f.desc ? ` · ${esc(f.desc)}` : ""}. Click to open. Drag onto a folder on the left to copy it there.</p>
@@ -6235,7 +6273,10 @@ $("mdWatch").onclick = () => { const it = md.item; if (!it || it.type !== "tv") 
 document.addEventListener("click", (e) => { if (e.target.id !== "wVlc" || !md.item || !md.item.vlc) return; navigator.clipboard.writeText(md.item.vlc).then(() => { e.target.textContent = "Copied"; }, () => {}); });
 $("mdVol").oninput = (e) => { const v = +e.target.value; $("mdVideo").volume = $("mdAudio").volume = v; lsSet("kickscope.vol", v); };
 $("mdOpen").onclick = () => { if (md.item) goSection(md.item.type === "pod" ? (md.item.book ? "go:books:" : "go:podcasts:") : `go:${md.item.type}:`); };
-$("mdSave").onclick = () => { if (md.item && md.item.url) openPicker({ url: md.item.url, title: md.item.name }); };
+$("mdSave").onclick = () => { const it = md.item; if (!it) return;   // saves a link back to it in the portal, never the file
+  const sh = partyShareable(it); if (sh) { if (/^https?:/.test(it.feed || "")) sh.feed = it.feed; openPicker({ url: playLink(sh), title: it.name + (it.show ? " — " + it.show : ""), art: it.logo }); return; }
+  if (net.meta && /^tor:/.test(it.id || "")) { const m = net.meta; openPicker({ url: netHref(`item/${encodeURIComponent(m.type || "movie")}/${encodeURIComponent(m.id)}`), title: m.name || it.name, art: m.poster }); return; }
+  setStatus("This can't be saved as a link."); };
 $("bView").addEventListener("click", (e) => {
   const k = e.target.closest("[data-awk]"); if (k) { browseTo(k.dataset.awk + ":"); return; }
   const sv = e.target.closest("[data-awsave]"); if (sv) { e.stopPropagation(); const it = aw.list[+sv.dataset.awsave]; if (it && it.url) { mediaMeta[it.url] = { ...it }; lsSet("kickscope.media", mediaMeta); openPicker({ url: it.url, title: it.name }); } return; }
@@ -6345,7 +6386,7 @@ async function netItem(my, type, id) {
       <h1>${esc(meta.name || id)}</h1><div class="hint">${esc([meta.releaseInfo || meta.year, meta.runtime, meta.imdbRating ? "★ " + meta.imdbRating : "", type].filter(Boolean).join(" · "))}</div>
       <div class="tags">${(Array.isArray(genres) ? genres : [genres]).slice(0, 8).map(g => `<span>${esc(g)}</span>`).join("")}</div>
       <p>${esc((meta.description || "").slice(0, 900))}</p>
-      <div class="row">${trailer ? `<button data-nyt="${esc(trailer.ytId)}"><b>▶ Trailer</b></button>` : ""}${netLink(meta, type) ? `<button data-savelink="${esc(netLink(meta, type))}" data-title="${esc(meta.name || id)}">+ Save to Drive</button><a class="btn" href="${esc(netLink(meta, type))}" target="_blank" rel="noopener" style="text-decoration:none">↗</a>` : ""}<button data-shtitle="1" title="Send this to a friend">➦ Send to a friend</button></div></div></div></div>
+      <div class="row">${trailer ? `<button data-nyt="${esc(trailer.ytId)}"><b>▶ Trailer</b></button>` : ""}<button data-savelink="${esc(netHref(`item/${encodeURIComponent(type)}/${encodeURIComponent(id)}`))}" data-title="${esc(meta.name || id)}" data-art="${esc(po || "")}" title="Save a link to this page in a Drive folder">+ Save to Drive</button>${netLink(meta, type) ? `<a class="btn" href="${esc(netLink(meta, type))}" target="_blank" rel="noopener" style="text-decoration:none">↗</a>` : ""}<button data-shtitle="1" title="Send this to a friend">➦ Send to a friend</button></div></div></div></div>
     <div class="ngrid"><div><div class="nscreen" id="netScreen">${vids.length ? "Pick an episode or video" : "Pick a source on the right"}</div>
       ${vids.length ? `<div class="row" style="margin:6px 0">${seasons.length > 1 ? `<select id="netSeason" aria-label="Season">${seasons.map(x => `<option value="${x}">${x ? "Season " + x : "Specials"}</option>`).join("")}</select>` : ""}<span class="hint">${vids.length} ${type === "series" ? "episodes" : "videos"}</span></div><div class="eps" id="netEps"></div>` : ""}</div>
       <div><h3 style="margin-top:0">Sources</h3><div id="netStreams"><p class="hint">${vids.length ? "Pick an episode first." : "Looking for sources…"}</p></div></div></div>`);
@@ -6632,16 +6673,16 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("findDlg
 function openPicker(item) {
   pickItem = item;
   const fs = visibleFolders().filter(canSuggest);
-  $("pkBody").innerHTML = `<div><b>${esc(item.title || item.url)}</b><div class="hint" style="overflow-wrap:anywhere">${esc(item.url)}</div></div>
+  $("pkBody").innerHTML = `<div><b>${esc(item.title || item.url)}</b><div class="hint" style="overflow-wrap:anywhere">${esc(portalLink(item.url) ? "Saves a link to this page in the portal, not the file itself" : item.url)}</div></div>
     <div class="sunken pklist" style="max-height:260px;overflow:auto">${fs.map(f => `<div data-pick="${esc(f.id)}"><span class="ti">${ICO.folder}</span><span style="flex:1">${esc(f.name)}</span><span class="hint">${canAdd(f) ? "add" : "suggest"}</span></div>`).join("") || `<div class="hint" style="cursor:default">No folders yet. Make one below.</div>`}</div>
     <form class="row" id="pkNew"><input id="pkName" placeholder="New folder name" style="flex:1" aria-label="New folder name"><button><b>Create &amp; save</b></button></form>
     <div class="row"><input id="pkNote" placeholder="Note (optional)" style="flex:1" aria-label="Note"><button type="button" data-act="pkclose">Cancel</button></div>`;
   $("pick").hidden = false;
   $("pkNew").onsubmit = async (e) => { e.preventDefault(); const name = $("pkName").value.trim(); if (!name) return;
     const f = { id: uid(), name, desc: "", owner: hive.me, vis: "private", members: {}, scope: "private", created: Date.now(), updated: Date.now() };
-    await store.saveFolder(f); hive.folders.push(f); await addLink(f, pickItem.url, pickItem.title, $("pkNote").value); $("pick").hidden = true; };
+    await store.saveFolder(f); hive.folders.push(f); await addLink(f, pickItem.url, pickItem.title, $("pkNote").value, pickItem.art); $("pick").hidden = true; };
 }
-$("pkBody").onclick = async (e) => { const d = e.target.closest("[data-pick]"); if (!d) return; const f = hive.folders.find(x => x.id === d.dataset.pick); if (f && await addLink(f, pickItem.url, pickItem.title, $("pkNote").value)) $("pick").hidden = true; };
+$("pkBody").onclick = async (e) => { const d = e.target.closest("[data-pick]"); if (!d) return; const f = hive.folders.find(x => x.id === d.dataset.pick); if (f && await addLink(f, pickItem.url, pickItem.title, $("pkNote").value, pickItem.art)) $("pick").hidden = true; };
 $("dlgSave").onclick = () => saveStream($("dlgSave").dataset.save);
 document.addEventListener("click", (e) => {
   if (e.target.closest('[data-act="hdclose"]')) $("hdlg").hidden = true;

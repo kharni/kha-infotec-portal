@@ -147,6 +147,19 @@ class Api:
         return True
 
     # The portal draws its own title bar, so the main window has no Windows or Mac frame.
+    def pick_folder(self, start=""):
+        """The system's folder picker (for where torrent downloads go). Returns the folder, or "" if cancelled."""
+        if not MAIN:
+            return ""
+        try:
+            import webview
+            kind = getattr(webview, "FileDialog", None)
+            kind = kind.FOLDER if kind else webview.FOLDER_DIALOG
+            r = MAIN.create_file_dialog(kind, directory=start if start and os.path.isdir(start) else "")
+            return (r[0] if isinstance(r, (list, tuple)) and r else r) or ""
+        except Exception:
+            return ""
+
     def win_frameless(self):
         return bool(MAIN and getattr(MAIN, "frameless", False))
 

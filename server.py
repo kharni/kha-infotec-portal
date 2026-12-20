@@ -1034,6 +1034,29 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                 return self._json({"error": "Only on the computer running the portal"}, 403)
             n = int(self.headers.get("Content-Length") or 0)
             b = json.loads(self.rfile.read(min(n, 65536)) or b"{}") if n else {}
+            if what == "storage-open":
+                k = str(b.get("what") or "")
+                if k == "data":
+                    open_folder(DATA_DIR)
+                else:
+                    r = storage_report()
+                    part = next((x for x in r["parts"] if x["key"] == k), None)
+                    if not part:
+                        return self._json({"error": "Unknown"}, 400)
+                    if k == "torrents":
+                        os.makedirs(part["path"], exist_ok=True)
+                    open_folder(part["path"])
+                return self._json({"ok": True}, 200)
+            if what == "storage-cachedir":
+                try:
+                    where = set_cache_location(str(b.get("folder") or ""))
+                except ValueError as e:
+                    return self._json({"error": str(e)}, 400)
+                except OSError as e:
+                    return self._json({"error": f"Couldn't save that ({e})"}, 500)
+                self._json({"ok": True, "cache": where, "restarting": True}, 200)
+                restart_soon()
+                return
             if what == "phone":
                 on = bool(b.get("on"))
                 f = _data("phone.on")
@@ -1734,14 +1757,58 @@ def storage_report():
     out = []
     for key, label, names, note in STORE_PARTS:
         names = (names,) if isinstance(names, str) else names
-        out.append({"key": key, "label": label, "note": note, "bytes": sum(_size(_data(n)) for n in names if os.path.exists(_data(n)))})
+        paths_ = [_part_path(key, n) for n in names]
+        out.append({"key": key, "label": label, "note": note, "bytes": sum(_size(x) for x in paths_ if os.path.exists(x)),
+                    "path": next((x for x in paths_ if os.path.exists(x)), paths_[0] if paths_ else "")})
     keep = sum(_size(_data(n)) for n in os.listdir(DATA_DIR) if n.startswith("chat") or n in ("accounts.json", "keys.env", "phone.key")) if FROZEN or os.path.isdir(DATA_DIR) else 0
     import shutil as _sh
     try:
         free = _sh.disk_usage(DATA_DIR).free
     except OSError:
         free = None
-    return {"parts": out, "kept": keep, "folder": DATA_DIR, "free": free}
+    return {"parts": out, "kept": keep, "folder": DATA_DIR, "free": free, "cache": _part_path("torrents", "torrent-cache"),
+            "cacheCustom": _part_path("torrents", "torrent-cache") != _data("torrent-cache")}
+
+
+def _part_path(key, name):
+    if key == "torrents" and torrent:
+        return torrent.CACHE
+    return _data(name)
+
+
+def open_folder(path):
+    """Show a file or folder in Explorer or Finder."""
+    import subprocess
+    if not path or not os.path.exists(path):
+        path = os.path.dirname(path) if path and os.path.exists(os.path.dirname(path)) else DATA_DIR
+    if sys.platform == "win32":
+        subprocess.Popen(["explorer", "/select,", path] if os.path.isfile(path) else ["explorer", path])
+    elif sys.platform == "darwin":
+        subprocess.Popen(["open", "-R", path] if os.path.isfile(path) else ["open", path])
+    else:
+        subprocess.Popen(["xdg-open", path if os.path.isdir(path) else os.path.dirname(path)])
+
+
+def set_cache_location(folder):
+    """Move torrent downloads to a folder you pick (a subfolder is made there), or back to the data folder with ""."""
+    folder = (folder or "").strip()
+    f = _data("cache-location.txt")
+    if not folder:
+        if os.path.exists(f):
+            os.remove(f)
+        return ""
+    folder = os.path.abspath(os.path.expanduser(folder))
+    if not os.path.isdir(folder):
+        raise ValueError("That folder doesn't exist")
+    test = os.path.join(folder, ".kha-write-test")
+    try:
+        open(test, "w").close()
+        os.remove(test)
+    except OSError:
+        raise ValueError("The portal can't write to that folder")
+    with open(f, "w", encoding="utf-8") as fh:
+        fh.write(folder)
+    return os.path.join(folder, torrent.CACHE_SUB if torrent else "KHA torrent cache")
 
 
 def storage_clear(what):

@@ -20,7 +20,21 @@ except Exception:  # not installed, or no build for this Python version
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 from paths import data as _data
-CACHE = _data("torrent-cache")
+CACHE_SUB = "KHA torrent cache"   # always a folder of our own inside the place you pick: it is emptied on each start
+
+
+def _cache_dir():
+    """Where torrent videos are kept while they play. Options → Storage can move it (to a bigger drive, say)."""
+    try:
+        want = open(_data("cache-location.txt"), encoding="utf-8").read().strip()
+        if want and os.path.isdir(want):
+            return os.path.join(want, CACHE_SUB)
+    except OSError:
+        pass
+    return _data("torrent-cache")
+
+
+CACHE = _cache_dir()
 IDLE_SECONDS = 20 * 60
 VIDEO_EXT = (".mp4", ".m4v", ".webm", ".mkv", ".mov", ".avi", ".ts", ".m2ts", ".wmv", ".flv", ".mpg", ".mpeg", ".ogv")
 MIME = {".mp4": "video/mp4", ".m4v": "video/mp4", ".webm": "video/webm", ".mkv": "video/x-matroska", ".mov": "video/quicktime",
