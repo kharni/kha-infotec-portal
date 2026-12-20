@@ -192,6 +192,7 @@ class Node:
         self.seen = collections.OrderedDict()
         self.presence = collections.defaultdict(dict)   # ch -> pub -> (nick, ts)
         self.heard = {}   # friend pub -> when a private message from them last arrived
+        self.hiddenp = set()  # people who set their account to private
         self.xpubs = {}   # pub -> their public encryption key, from their "here" (so you can add anyone online)
         self.fr_try = {}  # friend address -> (next try, gap)
         self.conns = {}          # Conn -> None
@@ -435,12 +436,12 @@ class Node:
                               "now": (self.profiles.get(p) or {}).get("now", "") if (self.profiles.get(p) or {}).get("on") else "",
                               "public": bool((self.profiles.get(p) or {}).get("on")), "canAdd": bool(self.xpubs.get(p) or (self.profiles.get(p) or {}).get("x")),
                               "asked": p in self.requests}
-                             for p in pubs if p != self.pub and p not in self.friends), key=lambda x: x["nick"].lower())[:300]
+                             for p in pubs if p != self.pub and p not in self.friends and p not in self.hiddenp), key=lambda x: x["nick"].lower())[:300]
             return {"available": self.available(), "account": self.account(), "signedIn": bool(self.key), "nick": self.nick,
                     "tag": short(self.pub) if self.pub else "", "port": self.port, "listening": self.listen_ok,
                     "mode": self.mode, "tor": self.tor_note, "address": self.onion if self.mode == "tor" else "",
                     "code": self.friend_code() if self.key else "", "friends": friends, "requests": reqs, "online": online,
-                    "public": bool(self.settings.get("public")), "remembered": self.remembered(),
+                    "public": bool(self.settings.get("public")), "hidden": bool(self.settings.get("hidden")), "remembered": self.remembered(),
                     "peers": len(peers), "known": len(self.known), "dht": self.dht_note if self.mode == "direct" else "",
                     "joined": sorted(self.joined), "users": {ch: [f"{n}#{t}" for n, t in u] for ch, u in users.items()}, "seq": self.seq}
 
@@ -702,6 +703,13 @@ class Node:
             if len(out) >= 12:
                 break
         return out
+
+    def set_hidden(self, hidden):
+        """Private account: you don't show under Online now, and people can only add you with your friend code."""
+        self.settings["hidden"] = bool(hidden)
+        self._save_json("chat-settings.json", self.settings)
+        for ch in list(self.joined):
+            self._here(ch)
 
     def set_profile(self, public, recent=None, now=""):
         """Public: people see you as online and can open your profile (what you watched and listened to lately). Off by default."""
@@ -1031,7 +1039,13 @@ class Node:
             ch = m["ch"]
             if m["t"] != "dm":
                 self.presence[ch][m["pub"]] = (m["nick"], time.time() if age < 300_000 else time.time() - age / 1000)
-                if m["t"] == "here" and re.fullmatch(r"[0-9a-f]{64}", str(m.get("x") or "")):
+                if m["t"] == "here":
+                    if m.get("h"):
+                        self.hiddenp.add(m["pub"])
+                        self.xpubs.pop(m["pub"], None)
+                    else:
+                        self.hiddenp.discard(m["pub"])
+                if m["t"] == "here" and not m.get("h") and re.fullmatch(r"[0-9a-f]{64}", str(m.get("x") or "")):
                     self.xpubs[m["pub"]] = m["x"]
                     if len(self.xpubs) > 5000:
                         self.xpubs.pop(next(iter(self.xpubs)))
@@ -1059,7 +1073,11 @@ class Node:
     def _here(self, ch):
         if not self.key:
             return
-        body = {"v": PROTO, "t": "here", "ch": ch, "nick": self.nick, "pub": self.pub, "ts": now_ms(), "x": self.xpub}
+        body = {"v": PROTO, "t": "here", "ch": ch, "nick": self.nick, "pub": self.pub, "ts": now_ms()}
+        if self.settings.get("hidden"):
+            body["h"] = 1  # private account: leave me out of Online now
+        else:
+            body["x"] = self.xpub
         self._accept({"t": "here", "m": body, "sig": self._sign(body)}, None)
 
     def _broadcast_chans(self):

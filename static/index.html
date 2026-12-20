@@ -2938,12 +2938,13 @@ function pxAccount() {
       <div class="row"><input id="pxAddr" placeholder="${s.mode === "tor" ? "Add a portal by its address (….onion)" : "Add a peer by address, e.g. 203.0.113.5:6883"}" style="flex:1"><button type="button" id="pxAddBtn">Connect</button></div>
       <p class="hint">${s.mode === "tor" ? "In private mode the portal can't announce you anywhere public, so it starts from addresses you add: friends' codes, an address here, or lines in chat-seeds.txt. Each portal you reach passes on the private addresses it knows." : "Friends on the same Wi-Fi find you by themselves; over the internet the portal finds people through the BitTorrent DHT."}</p>
       ${modeRow}
+      <fieldset style="margin-top:8px"><legend>Who sees you</legend><label style="display:block"><input type="checkbox" id="pxHidden"${s.hidden ? " checked" : ""}> <b>Private account</b>: don't show me under Online now. People can still add you with your friend code, and friends still see you online.</label></fieldset>
       <fieldset style="margin-top:8px"><legend>Profile</legend><label style="display:block"><input type="checkbox" id="pxPublic"${s.public ? " checked" : ""}> <b>Public profile</b>: show me as online to everyone on the portal network, and let people open my profile to see what I've watched and listened to lately (films, TV, radio, podcasts, audiobooks and Archive finds). Never the web pages you visit, and never torrents.</label>
-        <p class="hint">Everyone on the portal sees your name under Online now. Off: nobody sees what you play or opens your profile. ${s.remembered ? "You stay signed in on this computer." : ""}</p></fieldset>
+        <p class="hint">Off: nobody sees what you play or opens your profile. ${s.remembered ? "You stay signed in on this computer." : ""}</p></fieldset>
       <div class="row"><div class="spacer"></div><button type="button" id="pxOut">Sign out</button><button type="button" id="pxDone"><b>Done</b></button></div>`);
     $("hdForm").onsubmit = (e) => e.preventDefault();
     $("hdForm").onclick = async (e) => {
-      if (e.target.closest("#pxDone")) { await saveMode(); if ($("pxPublic").checked !== !!s.public) { await profPush($("pxPublic").checked); await pxStatus(); } $("hdlg").hidden = true; }
+      if (e.target.closest("#pxDone")) { await saveMode(); if ($("pxHidden").checked !== !!s.hidden) await pxPost("hidden", { hidden: $("pxHidden").checked }); if ($("pxPublic").checked !== !!s.public) { await profPush($("pxPublic").checked); await pxStatus(); } $("hdlg").hidden = true; }
       if (e.target.closest("#pxOut")) { await pxPost("logout"); $("hdlg").hidden = true; await pxStatus(); px.ch = null; px.dm = null; say("q", "* Signed out of the portal chat"); renderIrc(filtered()); }
       if (e.target.closest("#pxAddBtn")) { try { await pxPost("peer", { addr: $("pxAddr").value }); say("n", `* Connecting to ${esc($("pxAddr").value)}…`); $("hdlg").hidden = true; setTimeout(pxStatus, 3000); } catch (err) { say("e", `* ${esc(err.message)}`); } }
     };

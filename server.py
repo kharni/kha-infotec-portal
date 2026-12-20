@@ -1159,6 +1159,8 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                     CHAT.create(str(b.get("nick", "")).strip(), str(b.get("password", "")), bool(b.get("remember")))
                 elif what == "login":
                     CHAT.login(str(b.get("password", "")), bool(b.get("remember")))
+                elif what == "hidden":
+                    CHAT.set_hidden(bool(b.get("hidden")))
                 elif what == "profile":
                     CHAT.set_profile(bool(b.get("public")), b.get("recent") if isinstance(b.get("recent"), list) else None, str(b.get("now") or ""))
                 elif what == "file-answer":
