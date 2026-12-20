@@ -1893,6 +1893,7 @@ def main(argv=None):
     ap.add_argument("--no-shield", action="store_true", help="switch off the ad and tracker shield")
     ap.add_argument("--no-binge", action="store_true", help="switch off Binge (the CyTube room list)")
     ap.add_argument("--no-weather", action="store_true", help="don't fetch the weather for the top bar")
+    ap.add_argument("--no-meet", action="store_true", help="don't use the public board (over Tor) that lets portals find each other")
     ap.add_argument("--no-cast", action="store_true", help="switch off Cast to TV (no scanning your home network)")
     args = ap.parse_args(argv)
     if os.path.exists(_data("phone.on")):  # switched on in Options → Phone access
@@ -1906,6 +1907,8 @@ def main(argv=None):
                  cast=bool(cast) and not args.no_cast, weather=bool(weather) and not args.no_weather, binge=bool(binge) and not args.no_binge)
     if cast:
         cast.PORTAL_PORT = args.port
+    if args.no_meet:
+        os.environ["KHA_NO_MEET"] = "1"
     if args.no_news:
         os.environ["KHA_NO_NEWS"] = "1"
     if args.no_update_check:

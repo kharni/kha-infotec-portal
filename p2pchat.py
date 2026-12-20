@@ -145,6 +145,40 @@ def socks_connect(host, port, socks, timeout=90):
         raise
 
 
+MEET_HOST = "ntfy.sh"                       # a free public message board, reached only through Tor
+MEET_TOPIC = "kha-infotech-portal-meet-v1"  # portals post their onion address here so strangers can find each other
+
+
+def tor_https(socks, host, path, method="GET", body=b"", timeout=60):
+    """A small HTTPS request through Tor (HTTP/1.0, so no chunking). The site sees a Tor exit, never your IP."""
+    import ssl
+    ctx = ssl.create_default_context()
+    try:
+        import certifi
+        ctx.load_verify_locations(certifi.where())
+    except Exception:
+        pass
+    raw = socks_connect(host, 443, socks, timeout=timeout)
+    raw.settimeout(timeout)
+    s = ctx.wrap_socket(raw, server_hostname=host)
+    try:
+        hdr = f"{method} {path} HTTP/1.0\r\nHost: {host}\r\nUser-Agent: kha-portal\r\nContent-Length: {len(body)}\r\nConnection: close\r\n\r\n"
+        s.sendall(hdr.encode() + body)
+        out = b""
+        while len(out) < 2_000_000:
+            x = s.recv(65536)
+            if not x:
+                break
+            out += x
+    finally:
+        s.close()
+    head, _, data = out.partition(b"\r\n\r\n")
+    code = int((head.split(b" ") + [b"0", b"0"])[1] or 0)
+    if code != 200:
+        raise OSError(f"{host} answered {code}")
+    return data
+
+
 def now_ms():
     return int(time.time() * 1000)
 
@@ -209,6 +243,7 @@ class Node:
         self.tor = None          # the Tor process we started
         self.tor_note = ""
         self.socks = None
+        self.meet_note = ""
         self.onion = ""          # our own onion address, host:port
         self.friends = self._load_json("chat-friends.json", {})   # pub -> {nick, xpub, addr}
         self.dms = collections.defaultdict(list)                 # other pub -> [{...}]
@@ -442,7 +477,7 @@ class Node:
                     "mode": self.mode, "tor": self.tor_note, "address": self.onion if self.mode == "tor" else "",
                     "code": self.friend_code() if self.key else "", "friends": friends, "requests": reqs, "online": online,
                     "public": bool(self.settings.get("public")), "hidden": bool(self.settings.get("hidden")), "remembered": self.remembered(),
-                    "peers": len(peers), "known": len(self.known), "dht": self.dht_note if self.mode == "direct" else "",
+                    "peers": len(peers), "known": len(self.known), "dht": self.dht_note if self.mode == "direct" else "", "meet": self.meet_note if self.meet_on() else "off",
                     "joined": sorted(self.joined), "users": {ch: [f"{n}#{t}" for n, t in u] for ch, u in users.items()}, "seq": self.seq}
 
     # ---------- channels ----------
@@ -1109,6 +1144,7 @@ class Node:
         if self.mode == "tor":
             threading.Thread(target=self._tor_start, daemon=True).start()
             threading.Thread(target=self._maintain, daemon=True).start()
+            threading.Thread(target=self._meet_loop, daemon=True).start()
             return
         threading.Thread(target=self._listen, daemon=True).start()
         threading.Thread(target=self._lan, daemon=True).start()
@@ -1117,6 +1153,45 @@ class Node:
             threading.Thread(target=self._dht_loop, daemon=True).start()
         else:
             self.dht_note = "libtorrent not installed: finding people over the internet is off (LAN and /connect still work)"
+
+    def meet_on(self):
+        return self.mode == "tor" and not os.environ.get("KHA_NO_MEET") and self.settings.get("meet", True)
+
+    def _meet_loop(self):
+        """Find other portals: post our onion address to a public board (through Tor) and read everyone else's.
+        Only onion addresses ever go there, never an IP. A private account reads but doesn't post."""
+        last_post = 0
+        self.meet_note = ""
+        while self.running:
+            time.sleep(8)
+            if not (self.meet_on() and self.socks and self.key):
+                continue
+            try:
+                if self.onion and ONION_RE.match(self.onion) and not self.settings.get("hidden") and time.time() - last_post > 900:
+                    tor_https(self.socks, MEET_HOST, "/" + MEET_TOPIC, "POST", ("kha1 " + self.onion).encode())
+                    last_post = time.time()
+                data = tor_https(self.socks, MEET_HOST, f"/{MEET_TOPIC}/json?poll=1&since=2h")
+                found = []
+                for line in data.splitlines()[-400:]:
+                    try:
+                        m = json.loads(line)
+                    except ValueError:
+                        continue
+                    a = str(m.get("message", "")).strip().removeprefix("kha1 ").strip()
+                    if ONION_RE.match(a) and a != self.onion:
+                        found.append(a)
+                with self.lock:
+                    for a in list(dict.fromkeys(reversed(found)))[:80]:   # newest first
+                        k = self.known.setdefault(a, {"chans": set(), "last": 0, "fail": 0, "src": "meet"})
+                        if k.get("src") == "meet" and k["fail"] >= 5 and time.time() - k.get("last", 0) > 1800:
+                            k["fail"] = 3   # give a once-dead address another chance later
+                self.meet_note = f"{len(set(found))} portals on the board"
+            except Exception as e:
+                self.meet_note = f"board unreachable ({e})"
+            for _ in range(15):   # check again in about two minutes
+                if not self.running:
+                    return
+                time.sleep(8)
 
     def _seeds(self):
         try:

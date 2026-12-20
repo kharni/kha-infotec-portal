@@ -415,3 +415,5 @@ The Hive tab keeps folders of links to streams, videos, VODs, clips and channels
   `locations.py` to tune it.
 
 Not affiliated with Kick.
+
+**Finding people.** In private mode your portal posts only its Tor onion address, never your IP, to a public ntfy.sh board, and it reads everyone else's there, all through Tor. That's how portals find each other, so everyone online shows up. A Private account reads the board but doesn't post to it. Start with `--no-meet` to switch it off.
