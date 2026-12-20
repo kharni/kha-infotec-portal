@@ -179,6 +179,15 @@ def tor_https(socks, host, path, method="GET", body=b"", timeout=60):
     return data
 
 
+CODE_RE = re.compile(r"^[A-Z2-7]{10}$")
+
+
+def short_code(pub):
+    """A friend code you can read out: 10 letters and digits from a hash of the public key, like K7Q2M-X9PDA."""
+    c = base64.b32encode(hashlib.sha256(b"friend-code" + bytes.fromhex(pub)).digest()).decode()[:10]
+    return c[:5] + "-" + c[5:]
+
+
 def now_ms():
     return int(time.time() * 1000)
 
@@ -227,6 +236,7 @@ class Node:
         self.presence = collections.defaultdict(dict)   # ch -> pub -> (nick, ts)
         self.heard = {}   # friend pub -> when a private message from them last arrived
         self.hiddenp = set()  # people who set their account to private
+        self.codebook = {}  # short friend code -> (pub, xpub, nick), from everyone's "here" (private accounts too)
         self.xpubs = {}   # pub -> their public encryption key, from their "here" (so you can add anyone online)
         self.fr_try = {}  # friend address -> (next try, gap)
         self.conns = {}          # Conn -> None
@@ -475,7 +485,7 @@ class Node:
             return {"available": self.available(), "account": self.account(), "signedIn": bool(self.key), "nick": self.nick,
                     "tag": short(self.pub) if self.pub else "", "port": self.port, "listening": self.listen_ok,
                     "mode": self.mode, "tor": self.tor_note, "address": self.onion if self.mode == "tor" else "",
-                    "code": self.friend_code() if self.key else "", "friends": friends, "requests": reqs, "online": online,
+                    "code": self.friend_code() if self.key else "", "codeLong": self.friend_code_long() if self.key else "", "friends": friends, "requests": reqs, "online": online,
                     "public": bool(self.settings.get("public")), "hidden": bool(self.settings.get("hidden")), "remembered": self.remembered(),
                     "peers": len(peers), "known": len(self.known), "dht": self.dht_note if self.mode == "direct" else "", "meet": self.meet_note if self.meet_on() else "off",
                     "joined": sorted(self.joined), "users": {ch: [f"{n}#{t}" for n, t in u] for ch, u in users.items()}, "seq": self.seq}
@@ -542,12 +552,42 @@ class Node:
 
     # ---------- friends and private messages ----------
     def friend_code(self):
-        return "kha1:" + ":".join([self.nick, self.pub, self.xpub] + ([self.onion] if self.mode == "tor" and self.onion else []))
+        return short_code(self.pub) if self.pub else ""
+
+    def friend_code_long(self):
+        """The old full code (works even when nobody else is online to look the short one up)."""
+        return ":".join([self.nick, self.pub, self.xpub] + ([self.onion] if self.mode == "tor" and self.onion else []))
+
+    def _wanted_found(self, c):
+        try:
+            self.add_friend(c)
+        except ChatError:
+            pass
 
     def add_friend(self, code, nick=None):
+        raw = (code or "").strip()
+        sc = re.sub(r"[\s-]", "", raw).upper().replace("0", "O").replace("1", "I").replace("8", "B")
+        if CODE_RE.match(sc):
+            hit = self.codebook.get(sc[:5] + "-" + sc[5:])
+            if not hit:
+                with self.lock:
+                    want = self.settings.setdefault("wanted", {})
+                    want[sc[:5] + "-" + sc[5:]] = int(time.time())
+                    self._save_json("chat-settings.json", self.settings)
+                raise ChatError("They aren't online right now. Your portal will keep looking and adds them as soon as they come online.")
+            code = hit[0]
+            with self.lock:
+                if hit[0] not in self.xpubs:
+                    self.xpubs[hit[0]] = hit[1]
+                (self.settings.get("wanted") or {}).pop(sc[:5] + "-" + sc[5:], None)
+                self._save_json("chat-settings.json", self.settings)
+            if not nick and NICK_RE.match(hit[2] or ""):
+                nick = hit[2]
         parts = (code or "").strip().split(":")
-        if parts and parts[0] == "kha1" and len(parts) >= 4:
-            fnick, pub, xpub, addr = parts[1], parts[2], parts[3], ":".join(parts[4:])
+        if parts and parts[0] == "kha1":
+            parts = parts[1:]   # codes from older portals
+        if len(parts) >= 3 and re.fullmatch(r"[0-9a-f]{64}", parts[1]) and re.fullmatch(r"[0-9a-f]{64}", parts[2]):
+            fnick, pub, xpub, addr = parts[0], parts[1], parts[2], ":".join(parts[3:])
         elif len(parts) == 1 and (code or "").strip() in self.requests:
             pub = code.strip(); r = self.requests[pub]; fnick, xpub, addr = r["nick"], r["xpub"], r.get("addr", "")
         elif len(parts) == 1 and (code or "").strip() in self.profiles and self.profiles[code.strip()].get("x"):
@@ -556,7 +596,7 @@ class Node:
             pub = code.strip(); xpub, addr = self.xpubs[pub], ""
             fnick = next((n for ch in self.presence for p, (n, t) in self.presence[ch].items() if p == pub), "friend")
         else:
-            raise ChatError("That isn't a friend code. It starts with kha1:")
+            raise ChatError("That isn't a friend code. It looks like K7Q2M-X9PDA.")
         if not re.fullmatch(r"[0-9a-f]{64}", pub) or not re.fullmatch(r"[0-9a-f]{64}", xpub):
             raise ChatError("That friend code is damaged. Ask for it again.")
         if pub == self.pub:
@@ -1080,6 +1120,13 @@ class Node:
                         self.xpubs.pop(m["pub"], None)
                     else:
                         self.hiddenp.discard(m["pub"])
+                if m["t"] == "here" and re.fullmatch(r"[0-9a-f]{64}", str(m.get("x") or "")):
+                    self.codebook[short_code(m["pub"])] = (m["pub"], m["x"], m.get("nick") or "friend")
+                    if len(self.codebook) > 20000:
+                        self.codebook.pop(next(iter(self.codebook)))
+                    want = self.settings.get("wanted") or {}
+                    if short_code(m["pub"]) in want and m["pub"] not in self.friends:
+                        threading.Thread(target=self._wanted_found, args=(short_code(m["pub"]),), daemon=True).start()
                 if m["t"] == "here" and not m.get("h") and re.fullmatch(r"[0-9a-f]{64}", str(m.get("x") or "")):
                     self.xpubs[m["pub"]] = m["x"]
                     if len(self.xpubs) > 5000:
@@ -1110,9 +1157,8 @@ class Node:
             return
         body = {"v": PROTO, "t": "here", "ch": ch, "nick": self.nick, "pub": self.pub, "ts": now_ms()}
         if self.settings.get("hidden"):
-            body["h"] = 1  # private account: leave me out of Online now
-        else:
-            body["x"] = self.xpub
+            body["h"] = 1  # private account: leave me out of Online now (the key still lets a friend code find me)
+        body["x"] = self.xpub
         self._accept({"t": "here", "m": body, "sig": self._sign(body)}, None)
 
     def _broadcast_chans(self):

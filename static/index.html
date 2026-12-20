@@ -3091,11 +3091,11 @@ async function frSend(text, url) { try { await pxPost("dm", { pub: px.dm, text, 
 function frAddDialog() {
   const s = px.st; if (!s || !s.signedIn) { pxAccount(); return; }
   hd("Add a friend", `<p>Your friend code. Send it to a friend so they can add you:</p>
-    <div class="row"><input id="frMine" readonly value="${esc(s.code)}" style="flex:1;font-family:Consolas,monospace;font-size:11px"><button type="button" id="frCopy">Copy</button></div>
-    <p style="margin-top:12px">Paste their friend code:</p><input id="frCode" placeholder="kha1:name:…" style="width:100%;font-family:Consolas,monospace;font-size:11px">
-    <p class="hint" id="frErr"></p><p class="hint">The code holds their name and public keys${s.mode === "tor" ? ", plus their private Tor address so your portals can find each other" : ""}. It holds no IP address. Messages to friends are end-to-end encrypted, so the portals that pass them along can't read them.</p>
+    <div class="row"><input id="frMine" readonly value="${esc(s.code)}" style="flex:1;font-family:Consolas,monospace;font-size:20px;letter-spacing:2px;text-align:center"><button type="button" id="frCopy">Copy</button></div>
+    <p style="margin-top:12px">Type their friend code:</p><input id="frCode" placeholder="K7Q2M-X9PDA" autocomplete="off" spellcheck="false" style="width:100%;font-family:Consolas,monospace;font-size:18px;letter-spacing:2px;text-transform:uppercase">
+    <p class="hint" id="frErr"></p><p class="hint">Your portal finds them by the code while they're online, and adds them as soon as they come online if they aren't. Messages to friends are end-to-end encrypted. <a href="#" id="frLong">Long code</a> (for when the short one can't find them)</p>
     <div class="row"><div class="spacer"></div><button type="button" data-act="hdclose">Cancel</button><button type="submit"><b>Add friend</b></button></div>`);
-  $("hdForm").onclick = (e) => { if (e.target.closest("#frCopy")) { $("frMine").select(); navigator.clipboard && navigator.clipboard.writeText($("frMine").value).catch(() => {}); $("frCopy").textContent = "Copied"; } };
+  $("hdForm").onclick = (e) => { if (e.target.closest("#frLong")) { e.preventDefault(); $("frMine").value = s.codeLong || s.code; $("frMine").style.fontSize = "11px"; $("frMine").style.letterSpacing = "0"; return; } if (e.target.closest("#frCopy")) { $("frMine").select(); navigator.clipboard && navigator.clipboard.writeText($("frMine").value).catch(() => {}); $("frCopy").textContent = "Copied"; } };
   $("hdForm").onsubmit = async (e) => { e.preventDefault(); try { const d = await pxPost("friend-add", { code: $("frCode").value }); $("hdlg").hidden = true; await pxStatus(); renderFriends(); frOpen(d.pub); } catch (err) { $("frErr").textContent = err.message; } };
 }
 function frSendTo(url, title) {
