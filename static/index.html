@@ -808,7 +808,7 @@ body button.on:not(.tb):not(#bStar):not(.bt) { color: var(--gel-ink); text-shado
 #mdock { border-radius: 8px; overflow: hidden; border: 1px solid var(--edge); box-shadow: 0 12px 40px rgba(0,0,0,.6), 0 0 18px rgba(var(--a-rgb),.25); }
 .log .pm { color: var(--ink); } .log .pm.away { opacity: .6; } .log .pxn { font-weight: bold; cursor: default; } .log .pxt { font-weight: normal; opacity: .55; font-size: 11px; }
 .log .pxc { color: var(--muted); } .log .pm.mine .pxn { text-decoration: underline dotted rgba(255,255,255,.35); }
-.nicks .pxu { color: var(--lime, #b6ff4a); } #pxBtn { white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+.nicks .pxu { color: var(--lime, #b6ff4a); display: flex; align-items: center; gap: 3px; cursor: default; } .nicks .pxu[data-pxdm], .nicks .pxu[data-pxprof] { cursor: pointer; } .nicks .pxu:hover { background: rgba(var(--a-rgb),.12); } .nicks .pxu .hint { font-size: 10px; } .nicks .pxu .fradd { margin-left: auto; } #pxBtn { white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
 .thms { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
 .thm { display: flex; flex-direction: column; gap: 5px; align-items: stretch; padding: 6px; min-height: 0; font-size: 12px; }
 .thm .sw { position: relative; height: 54px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,.25); }
@@ -2868,8 +2868,13 @@ function pxBtn() {
 function pxNickHtml() {
   if (!px) return "";
   const s = px.st; if (!s || !s.signedIn) return "";
-  const u = (s.users || {})[px.ch] || [];
-  return `<div class="nickhead">${esc(px.ch || "")} · ${u.length} on the portal</div>` + u.map(n => `<div class="pxu" title="Portal chat user (signed key ${esc(n.split("#")[1] || "")})">● ${esc(n)}</div>`).join("");
+  // everyone on the portal who's online (unless they set their account to private): you, your friends, then everyone else
+  const fr = (s.friends || []).filter(f => f.online), oth = s.online || [];
+  const row = (cls, attrs, nick, tag, extra, tip) => `<div class="pxu ${cls}" ${attrs} title="${esc(tip)}">● ${esc(nick)}<span class="pxt">#${esc(tag)}</span>${extra}</div>`;
+  return `<div class="nickhead">On the portal · ${1 + fr.length + oth.length} online</div>`
+    + row("me", "", s.nick, s.tag, ` <span class="hint">you${s.hidden ? ", private" : ""}</span>`, s.hidden ? "You (private: others don't see you here)" : "You")
+    + fr.map(f => row("fr", `data-pxdm="${esc(f.pub)}"`, f.nick, f.tag, ` <span class="hint">friend</span>`, `${f.nick}#${f.tag} · your friend. Click to talk privately`)).join("")
+    + oth.map(o => row("", o.public ? `data-pxprof="${esc(o.pub)}"` : "", o.nick, o.tag, o.canAdd ? `<button class="mini fradd" data-fradd="${esc(o.pub)}" data-nick="${esc(o.nick)}" title="${o.asked ? "They asked to be friends: accept" : "Add as a friend"}">${o.asked ? "Accept" : "+"}</button>` : "", `${o.nick}#${o.tag} is on the portal now${o.now ? " · ▶ " + o.now : ""}`)).join("");
 }
 function pxLine(e, here) {
   if (px.ignore.has(e.pub)) return;
@@ -3053,7 +3058,6 @@ function renderFriends() {
   box.innerHTML = (s.requests || []).map(r => `<div class="frq" title="Wrote to you. Add them to read and reply."><span>✉ ${esc(r.nick)}<span class="pxt">#${esc(r.tag)}</span></span><button class="mini" data-fr-accept="${esc(r.pub)}">Add</button></div>`).join("")
     + fr.map(f => `<div class="fr${px.dm === f.pub ? " cur" : ""}${f.online ? " on" : ""}" data-fr="${esc(f.pub)}" title="${esc(f.nick)}#${esc(f.tag)} · ${f.online ? "online" : "offline"}. Click to talk privately"><span class="dot"></span>${esc(f.nick)}<span class="pxt">#${esc(f.tag)}</span>${f.unread ? ` <b class="badge">${f.unread}</b>` : ""}</div>`).join("")
     + (fr.length || (s.requests || []).length ? "" : `<div class="hint" style="padding:4px 6px">No friends yet. Press <b>+ Add</b>, and send them your friend code.</div>`)
-    + ((s.online || []).length ? `<div class="frhead">Online now <span class="hint">${s.online.length}</span></div>` + s.online.map(o => `<div class="fr on pub" ${o.public ? `data-prof="${esc(o.pub)}"` : ""} title="${esc(o.nick)}#${esc(o.tag)} is on the portal now${o.public ? ". Click to see their profile" : ""}${o.now ? " · " + esc(o.now) : ""}"><span class="dot"></span>${esc(o.nick)}<span class="pxt">#${esc(o.tag)}</span>${o.now ? `<span class="hint frnow">▶ ${esc(o.now)}</span>` : ""}${o.canAdd ? `<button class="mini fradd" data-fradd="${esc(o.pub)}" data-nick="${esc(o.nick)}" title="Add as a friend">${o.asked ? "Accept" : "+"}</button>` : ""}</div>`).join("") : (s.peers ? "" : `<div class="hint" style="padding:4px 6px">Looking for others on the portal…</div>`))
     + `<div class="frhead frme"><a href="#" data-prof="${esc(s.account.pub)}">${s.public ? "🌐 Your profile is public" : "🔒 Your profile is private"}</a></div>`;
   if (dmTabs.length) renderChatTabs();
 }
@@ -3303,7 +3307,11 @@ $("ircTree").onclick = (e) => {
 function qWorld() { const m = $("q").value.match(/(?:^|\s)in:(?:"([^"]+)"|(\S+))/i); return m ? (m[1] || m[2]).toLowerCase() : ""; }
 function qCity() { const m = $("q").value.match(/city:(?:"([^"]+)"|(\S+))/i); return m ? (m[1] || m[2]).toLowerCase() : ""; }
 $("ircTree").addEventListener("dblclick", (e) => { const wf = e.target.closest("[data-worldf]"); if (!wf) return; const w = worlds.find(w => w.name === wf.dataset.worldf); if (w) { curWorld = w.id; showTab("worlds"); } });
-$("ircNicks").onclick = (e) => { const d = e.target.closest("[data-nick]"); if (d) { whois(d.dataset.nick, true); openChan(d.dataset.nick); } };
+$("ircNicks").onclick = (e) => {
+  const fa = e.target.closest("[data-fradd]"); if (fa) { e.stopPropagation(); fa.disabled = true; pxPost("friend-add", { code: fa.dataset.fradd }).then(pxStatus).then(() => { renderFriends(); renderIrc(filtered()); setStatus(`Added ${fa.dataset.nick}. They get a friend request.`); }).catch(err => { fa.disabled = false; setStatus(err.message); }); return; }
+  const dm = e.target.closest("[data-pxdm]"); if (dm) { frOpen(dm.dataset.pxdm); return; }
+  const pf = e.target.closest("[data-pxprof]"); if (pf) { profOpen(pf.dataset.pxprof); return; }
+  const d = e.target.closest("[data-nick]"); if (d) { whois(d.dataset.nick, true); openChan(d.dataset.nick); } };
 $("ircLog").onclick = (e) => { const d = e.target.closest("[data-nick]"); if (d) whois(d.dataset.nick); };
 $("ircTopic").onclick = (e) => { const d = e.target.closest("[data-nick]"); if (d) whois(d.dataset.nick); };
 const hist = []; let hi = 0;
