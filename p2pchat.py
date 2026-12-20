@@ -146,7 +146,7 @@ def socks_connect(host, port, socks, timeout=90):
 
 
 MEET_HOST = "ntfy.sh"                       # a free public message board, reached only through Tor
-MEET_TOPIC = "kha-infotech-portal-meet-v1"  # portals post their onion address here so strangers can find each other
+MEET_TOPIC = "8d3ea61b5578dc079f1e2d98"  # random name, nothing to say whose it is; portals post their onion address here
 
 
 def tor_https(socks, host, path, method="GET", body=b"", timeout=60):
@@ -1168,7 +1168,7 @@ class Node:
                 continue
             try:
                 if self.onion and ONION_RE.match(self.onion) and not self.settings.get("hidden") and time.time() - last_post > 900:
-                    tor_https(self.socks, MEET_HOST, "/" + MEET_TOPIC, "POST", ("kha1 " + self.onion).encode())
+                    tor_https(self.socks, MEET_HOST, "/" + MEET_TOPIC, "POST", self.onion.encode())
                     last_post = time.time()
                 data = tor_https(self.socks, MEET_HOST, f"/{MEET_TOPIC}/json?poll=1&since=2h")
                 found = []
@@ -1177,7 +1177,7 @@ class Node:
                         m = json.loads(line)
                     except ValueError:
                         continue
-                    a = str(m.get("message", "")).strip().removeprefix("kha1 ").strip()
+                    a = str(m.get("message", "")).strip()
                     if ONION_RE.match(a) and a != self.onion:
                         found.append(a)
                 with self.lock:
