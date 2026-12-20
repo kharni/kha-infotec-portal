@@ -1188,13 +1188,13 @@ body.notop .hubbar { display: none !important; }
 /* themes: every colour in the Aero layer comes from these few, so a theme is four colours */
 window.ksTheme = (() => {
   const PRESETS = [
+    { id: "kick", name: "Green", a: "#53fc18", l: "#d8ff4a", sky: "#1c4a14", panel: "#142414" },
     { id: "aero", name: "Aero Sky", a: "#62f3ff", l: "#b6ff4a", sky: "#0b5f80", panel: "#0f3043" },
     { id: "aurora", name: "Aurora", a: "#5dffb0", l: "#d4ff3a", sky: "#0b6e5a", panel: "#0d3530" },
     { id: "reef", name: "Coral Reef", a: "#ff7a8a", l: "#4ff3d0", sky: "#0d4e6e", panel: "#12303f" },
     { id: "sunset", name: "Sunset", a: "#ffb35c", l: "#ff6fae", sky: "#7a2f6b", panel: "#3a1a36" },
     { id: "space", name: "Deep Space", a: "#b18cff", l: "#5ff2ff", sky: "#2b2370", panel: "#1c1840" },
     { id: "chrome", name: "Liquid Chrome", a: "#d6ecff", l: "#7fd3ff", sky: "#3d5266", panel: "#22303c" },
-    { id: "kick", name: "Kick Green", a: "#53fc18", l: "#d8ff4a", sky: "#1c4a14", panel: "#142414" },
   ];
   const hx = (h) => { h = String(h || "").replace("#", ""); if (h.length === 3) h = h.split("").map(c => c + c).join(""); const n = parseInt(h, 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
   const mix = (a, b, t) => { const x = hx(a), y = hx(b); return "#" + x.map((v, i) => Math.round(v * (1 - t) + y[i] * t).toString(16).padStart(2, "0")).join(""); };
