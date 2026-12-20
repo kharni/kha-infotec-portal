@@ -192,6 +192,7 @@ class Node:
         self.seen = collections.OrderedDict()
         self.presence = collections.defaultdict(dict)   # ch -> pub -> (nick, ts)
         self.heard = {}   # friend pub -> when a private message from them last arrived
+        self.xpubs = {}   # pub -> their public encryption key, from their "here" (so you can add anyone online)
         self.fr_try = {}  # friend address -> (next try, gap)
         self.conns = {}          # Conn -> None
         self.known = {}          # "ip:port" -> {"chans": set, "last": t, "fail": n, "src": str}
@@ -245,6 +246,23 @@ class Node:
         if remember:
             self._remember_save(key.private_bytes_raw() + xkey.private_bytes_raw(), key.public_key().public_bytes_raw().hex())
         self._unlock(key, nick, key.public_key().public_bytes_raw().hex(), xkey)
+
+    def quick_start(self, nick):
+        """First launch: just a name. The keys are locked with a random password and kept signed in on this computer
+        (Windows locks them to your Windows account, a Mac to your keychain). Set your own password later to move computers."""
+        import secrets
+        pw = secrets.token_urlsafe(18)
+        self.create(nick, pw, remember=False)
+        ok = self._remember_save(self.key.private_bytes_raw() + self.xkey.private_bytes_raw(), self.pub)
+        return {"password": "" if ok else pw}
+
+    def set_password(self, old, new):
+        """Change the password (or set one after a quick start). Needs to be signed in."""
+        if not self.key:
+            raise ChatError("Sign in first")
+        if len(new or "") < 6:
+            raise ChatError("Use a password of at least 6 characters")
+        self._save_identity(self.nick, self.key, self.xkey, new)
 
     def _save_identity(self, nick, key, xkey, password):
         pub = key.public_key().public_bytes_raw().hex()
@@ -309,8 +327,10 @@ class Node:
             except OSError:
                 pass
             os.replace(tmp, self._remember_file())
+            return True
         except Exception as e:
             self._event({"type": "sys", "text": f"Couldn't keep you signed in on this computer ({e.__class__.__name__}). You'll be asked for your password next time."})
+            return False
 
     def _remember_load(self, pub):
         try:
@@ -404,8 +424,18 @@ class Node:
                         "direct": any(getattr(c, "pub", None) == p for c in peers),
                         "unread": sum(1 for m in self.dms.get(p, []) if not m["mine"] and not m.get("read"))} for p, f in self.friends.items()]
             reqs = [{"pub": p, "nick": r["nick"], "tag": p[:4]} for p, r in self.requests.items() if p not in self.friends]
-            online = sorted(({"pub": p, "nick": f["nick"], "tag": p[:4], "now": f.get("now", "")} for p, f in self.profiles.items()
-                             if f.get("on") and p != self.pub and p not in self.friends and time.time() - f["seen"] < 200), key=lambda x: x["nick"].lower())
+            here = {}
+            for ch in self.presence:
+                for p, (n, t) in self.presence[ch].items():
+                    if time.time() - t < 200 and (p not in here or here[p] < t):
+                        here[p] = t
+            names = {p: n for ch in self.presence for p, (n, t) in self.presence[ch].items()}
+            pubs = {p for p in here} | {p for p, f in self.profiles.items() if f.get("on") and time.time() - f["seen"] < 200}
+            online = sorted(({"pub": p, "nick": (self.profiles.get(p) or {}).get("nick") or names.get(p, "?"), "tag": p[:4],
+                              "now": (self.profiles.get(p) or {}).get("now", "") if (self.profiles.get(p) or {}).get("on") else "",
+                              "public": bool((self.profiles.get(p) or {}).get("on")), "canAdd": bool(self.xpubs.get(p) or (self.profiles.get(p) or {}).get("x")),
+                              "asked": p in self.requests}
+                             for p in pubs if p != self.pub and p not in self.friends), key=lambda x: x["nick"].lower())[:300]
             return {"available": self.available(), "account": self.account(), "signedIn": bool(self.key), "nick": self.nick,
                     "tag": short(self.pub) if self.pub else "", "port": self.port, "listening": self.listen_ok,
                     "mode": self.mode, "tor": self.tor_note, "address": self.onion if self.mode == "tor" else "",
@@ -486,6 +516,9 @@ class Node:
             pub = code.strip(); r = self.requests[pub]; fnick, xpub, addr = r["nick"], r["xpub"], r.get("addr", "")
         elif len(parts) == 1 and (code or "").strip() in self.profiles and self.profiles[code.strip()].get("x"):
             pub = code.strip(); r = self.profiles[pub]; fnick, xpub, addr = r["nick"], r["x"], r.get("a", "")
+        elif len(parts) == 1 and (code or "").strip() in self.xpubs:
+            pub = code.strip(); xpub, addr = self.xpubs[pub], ""
+            fnick = next((n for ch in self.presence for p, (n, t) in self.presence[ch].items() if p == pub), "friend")
         else:
             raise ChatError("That isn't a friend code. It starts with kha1:")
         if not re.fullmatch(r"[0-9a-f]{64}", pub) or not re.fullmatch(r"[0-9a-f]{64}", xpub):
@@ -998,6 +1031,10 @@ class Node:
             ch = m["ch"]
             if m["t"] != "dm":
                 self.presence[ch][m["pub"]] = (m["nick"], time.time() if age < 300_000 else time.time() - age / 1000)
+                if m["t"] == "here" and re.fullmatch(r"[0-9a-f]{64}", str(m.get("x") or "")):
+                    self.xpubs[m["pub"]] = m["x"]
+                    if len(self.xpubs) > 5000:
+                        self.xpubs.pop(next(iter(self.xpubs)))
             if m["t"] in ("msg", "dm"):
                 self.history[ch].append({"m": m, "sig": sig})
             if m["t"] == "prof":
@@ -1022,7 +1059,7 @@ class Node:
     def _here(self, ch):
         if not self.key:
             return
-        body = {"v": PROTO, "t": "here", "ch": ch, "nick": self.nick, "pub": self.pub, "ts": now_ms()}
+        body = {"v": PROTO, "t": "here", "ch": ch, "nick": self.nick, "pub": self.pub, "ts": now_ms(), "x": self.xpub}
         self._accept({"t": "here", "m": body, "sig": self._sign(body)}, None)
 
     def _broadcast_chans(self):

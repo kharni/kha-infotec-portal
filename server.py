@@ -1150,7 +1150,12 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                     return self._json({"error": "not found"}, 404)
                 n = int(self.headers.get("Content-Length") or 0)
                 b = json.loads(self.rfile.read(min(n, 65536)) or b"{}") if n else {}
-                if what == "create":
+                if what == "quick":
+                    r = CHAT.quick_start(str(b.get("nick", "")).strip())
+                    return self._json({"ok": True, **r, **CHAT.status()}, 200)
+                elif what == "password":
+                    CHAT.set_password("", str(b.get("password", "")))
+                elif what == "create":
                     CHAT.create(str(b.get("nick", "")).strip(), str(b.get("password", "")), bool(b.get("remember")))
                 elif what == "login":
                     CHAT.login(str(b.get("password", "")), bool(b.get("remember")))

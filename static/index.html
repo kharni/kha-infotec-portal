@@ -110,6 +110,7 @@ input[type=checkbox] { min-height: 0; }
 .shcard img { width: 40px; height: 56px; object-fit: cover; border-radius: 4px; }
 .shcard > span { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
 .phqr { display: flex; justify-content: center; margin: 6px 0 10px; } .phqr svg { display: block; background: #fff; width: 220px; height: 220px; border-radius: 10px; box-shadow: 0 0 0 6px #fff, 0 0 24px rgba(var(--a-rgb),.5); }
+.fr .fradd { margin-left: auto; min-height: 0; padding: 0 7px; font-size: 11px; line-height: 16px; }
 .ctabs { display: flex; gap: 2px; flex-wrap: wrap; flex: none; }
 .ctabs button { font-size: 12px; padding: 1px 8px; display: inline-flex; gap: 5px; align-items: center; }
 .ctabs button.on { color: var(--accent); border-color: var(--accent); }
@@ -1311,7 +1312,7 @@ html .app { transition: opacity .9s ease; }
   <div class="menu" id="mFile" hidden><button data-cmd="accounts">Sign in / accounts…</button><hr><button data-cmd="refresh" data-live>Refresh now</button><button data-cmd="/clear">Clear chat log</button><hr><button data-cmd="/reset">Reset everything</button></div>
   <div class="menu" id="mView" hidden><button data-cmd="hub:browse">Browse</button><button data-cmd="hub:watch">Watch</button><button data-cmd="go:tv:">· TV</button><button data-cmd="go:networks:">· Networks</button><button data-cmd="tab:streams">· Streams</button><button data-cmd="go:binge:">· Kick Back</button><button data-cmd="go:ask:">· ✦ Ask what to watch</button><button data-cmd="hub:listen">Listen</button><button data-cmd="go:radio:">· Radio</button><button data-cmd="go:podcasts:">· Podcasts</button><button data-cmd="go:books:">· Audiobooks</button><button data-cmd="fx">· Sound FX</button><button data-cmd="hub:chat">Chat</button><button data-cmd="hub:drive">Drive</button><button data-cmd="hub:archive">Archive</button><button data-cmd="hub:github">GitHub</button><hr><button data-cmd="palette">Find anything… (Ctrl+K)</button><button data-cmd="shortcuts">Keyboard shortcuts (?)</button><hr><button data-cmd="filters">Show/hide filters</button><button data-cmd="toptoggle">Show/hide top panel</button><hr><button data-cmd="expand">Expand all folders</button><button data-cmd="collapse">Collapse all folders</button></div>
   <div class="menu" id="mFilter" hidden><button data-cmd="adv">Advanced search…</button><hr><button data-cmd="/sure">Toggle: only sure locations</button><button data-cmd="/min 100">Only 100+ viewers</button><button data-cmd="/min 1000">Only 1,000+ viewers</button><button data-cmd="/min 0">Any viewers</button><hr><button data-cmd="/part">Leave channel</button><button data-cmd="/reset">Clear all filters</button></div>
-  <div class="menu" id="mOpt" hidden><button data-cmd="themes">Themes…</button><button data-cmd="keys">Setup (keys: Kick, Twitch, Claude for Ask)…</button><button data-cmd="pxacct">Portal chat account…</button><button data-cmd="tab:stats">Your stats…</button><button data-cmd="go:privacy:">Privacy &amp; shield…</button><button data-cmd="phone">Phone access (QR code)…</button><button data-cmd="go:storage:">Storage &amp; clear cache…</button><button data-cmd="x:portable">Portable mode…</button><button data-cmd="shortcuts">Keyboard shortcuts…</button><button data-cmd="splash" id="mSplash">Intro on start: On</button><button data-cmd="spacebg" id="mSpace">Moving background: On</button><button data-cmd="tone" id="mTone">Message sounds: On</button></div>
+  <div class="menu" id="mOpt" hidden><button data-cmd="themes">Themes…</button><button data-cmd="keys">Setup (keys: Kick, Twitch, Claude for Ask)…</button><button data-cmd="pxacct">Portal chat account…</button><button data-cmd="tab:stats">Your stats…</button><button data-cmd="go:privacy:">Privacy &amp; shield…</button><button data-cmd="phone">Phone access (QR code)…</button><button data-cmd="favs">Add favourite streamers by name…</button><button data-cmd="go:storage:">Storage &amp; clear cache…</button><button data-cmd="x:portable">Portable mode…</button><button data-cmd="shortcuts">Keyboard shortcuts…</button><button data-cmd="splash" id="mSplash">Intro on start: On</button><button data-cmd="spacebg" id="mSpace">Moving background: On</button><button data-cmd="tone" id="mTone">Message sounds: On</button></div>
   <div class="menu" id="mHelp" hidden><button data-cmd="/help">Chat commands</button><button data-cmd="/syntax">Search syntax</button><button data-cmd="diag">Connection check</button><button data-cmd="checkupd">Check for updates…</button><button data-cmd="about">About KHA INFOTECH PORTAL</button></div>
 
   <div class="toolbar" role="tablist">
@@ -1324,7 +1325,7 @@ html .app { transition: opacity .9s ease; }
     <button class="tb" data-hub="github" title="GitHub: trending and most-starred projects (Ctrl+7)"><svg></svg><span>GitHub</span></button>
     <div class="sep"></div>
     <button class="tb" data-cmd="palette" title="Find anything or run a command (Ctrl+K)"><svg></svg><span>Find</span></button>
-    <button class="tb" data-cmd="accounts" title="Sign in to Kick, Twitch and YouTube"><svg></svg><span>Sign in</span><span class="tc" id="tcAcct"></span></button>
+    <button class="tb" data-cmd="accounts" title="Your portal account: your name, friends and privacy"><svg></svg><span>Sign in</span><span class="tc" id="tcAcct"></span></button>
     <span hidden><span id="tcWorlds"></span><span id="tcRandom"></span></span>
   </div>
   <div class="hubbar" id="hubBar" hidden>
@@ -1771,7 +1772,8 @@ document.addEventListener("click", (e) => {
     else if (c === "refresh" && !STATIC) load(true);
     else if (c === "filters") setFilters($("filterbar").hidden);
     else if (c === "diag") runDiag();
-    else if (c === "accounts") accountsDialog();
+    else if (c === "accounts") { showTab("chat"); pxAccount(); }
+    else if (c === "favs") accountsDialog();
     else if (c === "themes") themesDialog();
     else if (c === "keys") { if (STATIC) say("n", "* Keys are set in the app on your computer."); else keysDialog(false); }
     else if (c === "checkupd") { if (STATIC) say("n", "* Update checks run in the app on your computer."); else (APP.check ? APP.check(true) : Promise.resolve()).then(() => updateDialog(true)); }
@@ -2860,6 +2862,8 @@ function pxBtn() {
   const b = $("pxBtn"); if (!b) return; const s = px.st;
   b.textContent = !s || s.error ? "Portal chat off" : s.signedIn ? `${s.mode === "tor" ? "🔒" : "●"} ${s.nick}#${s.tag} · ${s.peers} peer${s.peers === 1 ? "" : "s"}` : s.account ? "Sign in to chat" : "Make a chat account";
   b.classList.toggle("on", !!(s && s.signedIn));
+  const tb = document.querySelector('.toolbar [data-cmd="accounts"] span'); if (tb) tb.textContent = s && s.signedIn ? s.nick : "Sign in";
+  if (s && !s.error && s.available && !s.account && !px.welcomed && Date.now() - lsGet("kha.pxlater", 0) > 7 * 864e5) { px.welcomed = true; setTimeout(pxWelcome, 2500); }
 }
 function pxNickHtml() {
   if (!px) return "";
@@ -2935,7 +2939,7 @@ function pxAccount() {
       <p class="hint">${s.mode === "tor" ? "In private mode the portal can't announce you anywhere public, so it starts from addresses you add: friends' codes, an address here, or lines in chat-seeds.txt. Each portal you reach passes on the private addresses it knows." : "Friends on the same Wi-Fi find you by themselves; over the internet the portal finds people through the BitTorrent DHT."}</p>
       ${modeRow}
       <fieldset style="margin-top:8px"><legend>Profile</legend><label style="display:block"><input type="checkbox" id="pxPublic"${s.public ? " checked" : ""}> <b>Public profile</b>: show me as online to everyone on the portal network, and let people open my profile to see what I've watched and listened to lately (films, TV, radio, podcasts, audiobooks and Archive finds). Never the web pages you visit, and never torrents.</label>
-        <p class="hint">Off: only friends see you online, and nobody sees what you play. ${s.remembered ? "You stay signed in on this computer." : ""}</p></fieldset>
+        <p class="hint">Everyone on the portal sees your name under Online now. Off: nobody sees what you play or opens your profile. ${s.remembered ? "You stay signed in on this computer." : ""}</p></fieldset>
       <div class="row"><div class="spacer"></div><button type="button" id="pxOut">Sign out</button><button type="button" id="pxDone"><b>Done</b></button></div>`);
     $("hdForm").onsubmit = (e) => e.preventDefault();
     $("hdForm").onclick = async (e) => {
@@ -2953,6 +2957,8 @@ function pxAccount() {
     $("hdForm").onsubmit = async (e) => { e.preventDefault(); try { await saveMode(); await pxPost("login", { password: $("pxPw").value, remember: $("pxKeep").checked }); await pxAfterSignIn(); } catch (err) { $("pxErr").textContent = err.message; } };
     return;
   }
+  if (!px.full) { pxWelcome(); return; }
+  px.full = false;
   hd("Make your portal chat account", `<label>Nickname <input id="pxNick" maxlength="24" autocomplete="username" style="width:100%"></label>
     <label>Password <input type="password" id="pxPw" autocomplete="new-password" style="width:100%"></label>
     <label>Password again <input type="password" id="pxPw2" autocomplete="new-password" style="width:100%"></label>
@@ -2962,6 +2968,23 @@ function pxAccount() {
   $("hdForm").onsubmit = async (e) => { e.preventDefault();
     if ($("pxPw").value !== $("pxPw2").value) { $("pxErr").textContent = "The passwords don't match"; return; }
     try { await saveMode(); await pxPost("create", { nick: $("pxNick").value.trim(), password: $("pxPw").value, remember: $("pxKeep").checked }); await pxAfterSignIn(); } catch (err) { $("pxErr").textContent = err.message; } };
+}
+/* first launch: pick a name and you're in. No password to remember: the keys stay signed in on this computer. */
+function pxWelcome() {
+  const s = px.st; if (!s || s.error || !s.available || s.account) return;
+  hd("Welcome to KHA INFOTECH PORTAL", `<p>Pick a name. It's how friends and everyone else on the portal see you.</p>
+    <input id="pxNick" maxlength="24" autocomplete="username" placeholder="your name" style="width:100%;font-size:16px;padding:8px">
+    <p class="hint" id="pxErr"></p>
+    <p class="hint">No email, no password. Your account is a pair of keys made on this computer, and it stays signed in here. Chat goes through Tor, so nobody sees your IP address. You can set a password later to move to another computer.</p>
+    <div class="row"><a href="#" id="pxFull" class="hint">Set a password now instead</a><div class="spacer"></div><button type="button" id="pxLater">Later</button><button type="submit"><b>Start</b></button></div>`);
+  setTimeout(() => $("pxNick") && $("pxNick").focus(), 50);
+  $("hdForm").onclick = (e) => { if (e.target.closest("#pxLater")) { lsSet("kha.pxlater", Date.now()); $("hdlg").hidden = true; }
+    if (e.target.closest("#pxFull")) { e.preventDefault(); px.full = true; pxAccount(); } };
+  $("hdForm").onsubmit = async (e) => { e.preventDefault(); const nick = $("pxNick").value.trim();
+    try { const d = await pxPost("quick", { nick }); await pxAfterSignIn();
+      if (d.password) hd("Keep this password", `<p>This computer couldn't keep you signed in by itself, so here is your password. Write it down: you need it to sign in next time.</p><p><b style="font-family:Consolas,monospace">${esc(d.password)}</b></p><div class="row"><div class="spacer"></div><button type="button" data-hdclose><b>Got it</b></button></div>`);
+      else setStatus(`Signed in as ${nick}`); }
+    catch (err) { $("pxErr").textContent = err.message; } };
 }
 async function pxSay(text, kind) {
   if (!px.st || !px.st.signedIn) { pxAccount(); return; }
@@ -3029,7 +3052,7 @@ function renderFriends() {
   box.innerHTML = (s.requests || []).map(r => `<div class="frq" title="Wrote to you. Add them to read and reply."><span>✉ ${esc(r.nick)}<span class="pxt">#${esc(r.tag)}</span></span><button class="mini" data-fr-accept="${esc(r.pub)}">Add</button></div>`).join("")
     + fr.map(f => `<div class="fr${px.dm === f.pub ? " cur" : ""}${f.online ? " on" : ""}" data-fr="${esc(f.pub)}" title="${esc(f.nick)}#${esc(f.tag)} · ${f.online ? "online" : "offline"}. Click to talk privately"><span class="dot"></span>${esc(f.nick)}<span class="pxt">#${esc(f.tag)}</span>${f.unread ? ` <b class="badge">${f.unread}</b>` : ""}</div>`).join("")
     + (fr.length || (s.requests || []).length ? "" : `<div class="hint" style="padding:4px 6px">No friends yet. Press <b>+ Add</b>, and send them your friend code.</div>`)
-    + ((s.online || []).length ? `<div class="frhead">Online now <span class="hint">${s.online.length}</span></div>` + s.online.map(o => `<div class="fr on pub" data-prof="${esc(o.pub)}" title="${esc(o.nick)}#${esc(o.tag)} has a public profile. Click to see it${o.now ? " · " + esc(o.now) : ""}"><span class="dot"></span>${esc(o.nick)}<span class="pxt">#${esc(o.tag)}</span>${o.now ? `<span class="hint frnow">▶ ${esc(o.now)}</span>` : ""}</div>`).join("") : "")
+    + ((s.online || []).length ? `<div class="frhead">Online now <span class="hint">${s.online.length}</span></div>` + s.online.map(o => `<div class="fr on pub" ${o.public ? `data-prof="${esc(o.pub)}"` : ""} title="${esc(o.nick)}#${esc(o.tag)} is on the portal now${o.public ? ". Click to see their profile" : ""}${o.now ? " · " + esc(o.now) : ""}"><span class="dot"></span>${esc(o.nick)}<span class="pxt">#${esc(o.tag)}</span>${o.now ? `<span class="hint frnow">▶ ${esc(o.now)}</span>` : ""}${o.canAdd ? `<button class="mini fradd" data-fradd="${esc(o.pub)}" data-nick="${esc(o.nick)}" title="Add as a friend">${o.asked ? "Accept" : "+"}</button>` : ""}</div>`).join("") : (s.peers ? "" : `<div class="hint" style="padding:4px 6px">Looking for others on the portal…</div>`))
     + `<div class="frhead frme"><a href="#" data-prof="${esc(s.account.pub)}">${s.public ? "🌐 Your profile is public" : "🔒 Your profile is private"}</a></div>`;
   if (dmTabs.length) renderChatTabs();
 }
@@ -3115,6 +3138,8 @@ document.addEventListener("click", (e) => {
 $("bFriend").onclick = () => { const u = $("bAddr").value.trim(); if (!/^https?:\/\//.test(u)) { setStatus("Open a web page first, then send it."); return; } frSendTo(u, (typeof br !== "undefined" && br.title) || ""); };
 $("friends").onclick = (e) => {
   if (e.target.closest("[data-fr-acct]")) { e.preventDefault(); showTab("chat"); pxAccount(); return; }
+  const fa = e.target.closest("[data-fradd]"); if (fa) { e.preventDefault(); e.stopPropagation(); fa.disabled = true;
+    pxPost("friend-add", { code: fa.dataset.fradd }).then(pxStatus).then(() => { renderFriends(); setStatus(`Added ${fa.dataset.nick}. They get a friend request.`); }).catch(err => { fa.disabled = false; setStatus(err.message); }); return; }
   const a = e.target.closest("[data-fr-accept]"); if (a) { pxPost("friend-add", { code: a.dataset.frAccept }).then(pxStatus).then(() => { renderFriends(); frOpen(a.dataset.frAccept); }).catch(err => say("e", `* ${esc(err.message)}`)); return; }
   const pr = e.target.closest("[data-prof]"); if (pr) { e.preventDefault(); profOpen(pr.dataset.prof); return; }
   const f = e.target.closest("[data-fr]"); if (f) frOpen(f.dataset.fr);
@@ -3948,7 +3973,7 @@ function accountsDialog() {
         <p class="hint" style="margin:4px 0 0">Before the first sign-in, add this exact redirect URL to your ${p === "youtube" ? "Google Cloud OAuth client (Authorised redirect URIs)" : esc(a.label) + " developer app"}${p === "kick" ? " and tick the <b>Read user information</b> (user:read) scope" : ""}: <code style="user-select:all">${esc(a.redirect_uri)}</code>. If you see “invalid authorization request” or “redirect_uri mismatch”, this is what's missing.</p><div>`
       : `<span style="flex:1" class="hint">Not set up yet. Add ${esc(NEED[p])} to keys.env, and add <code>${esc(a.redirect_uri)}</code> as a redirect URL in your ${p === "youtube" ? "Google Cloud OAuth client" : esc(a.label) + " developer app"}. Then restart.</span>`}</div>
       <p class="hint" style="margin:4px 0 0">${esc(BRINGS[p])}</p></fieldset>`; }).join("");
-  hd("Accounts", `${body}
+  hd("Add favourites", `
     <fieldset><legend>Add favourites by name</legend><p class="hint" style="margin:0 0 4px">Paste channel names, separated by spaces, commas or new lines. They go in your Stream List, and you'll see when they're live. This is also how to follow Vaughn Live channels, since Vaughn Live has no list of who's live.</p>
       <div class="row" style="margin-bottom:4px"><label for="kfPlat">Platform</label><select id="kfPlat"><option value="">Kick</option><option value="@vl">Vaughn Live</option><option value="@tr">Trovo</option><option value="@tw">Twitch</option><option value="@tt">TikTok</option></select></div>
       <textarea id="kfList" rows="3" style="width:100%;font:inherit" placeholder="xqc, trainwreckstv, adinross"></textarea><div class="row"><div class="spacer"></div><button type="button" id="kfAdd">Add to Stream List</button></div></fieldset>
