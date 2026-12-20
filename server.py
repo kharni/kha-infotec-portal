@@ -14,6 +14,10 @@ anywhere except Kick's token endpoint.
 
 Standard library only (Python 3.8+).
 """
+try:
+    import certs  # noqa: F401  (HTTPS certificates on Macs; must come before anything that connects)
+except Exception:
+    pass
 import argparse
 from html import escape as html_escape
 import json
@@ -843,7 +847,11 @@ def diagnose(live):
     if proxy:
         add("Proxy settings", True, "Using " + ", ".join(proxy), "")
     ok, d = _probe("https://www.google.com/generate_204")
-    add("Internet", ok, d, "This computer can't reach the internet from Python. Check your connection, VPN, or that a firewall/antivirus isn't blocking python.exe.")
+    if not ok and "CERTIFICATE" in d.upper():
+        add("Internet", ok, d, "The internet works, but Python can't check website certificates. Update to the latest KHA INFOTECH PORTAL"
+            " (it brings its own). Running from source on a Mac: open Applications → Python 3 → Install Certificates.command once.")
+    else:
+        add("Internet", ok, d, "This computer can't reach the internet from Python. Check your connection, VPN, or that a firewall/antivirus isn't blocking the portal.")
     if live.demo:
         add("Mode", False, "Running in demo mode (--demo), so it shows made-up streams.", "Start it with start-kha-portal.bat (or python server.py) without --demo.")
     ok, d = _probe("https://api.kick.com/public/v1/categories?q=a")

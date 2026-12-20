@@ -4,7 +4,7 @@ import sys
 from PyInstaller.utils.hooks import collect_submodules
 
 name = "KHA INFOTECH PORTAL"
-hidden = ["server", "auth", "media", "torrent", "p2pchat", "providers", "reader", "kickchat", "locations", "trends", "ytfeed", "paths", "version", "news", "listen", "shield", "ghub", "weather", "binge", "webpane", "ask", "anthropic", "segno", "cast", "updater"]
+hidden = ["server", "auth", "media", "torrent", "p2pchat", "providers", "reader", "kickchat", "locations", "trends", "ytfeed", "paths", "version", "news", "listen", "shield", "ghub", "weather", "binge", "webpane", "ask", "anthropic", "segno", "certs", "certifi", "cast", "updater"]
 for opt in ("libtorrent", "cryptography", "webview", "pychromecast", "zeroconf", "ifaddr", "casttube", "google.protobuf", "anthropic", "httpx2", "httpx"):
     try:
         __import__(opt)
@@ -14,6 +14,11 @@ for opt in ("libtorrent", "cryptography", "webview", "pychromecast", "zeroconf",
 
 import os
 datas = [("static", "static")]
+try:
+    from PyInstaller.utils.hooks import collect_data_files
+    datas += collect_data_files("certifi")  # the certificate bundle HTTPS needs on Macs
+except Exception:
+    pass
 if os.path.isdir("tor"):  # Tor built in (release builds fetch it with tools/fetch_tor.py)
     datas.append(("tor", "tor"))
 a = Analysis(["app.py"], pathex=["."], datas=datas, hiddenimports=hidden,

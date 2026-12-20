@@ -3,6 +3,10 @@
 Packaged with PyInstaller for Windows and macOS (see kha-portal.spec and the GitHub
 release workflow). Without pywebview it opens your normal web browser instead.
 """
+try:
+    import certs  # noqa: F401  (HTTPS certificates on Macs; must come before anything that connects)
+except Exception:
+    pass
 import os
 import sys
 import threading
