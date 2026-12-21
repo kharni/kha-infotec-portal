@@ -417,3 +417,5 @@ The Hive tab keeps folders of links to streams, videos, VODs, clips and channels
 Not affiliated with Kick.
 
 **Finding people.** In private mode your portal posts only its Tor onion address, never your IP, to a public ntfy.sh board, and it reads everyone else's there, all through Tor. That's how portals find each other, so everyone online shows up. A Private account reads the board but doesn't post to it. Start with `--no-meet` to switch it off.
+
+**Who made it.** When a Networks film or show plays in Watch, the side panel shows its director, writers, producers, music, cinematography, editor and cast, plus more films by the people who made it. Credits come from Wikidata, looked up by the IMDb number only. Start with `--no-credits` to switch it off.

@@ -75,6 +75,10 @@ try:
 except Exception:
     news = None
 try:
+    import credits
+except Exception:
+    credits = None
+try:
     import listen
 except Exception:
     listen = None
@@ -1342,6 +1346,16 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                 return self._p2p("GET")
             if self.path.startswith("/api/app"):
                 return self._app("GET")
+            if self.path.startswith("/api/credits?"):
+                if not credits or not FLAGS.get("credits", True):
+                    return self._json({"error": "Film credits are switched off"}, 503)
+                qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                try:
+                    return self._json(credits.credits((qs.get("imdb") or [""])[0]), 200)
+                except ValueError as e:
+                    return self._json({"error": str(e)}, 400)
+                except Exception as e:
+                    return self._json({"error": f"Wikidata didn't answer ({e.__class__.__name__})"}, 502)
             if self.path.startswith(("/api/podcasts", "/api/feed", "/api/books", "/api/book?", "/api/archive")):
                 if not listen:
                     return self._json({"error": "listen.py is missing. Copy every file from the latest zip, then restart."}, 500)
@@ -1896,6 +1910,7 @@ def main(argv=None):
     ap.add_argument("--no-shield", action="store_true", help="switch off the ad and tracker shield")
     ap.add_argument("--no-binge", action="store_true", help="switch off Binge (the CyTube room list)")
     ap.add_argument("--no-weather", action="store_true", help="don't fetch the weather for the top bar")
+    ap.add_argument("--no-credits", action="store_true", help="don't look up who made a film (Wikidata)")
     ap.add_argument("--no-meet", action="store_true", help="don't use the public board (over Tor) that lets portals find each other")
     ap.add_argument("--no-cast", action="store_true", help="switch off Cast to TV (no scanning your home network)")
     args = ap.parse_args(argv)
@@ -1907,7 +1922,7 @@ def main(argv=None):
             shield.OFF = True
     FLAGS.update(news=not args.no_news, update_check=not args.no_update_check, torrents=not args.no_torrents, p2p=not args.no_p2p,
                  tiktok=not (args.no_tiktok or args.official_only), official_only=args.official_only, shield=not args.no_shield, phone=args.phone,
-                 cast=bool(cast) and not args.no_cast, weather=bool(weather) and not args.no_weather, binge=bool(binge) and not args.no_binge)
+                 cast=bool(cast) and not args.no_cast, weather=bool(weather) and not args.no_weather, binge=bool(binge) and not args.no_binge, credits=not args.no_credits)
     if cast:
         cast.PORTAL_PORT = args.port
     if args.no_meet:

@@ -956,6 +956,12 @@ html.native.maxed .wrs { display: none; }
 .gh-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; opacity: .85; align-items: center; }
 .gh-t { padding: 1px 8px; border-radius: 10px; background: rgba(var(--a-rgb),.16); color: var(--accent); }
 .gh select { font-size: 13px; }
+.cr-box { margin-top: 10px; } .cr-dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; font-size: 12px; }
+.cr-dl dt { color: var(--muted); white-space: nowrap; } .cr-dl dd { margin: 0; } .cr-dl a { color: var(--accent); }
+.cr-more h4 { margin: 12px 0 6px; font-size: 13px; } .cr-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.cr-film { display: flex; flex-direction: column; gap: 2px; color: inherit; text-decoration: none; font-size: 11px; min-width: 0; }
+.cr-film img { width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: 6px; background: rgba(var(--a-rgb),.08); }
+.cr-film b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cr-film:hover b { color: var(--accent); }
 .cst-list { display: grid; gap: 6px; margin: 8px 0; }
 .cst-list button { display: flex; justify-content: space-between; gap: 10px; text-align: left; }
 .cst-list .pxt { opacity: .65; font-size: 11px; }
@@ -3537,7 +3543,8 @@ async function renderWatchSide() {
   if (x && x.isMedia) { const it = x.item, lg = safeUrl(it.logo);
     pane.innerHTML = `<div class="prof"><div class="avatar sunken"${lg ? ` style="background:url('${esc(lg)}') center/cover"` : ""}>${lg ? "" : x.kindLabel === "Torrent" ? "⇅" : "▭"}</div><div><b>${esc(x.title)}</b><div class="hint">${esc(x.category)}</div></div></div>
       <p class="hint" id="wMediaStat">${x.kindLabel === "Torrent" ? "Torrent stats show here once it's playing." : ""}</p>
-      <div class="row">${x.url && safeUrl(x.url) ? `<button data-savelink="${esc(x.url)}" data-title="${esc(x.title)}">+ Save to Hive</button>` : ""}${it.vlc ? `<button id="wVlc" title="Copy a link that VLC can open">Copy VLC link</button>` : ""}</div>`; return; }
+      <div class="row">${x.url && safeUrl(x.url) ? `<button data-savelink="${esc(x.url)}" data-title="${esc(x.title)}">+ Save to Hive</button>` : ""}${it.vlc ? `<button id="wVlc" title="Copy a link that VLC can open">Copy VLC link</button>` : ""}</div>
+      ${it.imdb ? `<div class="cr-box" id="wCredits"></div>` : ""}`; if (it.imdb) creditsInto($("wCredits"), it.imdb); return; }
   if (!x) { pane.innerHTML = `<div class="empty">Nothing on screen yet.<br><br>Press ▶ on a stream, a video, a TV channel or a Networks title. Torrents from Networks play here too.</div>`; return; }
   if (wTab === "yt") { renderYT(x, pane); return; }
   if (wTab === "related") {
@@ -6430,6 +6437,30 @@ async function netItem(my, type, id) {
   if (vids.length) netEps(seasons.length ? (seasons.find(x => x === 1) ?? seasons[0]) : null);
   else netStreams(type, (meta.behaviorHints || {}).defaultVideoId || meta.id || id);
 }
+function netImdb() { const m = net.meta || {}, id = m.imdb_id || String(m.id || "").split(":")[0]; return /^tt\d{5,10}$/.test(id) ? id : ""; }
+/* who made it (director, writers, producers, music, cast) and what else they made, from Wikidata */
+const crCache = {};
+async function creditsInto(el, imdb) {
+  if (!el || !imdb) return;
+  el.innerHTML = `<p class="hint">Looking up who made it…</p>`;
+  let d = crCache[imdb];
+  if (!d) { try { d = crCache[imdb] = await apiJson(`/api/credits?imdb=${encodeURIComponent(imdb)}`); } catch (e) { el.innerHTML = `<p class="hint">Couldn't look up the credits (${esc(e.message)}).</p>`; return; } }
+  if (!el.isConnected) return;
+  const byRole = {}; d.crew.forEach(p => (byRole[p.role] = byRole[p.role] || []).push(p));
+  const plural = { Director: "Directed by", Writer: "Written by", Producer: "Produced by", Music: "Music", Cinematography: "Cinematography", Editor: "Edited by" };
+  const person = (p) => d.more[p.id] && d.more[p.id].length ? `<a href="#" data-crp="${esc(p.id)}">${esc(p.name)}</a>` : esc(p.name);
+  el.innerHTML = (d.crew.length || d.cast.length ? `<dl class="cr-dl">${Object.entries(byRole).map(([r, ps]) => `<dt>${esc(plural[r] || r)}</dt><dd>${ps.map(person).join(", ")}</dd>`).join("")}
+      ${d.cast.length ? `<dt>Starring</dt><dd>${d.cast.map(p => esc(p.name)).join(", ")}</dd>` : ""}</dl>` : `<p class="hint">No credits listed for this one yet.</p>`) +
+    Object.keys(d.more).filter(k => d.more[k].length).map(k => { const p = d.crew.find(x => x.id === k) || { name: "them", role: "" };
+      return `<div class="cr-more"><h4>More from ${esc(p.name)} <span class="hint">${esc((p.role || "").toLowerCase())}</span></h4><div class="cr-row">${d.more[k].map(f =>
+        `<a href="#" class="cr-film" data-go="${esc(netHref(`item/${f.type}/${f.imdb}`))}" title="${esc(f.name)}${f.year ? " (" + esc(f.year) + ")" : ""}"><img src="https://images.metahub.space/poster/small/${esc(f.imdb)}/img" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><b>${esc(f.name)}</b><span class="hint">${esc(f.year || "")}</span></a>`).join("")}</div></div>`; }).join("") +
+    `<p class="hint" style="margin-top:6px">Credits from Wikidata.</p>`;
+}
+document.addEventListener("click", (e) => {
+  const p = e.target.closest("[data-crp]"); if (p) { e.preventDefault(); const box = p.closest(".cr-box"), m = box && box.querySelector(`.cr-more h4`); const all = box ? [...box.querySelectorAll(".cr-more")] : [];
+    const want = all.find(x => x.querySelector("h4").textContent.startsWith("More from " + p.textContent)); if (want) want.scrollIntoView({ behavior: "smooth", block: "nearest" }); return; }
+  const f = e.target.closest(".cr-film[data-go]"); if (f) { e.preventDefault(); e.stopPropagation(); showTab("browse"); browseTo(f.dataset.go); }
+}, true);
 function netLink(meta, type) {
   const id = meta.imdb_id || meta.id || "";
   if (/^tt\d+$/.test(id)) return `https://www.imdb.com/title/${id}/`;
@@ -6484,7 +6515,7 @@ async function netPlayTorrent(i) {
   const s = x.s, ih = s.infoHash.toLowerCase(), sc = $("netScreen"); if (sc) sc.innerHTML = "";
   const v = net.vid && (net.meta.videos || []).find(y => y.id === net.vid), name = (net.meta.name || "") + (v ? ` · ${v.title || v.name || ""}` : "");
   const trackers = (s.sources || []).filter(u => /^tracker:/.test(u));
-  const base = { type: "tv", name, cc: "", cats: [x.a.m.name || "Torrent"], logo: net.meta.poster || "", url: "" };
+  const base = { type: "tv", name, cc: "", cats: [x.a.m.name || "Torrent"], logo: net.meta.poster || "", url: "", imdb: netImdb() };
   let idx = s.fileIdx;
   if (await torEngine() === "builtin") {
     setStatus("Finding people sharing this torrent…");
@@ -6524,7 +6555,7 @@ function netPlay(i) {
   const s = x.s, hdr = ((s.behaviorHints || {}).proxyHeaders || {}).request, sc = $("netScreen"); if (sc) sc.innerHTML = "";
   const streams = hdr && s.play ? [{ play: s.play, src: s.url, lab: [] }] : [{ play: s.url, src: s.url, lab: [] }].concat(s.play ? [{ play: s.play, src: s.url, lab: [] }] : []);
   const v = net.vid && (net.meta.videos || []).find(y => y.id === net.vid);
-  watchMedia({ type: "tv", id: "net:" + (net.vid || net.meta.id), name: (net.meta.name || "") + (v ? ` · ${v.title || v.name || ""}` : ""), cc: "", cats: [x.a.m.name || "Networks"], logo: net.meta.poster || "", streams, url: s.url });
+  watchMedia({ type: "tv", imdb: netImdb(), id: "net:" + (net.vid || net.meta.id), name: (net.meta.name || "") + (v ? ` · ${v.title || v.name || ""}` : ""), cc: "", cats: [x.a.m.name || "Networks"], logo: net.meta.poster || "", streams, url: s.url });
 }
 async function netAddonsView(my) {
   $("bView").innerHTML = netShell(`<h3>Your add-ons</h3><div id="netMine"></div>
