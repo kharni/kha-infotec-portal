@@ -5098,22 +5098,59 @@ async function castDlg(force) {
       (d.platform === "win32" ? `<p class="hint">If you said no (or never saw) the Windows firewall box, the TVs' answers are being blocked. <button type="button" class="mini" data-cstfw>Allow on my home network</button> (Windows asks you to confirm). Also check your Wi-Fi is set to a <b>Private</b> network in Windows settings.</p>` : "") : ""); }
   catch (err) { const el = $("cstList"); if (el) el.innerHTML = `<p class="hint">${esc(err.message)}</p>`; }
 }
-async function castTo(dev, name) {
+const castEl = () => md.item && (md.item.type === "radio" || md.item.type === "pod") ? $("mdAudio") : $("mdVideo");
+async function castTo(dev, name, resumeAt) {
   const it = md.item, src = castSource(it); if (!src) return;
   const el = $("cstList"); if (el) el.innerHTML = `<p class="hint">Sending to ${esc(name)}…</p>`;
+  const live = src.kind === "live" || it.type === "radio" || it.type === "tv" && !/^(tor|net|ia):/.test(it.id || "");
+  const local = castEl(), start = live ? 0 : resumeAt != null ? resumeAt : (local && isFinite(local.currentTime) ? local.currentTime : 0);   // carry on from where the player here is
   try {
-    await fetch("/api/cast/play", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dev, url: src.url, kind: src.kind, title: it.name, art: safeUrl(it.logo) ? it.logo : "" }) })
+    await fetch("/api/cast/play", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dev, url: src.url, kind: src.kind, title: it.name, art: safeUrl(it.logo) ? it.logo : "", start }) })
       .then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "The TV didn't answer"); });
-    cst = { dev, name, item: it }; for (const x of [$("mdVideo"), $("mdAudio")]) { try { x.pause(); } catch {} }
-    mdMsg(`📺 Casting to ${name}`); castBadge(); $("hdlg").hidden = true; setStatus(`Casting to ${name}`);
+    const keep = cst && cst.dev === dev && cst.item === it ? cst : null;
+    cst = { dev, name, item: it, live, pos: start, dur: 0, state: "buffering", played: false, retries: keep ? keep.retries : [], at: Date.now() };
+    castQuiet(() => { for (const x of [$("mdVideo"), $("mdAudio")]) { try { x.pause(); } catch {} } });
+    mdMsg(`📺 Casting to ${name}`); castBadge(); $("hdlg").hidden = true; setStatus(`Casting to ${name}`); castWatch();
   } catch (err) { if ($("cstList")) $("cstList").innerHTML = `<p class="hint">${esc(err.message)}</p>`; else setStatus(err.message); }
+}
+/* keep the TV and the player here in step: show the TV's place, follow seeks and play/pause here, and pick the stream up again if the TV drops it */
+let castTimer = 0, castMute = 0;
+function castQuiet(fn) { castMute++; try { fn(); } finally { setTimeout(() => { castMute = Math.max(0, castMute - 1); }, 400); } }
+function castWatch() { clearInterval(castTimer); castTimer = setInterval(castPoll, 2500); }
+async function castPoll() {
+  if (!cst) { clearInterval(castTimer); return; }
+  const me = cst; let d;
+  try { d = await apiJson(`/api/cast/status?dev=${encodeURIComponent(me.dev)}`); me.fails = 0; }
+  catch { me.fails = (me.fails || 0) + 1; if (me.fails >= 4 && cst === me) mdMsg(`📺 Can't reach ${me.name}. Still trying…`); return; }
+  if (cst !== me) return;
+  if (d.state === "playing" || d.state === "paused") { me.played = true; me.pos = d.pos || me.pos; me.dur = d.dur || me.dur; me.state = d.state; me.lastOk = Date.now();
+    mdMsg(`📺 ${d.state === "paused" ? "Paused on" : "Casting to"} ${me.name}${!me.live && me.dur ? ` · ${fmtClock(me.pos)} / ${fmtClock(me.dur)}` : ""}`); $("mdPlay").textContent = d.state === "paused" ? "▶" : "❚❚"; return; }
+  if (d.state === "buffering") { mdMsg(`📺 ${me.name} is loading…`); if (!me.played && Date.now() - me.at > 60000) castDrop(me, "never started"); return; }
+  // idle: finished, stopped on the TV, or dropped
+  if (!me.played) { if (Date.now() - me.at > 25000) castDrop(me, "didn't start"); return; }
+  const ended = !me.live && me.dur && me.pos > me.dur - 25 || d.why === "finished";
+  if (ended) { cst = null; clearInterval(castTimer); castBadge(); mdMsg(`📺 Finished on ${me.name}`); return; }
+  if (me.paused || d.why === "cancelled") { cst = null; clearInterval(castTimer); castBadge(); mdMsg(`📺 Stopped on the TV`); return; }
+  castDrop(me, "dropped");
+}
+function castDrop(me, why) {   // the TV let go of the stream: send it again from the same place, a few times at most
+  me.retries = (me.retries || []).filter(t => Date.now() - t < 5 * 60000);
+  if (me.retries.length >= 3) { cst = null; clearInterval(castTimer); castBadge(); mdMsg(`📺 ${me.name} keeps dropping the stream. Press 📺 to try again, or try another source.`); return; }
+  me.retries.push(Date.now()); mdMsg(`📺 ${me.name} ${why === "dropped" ? "dropped the stream" : why}. Picking up again…`);
+  castTo(me.dev, me.name, me.live ? 0 : Math.max(0, me.pos - 3));
+}
+for (const id of ["mdVideo", "mdAudio"]) {
+  $(id).addEventListener("play", (e) => { if (!cst || castMute || cst.item !== md.item) return; castQuiet(() => e.target.pause()); if (cst.paused || cst.state === "paused") { cst.paused = false; castOp("play"); } });
+  $(id).addEventListener("seeked", (e) => { if (!cst || castMute || cst.live || cst.item !== md.item) return; const t = e.target.currentTime; cst.pos = t;
+    fetch("/api/cast/control", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dev: cst.dev, op: "seek", t }) }).catch(() => {}); mdMsg(`📺 Jumping to ${fmtClock(t)} on ${cst.name}`); });
 }
 async function castOp(op) {
   if (!cst) return; cst.paused = op === "pause";
   try { const r = await fetch("/api/cast/control", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dev: cst.dev, op }) });
     const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "The TV didn't answer"); }
   catch (err) { setStatus(err.message); }
-  if (op === "stop") { const n = cst.name; cst = null; castBadge(); mdMsg(""); $("hdlg").hidden = true; setStatus(`Stopped casting to ${n}`); }
+  if (op === "stop") { const n = cst.name, pos = cst.pos, live = cst.live, same = cst.item === md.item; cst = null; clearInterval(castTimer); castBadge(); mdMsg(""); $("hdlg").hidden = true; setStatus(`Stopped casting to ${n}`);
+    if (same && !live && pos > 3) { const el = castEl(); castQuiet(() => { try { el.currentTime = pos; } catch {} }); } }   // carry on here from where the TV was
 }
 document.addEventListener("click", (e) => {
   const d = e.target.closest("[data-cstdev]"); if (d) { castTo(d.dataset.cstdev, d.dataset.nick); return; }

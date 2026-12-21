@@ -210,7 +210,7 @@ class _RelayHandler(http.server.BaseHTTPRequestHandler):
             hdr["Range"] = self.headers["Range"]
         req = urllib.request.Request(f"http://127.0.0.1:{PORTAL_PORT}{t['path']}", headers={**hdr, "Host": f"127.0.0.1:{PORTAL_PORT}"}, method="GET")  # HEAD too: the portal's streams only answer GET; the body is just not sent on
         try:
-            r = urllib.request.urlopen(req, timeout=120)
+            r = urllib.request.urlopen(req, timeout=600)   # torrents can take a while to buffer: don't give up on the TV early
         except urllib.error.HTTPError as e:
             r = e
         except Exception:
@@ -316,7 +316,7 @@ def _mime(url, kind):
     return "audio/mpeg" if kind == "audio" else "video/mp4"
 
 
-def play(dev_id, url, title="", art="", kind="video", mime=""):
+def play(dev_id, url, title="", art="", kind="video", mime="", start=0):
     with _lock:
         dev = _devices.get(dev_id)
     if not dev:
@@ -342,10 +342,29 @@ def play(dev_id, url, title="", art="", kind="video", mime=""):
             c = _cc[dev_id] = pychromecast.get_chromecast_from_host((dev["host"], 8009, None, dev.get("model"), dev.get("name")))
         if not c:
             raise ValueError("Search for TVs again")
-        c.wait(timeout=10)
-        mc = c.media_controller
-        mc.play_media(url, mime, title=title or None, thumb=art or None, stream_type="LIVE" if kind == "live" else "BUFFERED")
-        mc.block_until_active(timeout=10)
+        start = 0 if kind == "live" else max(0, float(start or 0))
+        for attempt in range(2):   # a link that dropped is made again once
+            try:
+                c.wait(timeout=10)
+                mc = c.media_controller
+                try:
+                    mc.play_media(url, mime, title=title or None, thumb=art or None, stream_type="LIVE" if kind == "live" else "BUFFERED",
+                                  current_time=start or None)   # start where the player here was
+                except TypeError:   # older pychromecast
+                    mc.play_media(url, mime, title=title or None, thumb=art or None, stream_type="LIVE" if kind == "live" else "BUFFERED")
+                    if start:
+                        mc.block_until_active(timeout=10)
+                        mc.seek(start)
+                mc.block_until_active(timeout=10)
+                break
+            except Exception:
+                if attempt or not dev.get("host"):
+                    raise
+                try:
+                    c.disconnect(timeout=2)
+                except Exception:
+                    pass
+                c = _cc[dev_id] = pychromecast.get_chromecast_from_host((dev["host"], 8009, None, dev.get("model"), dev.get("name")))
         return {"ok": True, "device": dev["name"]}
     cls = "object.item.audioItem.musicTrack" if mime.startswith("audio") else "object.item.videoItem.movie"
 
@@ -381,7 +400,58 @@ def play(dev_id, url, title="", art="", kind="video", mime=""):
             if i == 2:
                 raise ValueError(f"The TV took the link but wouldn't start ({e}).")
             time.sleep(1.2)
+    start = 0 if live_list else int(float(start or 0))
+    if start > 3:   # jump to where the player here was; most TVs only take a seek once they are playing
+        def later():
+            for _ in range(12):
+                time.sleep(1.5)
+                try:
+                    _soap(dev, "Seek", [("Unit", "REL_TIME"), ("Target", _hms(start))])
+                    return
+                except Exception:
+                    pass
+        threading.Thread(target=later, daemon=True).start()
     return {"ok": True, "device": dev["name"]}
+
+
+def _hms(t):
+    t = int(t)
+    return f"{t // 3600}:{t // 60 % 60:02d}:{t % 60:02d}"
+
+
+def _secs(v):
+    try:
+        h, m, sec = (v or "").strip().split(":")
+        return int(h) * 3600 + int(m) * 60 + float(sec)
+    except ValueError:
+        return 0
+
+
+def status(dev_id):
+    """What the TV is doing now: state (playing, paused, buffering, idle), position and length in seconds."""
+    with _lock:
+        dev = _devices.get(dev_id)
+    if not dev:
+        raise ValueError("Not casting")
+    if dev["kind"] == "chromecast":
+        c = _cc.get(dev_id)
+        if not c:
+            return {"state": "idle", "pos": 0, "dur": 0}
+        st = c.media_controller.status
+        state = {"PLAYING": "playing", "PAUSED": "paused", "BUFFERING": "buffering"}.get(st.player_state or "", "idle")
+        return {"state": state, "pos": st.adjusted_current_time or st.current_time or 0, "dur": st.duration or 0,
+                "why": (st.idle_reason or "").lower()}
+    tr = _soap(dev, "GetTransportInfo", []).decode("utf-8", "replace")
+    m = re.search(r"<CurrentTransportState>([^<]*)<", tr)
+    state = {"PLAYING": "playing", "PAUSED_PLAYBACK": "paused", "TRANSITIONING": "buffering"}.get((m.group(1) if m else "").strip(), "idle")
+    pos = dur = 0
+    try:
+        pi = _soap(dev, "GetPositionInfo", []).decode("utf-8", "replace")
+        a, b = re.search(r"<RelTime>([^<]*)<", pi), re.search(r"<TrackDuration>([^<]*)<", pi)
+        pos, dur = _secs(a.group(1) if a else ""), _secs(b.group(1) if b else "")
+    except Exception:
+        pass
+    return {"state": state, "pos": pos, "dur": dur}
 
 
 def control(dev_id, op, t=0):
@@ -394,8 +464,7 @@ def control(dev_id, op, t=0):
         {"pause": mc.pause, "play": mc.play, "stop": mc.stop}.get(op, lambda: mc.seek(float(t)))()
     else:
         if op == "seek":
-            t = int(float(t))
-            _soap(dev, "Seek", [("Unit", "REL_TIME"), ("Target", f"{t // 3600}:{t // 60 % 60:02d}:{t % 60:02d}")])
+            _soap(dev, "Seek", [("Unit", "REL_TIME"), ("Target", _hms(float(t)))])
         else:
             _soap(dev, {"pause": "Pause", "play": "Play", "stop": "Stop"}[op], [("Speed", "1")] if op == "play" else [])
     if op == "stop":

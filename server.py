@@ -1282,12 +1282,15 @@ def make_handler(live, profiles, accounts=None, phone_key=None):
                 if verb == "GET" and u.path == "/api/cast/devices":
                     qs = urllib.parse.parse_qs(u.query)
                     return self._json({"devices": cast.scan(bool((qs.get("force") or [""])[0])), "diag": cast.DIAG, "platform": sys.platform}, 200)
+                if verb == "GET" and u.path == "/api/cast/status":
+                    qs = urllib.parse.parse_qs(u.query)
+                    return self._json(cast.status(str((qs.get("dev") or [""])[0])), 200)
                 if verb == "POST":
                     n = int(self.headers.get("Content-Length") or 0)
                     b = json.loads(self.rfile.read(min(n, 64_000)) or b"{}") if n else {}
                     if u.path == "/api/cast/play":
                         return self._json(cast.play(str(b.get("dev", "")), str(b.get("url", "")), str(b.get("title", ""))[:200],
-                                                    str(b.get("art", "")), str(b.get("kind", "video")), str(b.get("mime", ""))), 200)
+                                                    str(b.get("art", "")), str(b.get("kind", "video")), str(b.get("mime", "")), float(b.get("start") or 0)), 200)
                     if u.path == "/api/cast/firewall":  # Windows: let the app hear TVs answer (Windows asks the user first)
                         if not self._local() or sys.platform != "win32":
                             return self._json({"error": "Only on Windows, on this computer"}, 403)
