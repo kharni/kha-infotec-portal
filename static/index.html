@@ -4797,7 +4797,7 @@ async function storageOpen() {
     <section class="pv-card"><h3>Where things are kept</h3>
       <div class="pv-row"><span class="pv-dot on">📁</span><div><b>Data folder</b><span class="hint" style="word-break:break-all">${esc(d.folder)} · friends, chat identity, keys, settings and the caches above</span></div><button class="mini" data-stopen="data">📂 Open</button></div>
       <div class="pv-row"><span class="pv-dot on">⬇</span><div><b>Torrent downloads</b><span class="hint" style="word-break:break-all">${esc(d.cache)}${d.cacheCustom ? " · a folder you picked" : ""}</span></div><button class="mini" data-stmove>Change…</button>${d.cacheCustom ? `<button class="mini" data-stmove="reset">Back to default</button>` : ""}</div>
-      <p class="hint">Pick a bigger or faster drive for torrent downloads. The portal makes its own <b>KHA torrent cache</b> folder there and empties it on each start, so pick any folder: nothing else in it is touched. The portal restarts to switch.</p></section></div>`;
+      <p class="hint">Pick a bigger or faster drive for torrent downloads. The portal makes its own <b>KHA torrent cache</b> folder there and keeps downloads in it, so pick any folder: nothing else in it is touched. The portal restarts to switch.</p></section></div>`;
 }
 async function storageMove(reset) {
   let folder = "";

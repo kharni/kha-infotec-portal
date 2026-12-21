@@ -20,7 +20,7 @@ except Exception:  # not installed, or no build for this Python version
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 from paths import data as _data
-CACHE_SUB = "KHA torrent cache"   # always a folder of our own inside the place you pick: it is emptied on each start
+CACHE_SUB = "KHA torrent cache"   # always a folder of our own inside the place you pick (Clear in Storage empties it)
 
 
 def _cache_dir():
@@ -64,8 +64,7 @@ def _session():
     global _ses
     with _lock:
         if _ses is None:
-            shutil.rmtree(CACHE, ignore_errors=True)
-            os.makedirs(CACHE, exist_ok=True)
+            os.makedirs(CACHE, exist_ok=True)   # kept between runs: what you watched plays again without downloading
             _ses = lt.session({
                 "user_agent": "KHA-Infotech-Portal/1.0 libtorrent/" + lt.__version__,
                 "listen_interfaces": "0.0.0.0:6881,[::]:6881",
@@ -83,12 +82,44 @@ def _janitor():
         now = time.time()
         with _lock:
             old = [ih for ih, t in _torrents.items() if now - t["used"] > IDLE_SECONDS]
-            for ih in old:
+            for ih in old:   # stop sharing it, but keep the file
                 try:
-                    _ses.remove_torrent(_torrents[ih]["h"], lt.options_t.delete_files)
+                    _ses.remove_torrent(_torrents[ih]["h"])
                 except Exception:
                     pass
                 _torrents.pop(ih, None)
+        _trim()
+
+
+KEEP_FREE = 5 * 1024 ** 3   # never fill the drive: below 5 GB free, the oldest downloads go first
+
+
+def _trim():
+    try:
+        if shutil.disk_usage(CACHE).free >= KEEP_FREE:
+            return
+        items = sorted((e for e in os.scandir(CACHE)), key=lambda e: e.stat().st_mtime)
+    except OSError:
+        return
+    active = set()
+    with _lock:
+        for t in _torrents.values():
+            try:
+                active.add(t["h"].status().name)
+            except Exception:
+                pass
+    for e in items:
+        if e.name in active or time.time() - e.stat().st_mtime < IDLE_SECONDS:   # playing now, or just was
+            continue
+        try:
+            shutil.rmtree(e.path) if e.is_dir() else os.remove(e.path)
+        except OSError:
+            pass
+        try:
+            if shutil.disk_usage(CACHE).free >= KEEP_FREE:
+                return
+        except OSError:
+            return
 
 
 def _clean_hash(ih):

@@ -1736,7 +1736,7 @@ def _vt(v):
 
 
 STORE_PARTS = [  # what the portal keeps on this computer, and what can safely be cleared
-    ("torrents", "Torrent downloads", "torrent-cache", "Videos streamed from torrents. Also cleared on each start and after 20 idle minutes."),
+    ("torrents", "Torrent downloads", "torrent-cache", "Videos streamed from torrents, kept so they play again without downloading. The oldest go first if the drive gets low on space."),
     ("caches", "Radio and TV lists", ("radio-globe.json", "tv-cache.json", "seen.json"), "Station and channel lists, fetched again when needed."),
     ("logs", "Logs", ("app.log",), "What the app printed while running. Useful when something breaks."),
     ("shield", "Shield counts", ("shield.json",), "How many ads and trackers were stopped (host names only)."),
