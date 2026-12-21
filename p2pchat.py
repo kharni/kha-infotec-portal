@@ -59,7 +59,7 @@ CHAN_RE = re.compile(r"^#[a-z0-9][a-z0-9\-]{0,47}$")
 MAX_LINE = 16 * 1024
 MAX_TEXT = 500
 MAX_CONN = 40
-WANT_PER_CHAN = 6
+WANT_PER_CHAN = 8
 LAN_PORT = 6885
 LOBBY = "#lobby"
 KEEP_PER_CHAN = 300
@@ -240,6 +240,7 @@ class Node:
         self.xpubs = {}   # pub -> their public encryption key, from their "here" (so you can add anyone online)
         self.fr_try = {}  # friend address -> (next try, gap)
         self.conns = {}          # Conn -> None
+        self.dialing = set()     # addresses being dialled now
         self.known = {}          # "ip:port" -> {"chans": set, "last": t, "fail": n, "src": str}
         self.running = False
         self.dht = None
@@ -566,6 +567,7 @@ class Node:
 
     def add_friend(self, code, nick=None):
         raw = (code or "").strip()
+        short_addr = ""
         sc = re.sub(r"[\s-]", "", raw).upper().replace("0", "O").replace("1", "I").replace("8", "B")
         if CODE_RE.match(sc):
             hit = self.codebook.get(sc[:5] + "-" + sc[5:])
@@ -576,6 +578,7 @@ class Node:
                     self._save_json("chat-settings.json", self.settings)
                 raise ChatError("They aren't online right now. Your portal will keep looking and adds them as soon as they come online.")
             code = hit[0]
+            short_addr = hit[3] if len(hit) > 3 else ""
             with self.lock:
                 if hit[0] not in self.xpubs:
                     self.xpubs[hit[0]] = hit[1]
@@ -601,6 +604,7 @@ class Node:
             raise ChatError("That friend code is damaged. Ask for it again.")
         if pub == self.pub:
             raise ChatError("That's your own code")
+        addr = addr or short_addr
         fnick = nick if nick and NICK_RE.match(nick) else fnick if NICK_RE.match(fnick or "") else "friend"
         with self.lock:
             self.friends[pub] = {"nick": fnick, "xpub": xpub, "addr": addr if ONION_RE.match(addr or "") else ""}
@@ -1121,7 +1125,15 @@ class Node:
                     else:
                         self.hiddenp.discard(m["pub"])
                 if m["t"] == "here" and re.fullmatch(r"[0-9a-f]{64}", str(m.get("x") or "")):
-                    self.codebook[short_code(m["pub"])] = (m["pub"], m["x"], m.get("nick") or "friend")
+                    a = str(m.get("a") or "")
+                    a = a if ONION_RE.match(a) and self.mode == "tor" and a != self.onion else ""
+                    self.codebook[short_code(m["pub"])] = (m["pub"], m["x"], m.get("nick") or "friend", a)
+                    if a:
+                        self.known.setdefault(a, {"chans": set(), "last": 0, "fail": 0, "src": "here"})
+                        f = self.friends.get(m["pub"])
+                        if f is not None and f.get("addr") != a:
+                            f["addr"] = a
+                            self._save_json("chat-friends.json", self.friends)
                     if len(self.codebook) > 20000:
                         self.codebook.pop(next(iter(self.codebook)))
                     want = self.settings.get("wanted") or {}
@@ -1158,6 +1170,8 @@ class Node:
         body = {"v": PROTO, "t": "here", "ch": ch, "nick": self.nick, "pub": self.pub, "ts": now_ms()}
         if self.settings.get("hidden"):
             body["h"] = 1  # private account: leave me out of Online now (the key still lets a friend code find me)
+        elif self.mode == "tor" and self.onion and ONION_RE.match(self.onion):
+            body["a"] = self.onion  # so people who add me can reach me straight away
         body["x"] = self.xpub
         self._accept({"t": "here", "m": body, "sig": self._sign(body)}, None)
 
@@ -1207,13 +1221,14 @@ class Node:
         """Find other portals: post our onion address to a public board (through Tor) and read everyone else's.
         Only onion addresses ever go there, never an IP. A private account reads but doesn't post."""
         last_post = 0
+        rounds = 0
         self.meet_note = ""
         while self.running:
             time.sleep(8)
             if not (self.meet_on() and self.socks and self.key):
                 continue
             try:
-                if self.onion and ONION_RE.match(self.onion) and not self.settings.get("hidden") and time.time() - last_post > 900:
+                if self.onion and ONION_RE.match(self.onion) and not self.settings.get("hidden") and time.time() - last_post > 600:
                     tor_https(self.socks, MEET_HOST, "/" + MEET_TOPIC, "POST", self.onion.encode())
                     last_post = time.time()
                 data = tor_https(self.socks, MEET_HOST, f"/{MEET_TOPIC}/json?poll=1&since=2h")
@@ -1234,7 +1249,8 @@ class Node:
                 self.meet_note = f"{len(set(found))} portals on the board"
             except Exception as e:
                 self.meet_note = f"board unreachable ({e})"
-            for _ in range(15):   # check again in about two minutes
+            rounds += 1
+            for _ in range(5 if rounds < 12 else 15):   # every 40 seconds for the first few minutes, then every two
                 if not self.running:
                     return
                 time.sleep(8)
@@ -1333,15 +1349,23 @@ class Node:
     def _dial(self, host, port):
         addr = f"{host}:{port}"
         with self.lock:
-            if any(c.addr == addr for c in self.conns) or not self._room_for("x" if self.mode == "tor" else host):
+            if addr in self.dialing or any(c.addr == addr for c in self.conns) or not self._room_for("x" if self.mode == "tor" else host):
                 return
+            self.dialing.add(addr)   # one try at a time per address: Tor circuits are slow and dear
+        try:
+            self._dial2(host, port, addr)
+        finally:
+            with self.lock:
+                self.dialing.discard(addr)
+
+    def _dial2(self, host, port, addr):
         try:
             if self.mode == "tor":
                 if not self.socks:
                     return  # Tor isn't up yet; never fall back to a direct connection
                 if host + ":" + str(port) == self.onion:
                     return
-                s = socks_connect(host, port, self.socks)
+                s = socks_connect(host, port, self.socks, timeout=60)
             else:
                 if host.endswith(".onion"):
                     return  # needs Tor

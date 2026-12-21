@@ -2878,7 +2878,8 @@ function pxNickHtml() {
   // everyone on the portal who's online (unless they set their account to private): you, your friends, then everyone else
   const fr = (s.friends || []).filter(f => f.online), oth = s.online || [];
   const row = (cls, attrs, nick, tag, extra, tip) => `<div class="pxu ${cls}" ${attrs} title="${esc(tip)}">● ${esc(nick)}<span class="pxt">#${esc(tag)}</span>${extra}</div>`;
-  return `<div class="nickhead">On the portal · ${1 + fr.length + oth.length} online</div>`
+  const net = s.mode === "tor" ? (!/connected/.test(s.tor || "") ? (s.tor || "Starting Tor…") + " (can take a minute)" : `Linked to ${s.peers} portal${s.peers === 1 ? "" : "s"}${s.meet && s.meet !== "off" ? " · " + s.meet : ""}`) : `Linked to ${s.peers} portal${s.peers === 1 ? "" : "s"}`;
+  return `<div class="nickhead">On the portal · ${1 + fr.length + oth.length} online</div><div class="hint" style="padding:0 6px 4px;font-size:11px" title="How your portal is reaching others">${esc(net)}</div>`
     + row("me", "", s.nick, s.tag, ` <span class="hint">you${s.hidden ? ", private" : ""}</span>`, s.hidden ? "You (private: others don't see you here)" : "You")
     + fr.map(f => row("fr", `data-pxdm="${esc(f.pub)}"`, f.nick, f.tag, ` <span class="hint">friend</span>`, `${f.nick}#${f.tag} · your friend. Click to talk privately`)).join("")
     + oth.map(o => row("", o.public ? `data-pxprof="${esc(o.pub)}"` : "", o.nick, o.tag, o.canAdd ? `<button class="mini fradd" data-fradd="${esc(o.pub)}" data-nick="${esc(o.nick)}" title="${o.asked ? "They asked to be friends: accept" : "Add as a friend"}">${o.asked ? "Accept" : "+"}</button>` : "", `${o.nick}#${o.tag} is on the portal now${o.now ? " · ▶ " + o.now : ""}`)).join("");
